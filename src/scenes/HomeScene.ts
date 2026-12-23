@@ -1,0 +1,286 @@
+import * as Phaser from 'phaser';
+import { sfx } from '../game/audio';
+import {
+  care,
+  decayOnline,
+  loadSave,
+  lowestNeed,
+  NEED_META,
+  writeSave,
+  type SaveData,
+} from '../game/state';
+import { ensureAllTextures, ensurePetTexture, makeButton, NeedBars, PetController } from '../game/ui';
+
+const FLOOR_Y = 208;
+const PET_HOME_X = 200;
+const PET_HOME_Y = 270;
+const BED_X = 392;
+const BED_Y = 250;
+
+/**
+ * The cozy home: care for Crumpet — feed, water, wash, play, cuddle, sleep —
+ * and head to the park for sniffing adventures.
+ */
+export class HomeScene extends Phaser.Scene {
+  private save!: SaveData;
+  private bars!: NeedBars;
+  private pet!: PetController;
+  private nameText!: Phaser.GameObjects.Text;
+  private bubble!: Phaser.GameObjects.Text;
+  private fly: Phaser.GameObjects.Text | null = null;
+  private muteBtn!: Phaser.GameObjects.Text;
+  private busy = false;
+  private uiAccum = 0;
+  private onVis = (): void => {
+    if (document.visibilityState === 'hidden') writeSave(this.save);
+  };
+
+  constructor() {
+    super('Home');
+  }
+
+  create(): void {
+    const loaded = loadSave();
+    if (!loaded) {
+      this.scene.start('Adoption');
+      return;
+    }
+    this.save = loaded.save;
+
+    ensureAllTextures(this);
+    const petTex = ensurePetTexture(this, this.save.coat);
+
+    // --- room ---
+    this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
+    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor').setOrigin(0, 0);
+    this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
+    this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
+    this.add.image(288, 48, 'frame').setOrigin(0, 0).setScale(3);
+    this.add.image(296, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(PET_HOME_X, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
+    this.add.image(64, 262, 'bowl_food').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(116, 268, 'bowl_water').setOrigin(0.5, 1).setScale(4).setDepth(2);
+
+    // --- Crumpet! ---
+    this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4);
+    this.pet.img.setInteractive({ useHandCursor: true });
+    this.pet.img.on('pointerdown', () => this.cuddle());
+
+    // --- top UI ---
+    this.bars = new NeedBars(this, 10, 8);
+    this.nameText = this.add
+      .text(240, 32, '', {
+        fontFamily: 'monospace',
+        fontSize: '13px',
+        color: '#5a4032',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(40);
+
+    this.muteBtn = this.add
+      .text(466, 10, sfx.muted ? '🔇' : '🔊', { fontSize: '14px' })
+      .setOrigin(1, 0)
+      .setDepth(40)
+      .setInteractive({ useHandCursor: true });
+    this.muteBtn.on('pointerdown', () => {
+      sfx.setMuted(!sfx.muted);
+      this.muteBtn.setText(sfx.muted ? '🔇' : '🔊');
+      if (!sfx.muted) sfx.click();
+    });
+
+    // need reminder bubble + dirt fly (positioned every frame)
+    this.bubble = this.add.text(0, 0, '', { fontSize: '14px' }).setOrigin(0.5).setDepth(30).setVisible(false);
+
+    // --- action buttons ---
+    const actions: [string, string, () => void][] = [
+      ['🍖', 'Feed', () => this.feed()],
+      ['💧', 'Water', () => this.water()],
+      ['🛁', 'Wash', () => this.wash()],
+      ['🎾', 'Play', () => this.play()],
+      ['💗', 'Cuddle', () => this.cuddle()],
+      ['💤', 'Sleep', () => this.sleep()],
+      ['🌳', 'Park', () => this.goPark()],
+    ];
+    actions.forEach(([icon, label, fn], i) => {
+      makeButton(this, 45 + i * 65, 300, 62, 32, icon, label, fn);
+    });
+
+    // --- persistence ---
+    this.time.addEvent({ delay: 10_000, loop: true, callback: () => writeSave(this.save) });
+    document.addEventListener('visibilitychange', this.onVis);
+    this.events.once('shutdown', () => {
+      document.removeEventListener('visibilitychange', this.onVis);
+      writeSave(this.save);
+    });
+
+    this.refreshUI();
+
+    // welcome-back toast
+    if (loaded.awayHours > 1) {
+      const hrs = loaded.awayHours < 48 ? `${Math.round(loaded.awayHours)}h` : 'a while';
+      this.showToast(`${this.save.name} missed you! (gone ${hrs})`);
+      this.pet.hearts(2);
+    }
+  }
+
+  update(time: number, delta: number): void {
+    this.pet.update(time);
+    decayOnline(this.save, delta);
+
+    // bubble + fly follow the pet
+    const bx = this.pet.img.x;
+    const by = this.pet.y - 104;
+    this.bubble.setPosition(bx, by);
+    if (this.fly) this.fly.setPosition(bx + 30, by + 14 + Math.sin(time / 90) * 3);
+
+    this.uiAccum += delta;
+    if (this.uiAccum > 500) {
+      this.uiAccum = 0;
+      this.refreshUI();
+    }
+  }
+
+  private refreshUI(): void {
+    this.bars.update(this.save.needs);
+    this.nameText.setText(`${this.save.name}   ❤ bond ${this.save.bond}`);
+
+    const low = lowestNeed(this.save.needs);
+    if (low) {
+      this.bubble.setText(NEED_META[low.key].icon).setVisible(true);
+    } else {
+      this.bubble.setVisible(false);
+    }
+
+    const dirty = this.save.dirt > 55;
+    if (dirty && !this.fly) {
+      this.fly = this.add.text(0, 0, '🪰', { fontSize: '11px' }).setDepth(30);
+    } else if (!dirty && this.fly) {
+      this.fly.destroy();
+      this.fly = null;
+    }
+  }
+
+  private showToast(msg: string): void {
+    const bg = this.add.rectangle(240, 80, 320, 34, 0x5a4032, 0.9).setDepth(70);
+    const tx = this.add
+      .text(240, 80, msg, {
+        fontFamily: 'monospace',
+        fontSize: '12px',
+        color: '#fff7ef',
+      })
+      .setOrigin(0.5)
+      .setDepth(71);
+    this.tweens.add({
+      targets: [bg, tx],
+      alpha: 0,
+      delay: 3200,
+      duration: 500,
+      onComplete: () => {
+        bg.destroy();
+        tx.destroy();
+      },
+    });
+  }
+
+  // --- care actions ---
+
+  private feed(): void {
+    this.save.dirt = Math.min(100, this.save.dirt + 2);
+    care(this.save, { hunger: 30 }, 1);
+    sfx.eat();
+    this.pet.happy();
+    this.pet.sparkles(3, '🍖');
+    this.refreshUI();
+  }
+
+  private water(): void {
+    care(this.save, { thirst: 30 });
+    sfx.drink();
+    this.pet.happy();
+    this.pet.sparkles(3, '💧');
+    this.refreshUI();
+  }
+
+  private wash(): void {
+    this.save.dirt = 0;
+    care(this.save, {}, 1);
+    sfx.wash();
+    this.pet.sparkles(6, '✨');
+    this.pet.happy();
+    this.refreshUI();
+  }
+
+  private play(): void {
+    this.save.dirt = Math.min(100, this.save.dirt + 8);
+    care(this.save, { play: 25, love: 5 });
+    sfx.play();
+    this.pet.happy();
+
+    // a bouncy ball arcs across the rug
+    const ball = this.add.image(this.pet.x - 70, this.pet.y - 10, 'ball').setScale(3).setDepth(6);
+    this.tweens.add({
+      targets: ball,
+      x: this.pet.x + 70,
+      duration: 900,
+      ease: 'Sine.easeInOut',
+    });
+    this.tweens.add({
+      targets: ball,
+      y: this.pet.y - 70,
+      duration: 225,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        this.tweens.add({ targets: ball, alpha: 0, duration: 250, onComplete: () => ball.destroy() });
+      },
+    });
+    this.refreshUI();
+  }
+
+  private cuddle(): void {
+    care(this.save, { love: 25 });
+    sfx.love();
+    this.pet.hearts(3);
+    this.pet.happy();
+    this.refreshUI();
+  }
+
+  private async sleep(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    sfx.sleep();
+    await this.pet.walkTo(BED_X, BED_Y, 800);
+    // zzz...
+    for (let i = 0; i < 3; i++) {
+      const z = this.add.image(BED_X + 20 + i * 6, BED_Y - 70 - i * 14, 'zzz').setScale(2).setAlpha(0).setDepth(30);
+      this.tweens.add({
+        targets: z,
+        alpha: 1,
+        y: z.y - 10,
+        duration: 400,
+        delay: i * 350,
+        onComplete: () => {
+          this.tweens.add({ targets: z, alpha: 0, duration: 300, delay: 500, onComplete: () => z.destroy() });
+        },
+      });
+    }
+    await this.wait(1400);
+    care(this.save, { sleep: 50 });
+    this.refreshUI();
+    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 800);
+    this.busy = false;
+  }
+
+  private goPark(): void {
+    writeSave(this.save);
+    sfx.click();
+    this.scene.start('Park');
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
+  }
+}
