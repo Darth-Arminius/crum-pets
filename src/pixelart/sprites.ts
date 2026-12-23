@@ -439,27 +439,27 @@ const DACH_IDLE: SpriteGrid = [
   '.'.repeat(3) + 'DDDDD' + 'B' + 'WEE' + 'B'.repeat(10) + 'WEE' + 'B' + 'DDDDD' + '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
-  // wide cream cheeks + blush
-  '.'.repeat(3) + 'DDDDD' + 'BP' + 'm'.repeat(14) + 'PB' + 'DDDDD' + '.'.repeat(3),
-  // chunky nose with cream muzzle around it
-  '.'.repeat(3) + 'DDDDD' + 'BB' + 'm'.repeat(5) + 'NNNN' + 'm'.repeat(5) + 'BB' + 'DDDDD' + '.'.repeat(3),
+  // narrower muzzle (12 wide) + blush at the cheek edges
+  '.'.repeat(3) + 'DDDDD' + 'BBP' + 'm'.repeat(12) + 'PBB' + 'DDDDD' + '.'.repeat(3),
+  // chunky nose
+  '.'.repeat(3) + 'DDDDD' + 'BBB' + 'm'.repeat(4) + 'NNNN' + 'm'.repeat(4) + 'BBB' + 'DDDDD' + '.'.repeat(3),
   // tiny tongue + tapered ear tips
-  '.'.repeat(4) + 'DDD' + '.' + 'BB' + 'm'.repeat(6) + 'TT' + 'm'.repeat(6) + 'BB' + '.' + 'DDD' + '.'.repeat(4),
-  // chin
+  '.'.repeat(4) + 'DDD' + '.' + 'BBB' + 'm'.repeat(5) + 'TT' + 'm'.repeat(5) + 'BBB' + '.' + 'DDD' + '.'.repeat(4),
+  // cream chin extends the snout so it reads longer
+  '.'.repeat(8) + 'S' + 'B'.repeat(4) + 'm'.repeat(8) + 'B'.repeat(4) + 'S' + '.'.repeat(8),
+  // jaw
   '.'.repeat(8) + 'S' + 'B'.repeat(16) + 'S' + '.'.repeat(8),
-  // --- body: narrow shoulders, small tail tuft on the right ---
+  // --- body: slim and straight-sided, small tail tuft on the right ---
   '.'.repeat(9) + 'B'.repeat(16) + 'HH' + '.'.repeat(7),
   '.'.repeat(9) + 'S' + 'B'.repeat(5) + 'm'.repeat(4) + 'B'.repeat(5) + 'S' + 'HH' + '.'.repeat(7),
   '.'.repeat(9) + 'S' + 'B'.repeat(4) + 'm'.repeat(6) + 'B'.repeat(4) + 'S' + 'H' + '.'.repeat(8),
   '.'.repeat(8) + 'S' + 'B'.repeat(5) + 'm'.repeat(6) + 'B'.repeat(5) + 'S' + '.'.repeat(8),
-  '.'.repeat(7) + 'S' + 'B'.repeat(6) + 'm'.repeat(6) + 'B'.repeat(6) + 'S' + '.'.repeat(7),
-  // hips flare gradually; the small chest patch rounds off
-  '.'.repeat(6) + 'S' + 'B'.repeat(8) + 'm'.repeat(4) + 'B'.repeat(8) + 'S' + '.'.repeat(6),
-  '.'.repeat(6) + 'S' + 'B'.repeat(20) + 'S' + '.'.repeat(6),
+  '.'.repeat(7) + 'S' + 'B'.repeat(7) + 'm'.repeat(4) + 'B'.repeat(7) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(18) + 'S' + '.'.repeat(7),
   // two front paws with toe separations
-  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmmmm' + 'B'.repeat(4) + 'mmmmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
-  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
-  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmmmm' + 'B'.repeat(2) + 'mmmmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
 ];
 
 /**
