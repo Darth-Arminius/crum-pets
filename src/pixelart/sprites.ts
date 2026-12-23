@@ -419,33 +419,47 @@ const ZZZ: SpriteGrid = [
 ];
 
 /**
- * Fluffy miniature dachshund, front sitting view, 26x22.
- * Style v2: multi-tone fur (B base, S shade, H highlight), cream markings (m),
- * blush (P), tongue (T), eye sparkle (W). Tufted head top + long floppy ears.
+ * Fluffy miniature dachshund, front sitting view, 34x23.
+ * Big-head chibi proportions (like the reference): head ~55% of height,
+ * huge floppy dark ears, big 3x3 sparkle eyes, wide cream cheeks,
+ * small stocky body with a round chest patch and two front paws.
+ * Multi-tone fur (B base, S shade, H highlight), blush (P), tongue (T).
  */
+// Rows are built with repeat() so widths are computed, not typed. Every row = 34.
 const DACH_IDLE: SpriteGrid = [
-  '...........HH.............',
-  '.........HBBBBH...........',
-  '........HBBBBBBH..........',
-  '.......HBBBBBBBBH.........',
-  '......BBBBBBBBBBBBBB......',
-  '....DDBBBBBBBBBBBBBBDD....',
-  '....DDBBBBHHBBBBBBBBDD....',
-  '....DDBBBWEBBBWEBBBBDD....',
-  '....DDBBBEEBBBEEBBBBDD....',
-  '....DDBBPBmmmmmmBPBBDD....',
-  '....DDBBPBmmNNmmBPBBDD....',
-  '....DDBBPBmmTTmmBPBBDD....',
-  '....DDBBSSmmTTmmSSBBDD....',
-  '.......BBBSSSSSSBBBHHH....',
-  '.......BBSSSSSSSBBBHHHHB..',
-  '.......BBBmmmmmmmBBBHHHHB.',
-  '.......BBBmmmmmmmBB.BHHB..',
-  '.......BBBmmmmmmSSB.......',
-  '.......BBBmmmmmmSSB.......',
-  '.......BBSSSSSSSSB........',
-  '.......BBmmmBBmmmB........',
-  '.......BBmmmBBmmmB........',
+  // --- head: rounded dome, highlight tuft on top ---
+  '.'.repeat(14) + 'HHHHHH' + '.'.repeat(14),
+  '.'.repeat(12) + 'H' + 'B'.repeat(8) + 'H' + '.'.repeat(12),
+  '.'.repeat(10) + 'H' + 'B'.repeat(12) + 'H' + '.'.repeat(10),
+  // ears sprout at the top sides, 5 wide, hanging down past the cheeks
+  '.'.repeat(3) + 'DDDDD' + 'H' + 'B'.repeat(16) + 'H' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
+  // eyes: big 3x3, white sparkle in the top-left of each
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'WEE' + 'B'.repeat(10) + 'WEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  // wide cream cheeks + blush
+  '.'.repeat(3) + 'DDDDD' + 'BP' + 'm'.repeat(14) + 'PB' + 'DDDDD' + '.'.repeat(3),
+  // chunky nose with cream muzzle around it
+  '.'.repeat(3) + 'DDDDD' + 'BB' + 'm'.repeat(5) + 'NNNN' + 'm'.repeat(5) + 'BB' + 'DDDDD' + '.'.repeat(3),
+  // tiny tongue + tapered ear tips
+  '.'.repeat(4) + 'DDD' + '.' + 'BB' + 'm'.repeat(6) + 'TT' + 'm'.repeat(6) + 'BB' + '.' + 'DDD' + '.'.repeat(4),
+  // chin
+  '.'.repeat(8) + 'S' + 'B'.repeat(16) + 'S' + '.'.repeat(8),
+  // --- body: narrow shoulders, small tail tuft on the right ---
+  '.'.repeat(9) + 'B'.repeat(16) + 'HH' + '.'.repeat(7),
+  '.'.repeat(9) + 'S' + 'B'.repeat(5) + 'm'.repeat(4) + 'B'.repeat(5) + 'S' + 'HH' + '.'.repeat(7),
+  '.'.repeat(9) + 'S' + 'B'.repeat(4) + 'm'.repeat(6) + 'B'.repeat(4) + 'S' + 'H' + '.'.repeat(8),
+  '.'.repeat(8) + 'S' + 'B'.repeat(5) + 'm'.repeat(6) + 'B'.repeat(5) + 'S' + '.'.repeat(8),
+  '.'.repeat(7) + 'S' + 'B'.repeat(6) + 'm'.repeat(6) + 'B'.repeat(6) + 'S' + '.'.repeat(7),
+  // hips flare gradually; the small chest patch rounds off
+  '.'.repeat(6) + 'S' + 'B'.repeat(8) + 'm'.repeat(4) + 'B'.repeat(8) + 'S' + '.'.repeat(6),
+  '.'.repeat(6) + 'S' + 'B'.repeat(20) + 'S' + '.'.repeat(6),
+  // two front paws with toe separations
+  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmmmm' + 'B'.repeat(4) + 'mmmmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
+  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
+  '.'.repeat(5) + 'S' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'mmSmm' + 'B'.repeat(4) + 'S' + '.'.repeat(5),
 ];
 
 /**
