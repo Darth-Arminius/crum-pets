@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
+import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
+import { StyleV2Scene } from './scenes/StyleV2Scene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -12,7 +14,14 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [StyleTestScene],
+  // #gallery / #test switch to the earlier mockups for reference.
+  scene: [
+    ...(window.location.hash === '#gallery'
+      ? [StyleGalleryScene]
+      : window.location.hash === '#test'
+        ? [StyleTestScene]
+        : [StyleV2Scene]),
+  ],
 };
 
 // Exposed for debugging / dev tools (harmless in production).
