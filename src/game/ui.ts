@@ -203,6 +203,7 @@ export class PetController {
   private baseY: number;
   private hopping = false;
   private walking = false;
+  private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
   private lastDust = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
@@ -241,6 +242,17 @@ export class PetController {
     });
   }
 
+  /** Head-down munching/lapping in place; `dir` leans toward the bowl. */
+  setEating(dir: number): void {
+    this.eating = dir;
+  }
+
+  /** Draw behind foreground props (bowls) while eating. */
+  setDepth(d: number): void {
+    this.img.setDepth(d);
+    this.shadow.setDepth(d - 1);
+  }
+
   private dust(): void {
     const p = this.scene.add
       .circle(this.baseX + Phaser.Math.Between(-12, 12), this.baseY + 2, 2, 0xd8cfc4, 0.55)
@@ -256,7 +268,14 @@ export class PetController {
   }
 
   update(time: number): void {
-    if (this.walking) {
+    if (this.eating !== 0) {
+      // munching: quick little head-down bobs leaning toward the bowl
+      const b = Math.abs(Math.sin(time / 95));
+      this.img.x = this.baseX + this.eating * (2 + b * 5);
+      this.img.y = this.baseY - b * 2;
+      this.img.setAngle(this.eating * (2 + b * 4));
+      this.shadow.x = this.img.x;
+    } else if (this.walking) {
       // a trot, not a glide: quick little hops, side-to-side sway, a
       // waddle tilt and dust puffs so it reads as walking on tiny legs
       this.img.x = this.baseX + Math.sin(time / 70) * 1.5;

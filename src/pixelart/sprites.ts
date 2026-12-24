@@ -197,9 +197,25 @@ const BOWL_FOOD: SpriteGrid = [
   '..FFFFFFFF..',
 ];
 
+/** Same dish, freshly emptied — no kibble heap. */
+const BOWL_FOOD_EMPTY: SpriteGrid = [
+  '.FFFFFFFFFF.',
+  '.FFFFFFFFFF.',
+  '.FFFFFFFFFF.',
+  '..FFFFFFFF..',
+];
+
 /** Water bowl 12x4: stubby blue dish with water. */
 const BOWL_WATER: SpriteGrid = [
   '..qqqqqqqq..',
+  '.uuuuuuuuuu.',
+  '.uuuuuuuuuu.',
+  '..uuuuuuuu..',
+];
+
+/** Same dish, drunk dry. */
+const BOWL_WATER_EMPTY: SpriteGrid = [
+  '.uuuuuuuuuu.',
   '.uuuuuuuuuu.',
   '.uuuuuuuuuu.',
   '..uuuuuuuu..',
@@ -613,7 +629,9 @@ export const SPRITES: Record<string, SpriteGrid> = {
   rug: RUG,
   bed: BED,
   bowl_food: BOWL_FOOD,
+  bowl_food_empty: BOWL_FOOD_EMPTY,
   bowl_water: BOWL_WATER,
+  bowl_water_empty: BOWL_WATER_EMPTY,
   frame: FRAME,
   plant: PLANT,
 };
