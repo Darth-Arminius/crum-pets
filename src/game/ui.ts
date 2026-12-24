@@ -248,6 +248,43 @@ export class PetController {
     return this.baseX;
   }
 
+  /** Direct base placement for group choreography (the circle-train). */
+  setBase(x: number, y: number): void {
+    this.baseX = x;
+    this.baseY = y;
+  }
+
+  /**
+   * Even out his size — e.g. shrinking to a friend's scale before trotting
+   * over to say hello. The shadow is baked at baseScale, so it counter-
+   * scales to match.
+   */
+  setScaleUniform(s: number, dur = 450): Promise<void> {
+    const k = s / this.baseScale;
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: this.img,
+        scaleX: s,
+        scaleY: s,
+        duration: dur,
+        ease: 'Sine.easeInOut',
+        onComplete: () => resolve(),
+      });
+      this.scene.tweens.add({
+        targets: this.shadow,
+        scaleX: k,
+        scaleY: k,
+        duration: dur,
+        ease: 'Sine.easeInOut',
+      });
+    });
+  }
+
+  /** Back to his own grown size after meeting smaller friends. */
+  restoreScale(dur = 600): Promise<void> {
+    return this.setScaleUniform(this.baseScale, dur);
+  }
+
   get y(): number {
     return this.baseY;
   }
