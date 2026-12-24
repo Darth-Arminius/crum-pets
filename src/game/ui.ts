@@ -74,6 +74,8 @@ export function ensureAllTextures(scene: Phaser.Scene): void {
   }
   // dimmed copy of the heart for empty bond pips
   addSprite(scene, 'heart_empty', SPRITES.heart, { ...PALETTE, P: '#e3d9cf', H: '#f2ece6' });
+  // golden heart: the social need and the park's Friends button
+  addSprite(scene, 'heart_yellow', SPRITES.heart, { ...PALETTE, P: '#f0b429', H: '#ffe9a8' });
 }
 
 /** The player's dachshund in the chosen coat, with its sticker outline. */
@@ -104,7 +106,7 @@ export const NEED_ICONS: Record<NeedKey, string> = {
   thirst: 'icon_water',
   sleep: 'icon_sleep',
   play: 'ball',
-  social: 'flower',
+  social: 'heart_yellow',
   love: 'heart',
 };
 
