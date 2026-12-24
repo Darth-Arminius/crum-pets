@@ -53,12 +53,16 @@ export function setUiResolution(res: number): void {
  * Call from every scene's create() and on scale resize.
  */
 export function fitCamera(scene: Phaser.Scene): void {
-  const z = Math.max(
-    0.01,
-    Math.min(scene.scale.gameSize.width / VIEW_W, scene.scale.gameSize.height / VIEW_H),
-  );
+  const gs = scene.scale.gameSize;
+  const z = Math.max(0.01, Math.min(gs.width / VIEW_W, gs.height / VIEW_H));
   setUiResolution(Math.min(8, Math.max(1, Math.ceil(z))));
   const cam = scene.cameras.main;
+  // Clip rendering to the world rect: on wide screens the letterbox bars
+  // (page purple) must never show game content — e.g. the transition dog
+  // trotting on/off world. Viewport is in canvas pixels, hence the maths.
+  const vw = VIEW_W * z;
+  const vh = VIEW_H * z;
+  cam.setViewport((gs.width - vw) / 2, (gs.height - vh) / 2, vw, vh);
   cam.setZoom(z);
   cam.centerOn(VIEW_W / 2, VIEW_H / 2);
 }
