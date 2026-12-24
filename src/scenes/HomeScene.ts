@@ -51,7 +51,7 @@ export class HomeScene extends Phaser.Scene {
   private waterBowl!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
-  private saveBtn!: Phaser.GameObjects.Text;
+  private saveBtn!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
   // press-and-hold scrub washing
@@ -81,6 +81,11 @@ export class HomeScene extends Phaser.Scene {
     }
     this.save = loaded.save;
     setFavicon(this.save.coat);
+
+    // Reset per-visit state — scenes are singletons; these arrays would
+    // otherwise hold destroyed objects from the previous visit.
+    this.poemObjs = [];
+    this.toastObjs = [];
 
     ensureAllTextures(this);
     const petTex = ensurePetTexture(this, this.save.coat);
@@ -183,8 +188,11 @@ export class HomeScene extends Phaser.Scene {
       if (!sfx.muted) sfx.click();
     });
 
-    // save-code transfer panel (copy/paste, fully static)
-    this.saveBtn = uiText(this, 477, 34, '💾', { fontSize: '14px' })
+    // save-code transfer panel (copy/paste, fully static). Pixel icon, not
+    // emoji: Windows emoji glyphs overflow the text canvas and crop at high uiRes.
+    this.saveBtn = this.add
+      .image(477, 34, 'icon_save')
+      .setScale(2)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
@@ -193,8 +201,10 @@ export class HomeScene extends Phaser.Scene {
       openSavePanel(() => this.save);
     });
 
-    // decorate: walls, floors and rugs
-    const decorBtn = uiText(this, 477, 55, '🎨', { fontSize: '14px' })
+    // decorate: walls, floors and rugs (pixel icon — see saveBtn note)
+    const decorBtn = this.add
+      .image(477, 55, 'icon_palette')
+      .setScale(2)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });

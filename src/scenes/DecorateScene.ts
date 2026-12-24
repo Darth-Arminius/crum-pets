@@ -41,6 +41,10 @@ export class DecorateScene extends Phaser.Scene {
     const save = loaded.save;
     const level = bondProgress(save.bondXp).level;
 
+    // Reset per-visit state — scenes are singletons and these fields would
+    // otherwise hold destroyed game objects from the previous visit.
+    this.swatches = [];
+
     ensureAllTextures(this);
     ensureHouseTextures(this);
 

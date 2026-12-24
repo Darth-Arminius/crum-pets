@@ -636,6 +636,30 @@ const ICON_HOUSE: SpriteGrid = [
   '.LLLLLL.',
 ];
 
+/** Save: a floppy disk (notch top-right, shutter, white label). */
+const ICON_SAVE: SpriteGrid = [
+  'uuuuuu.u',
+  'uEEEEEEu',
+  'uEuuuuEu',
+  'uEEEEEEu',
+  'uuuuuuuu',
+  'uWWWWWWu',
+  'uWWWWWWu',
+  'uuuuuuuu',
+];
+
+/** Decorate: an artist's palette with paint dots and a thumb hole. */
+const ICON_PALETTE: SpriteGrid = [
+  '..nnnn..',
+  '.nFYgun.',
+  'nnnnnnnn',
+  'nnnnnnnn',
+  'nnn..nnn',
+  '.nnnnnn.',
+  '..nnnn..',
+  '........',
+];
+
 /**
  * Fluffy miniature dachshund, front sitting view, 34x23.
  * Big-head chibi proportions (like the reference): head ~55% of height,
@@ -775,6 +799,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_sleep: ICON_SLEEP,
   icon_tree: ICON_TREE,
   icon_house: ICON_HOUSE,
+  icon_save: ICON_SAVE,
+  icon_palette: ICON_PALETTE,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,

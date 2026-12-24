@@ -37,6 +37,13 @@ export class WardrobeScene extends Phaser.Scene {
       return;
     }
 
+    // Scenes are singletons: create() re-runs on every visit but class fields
+    // only initialise once. Reset per-visit state or we'd be touching the
+    // destroyed game objects left over from the previous visit (crash).
+    this.slot = 'hat';
+    this.tabs = [];
+    this.previews = {};
+
     ensureAllTextures(this);
     ensureWardrobeTextures(this);
 
