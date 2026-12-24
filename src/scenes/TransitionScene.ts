@@ -53,6 +53,7 @@ export class TransitionScene extends Phaser.Scene {
     const y = 260;
     const tex = ensurePetTexture(this, save.coat);
     this.pet = new PetController(this, goingRight ? -30 : 510, y, tex, 4 * growthScale(save));
+    this.pet.setOutfit(save.outfit);
     sfx.bark();
     void this.pet.walkTo(goingRight ? 510 : -30, y, 1700).then(() => {
       writeSave(save);

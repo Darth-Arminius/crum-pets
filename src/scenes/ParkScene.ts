@@ -95,6 +95,7 @@ export class ParkScene extends Phaser.Scene {
 
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_X, PET_Y, petTex, 4 * growthScale(this.save));
+    this.pet.setOutfit(this.save.outfit);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
 

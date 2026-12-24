@@ -1,0 +1,206 @@
+import * as Phaser from 'phaser';
+import { sfx } from '../game/audio';
+import { bondProgress, loadSave, writeSave } from '../game/state';
+import {
+  ensureWardrobeTextures,
+  itemById,
+  itemsForSlot,
+  type Slot,
+  type WardrobeItem,
+} from '../game/wardrobe';
+import { ensureAllTextures, ensurePetTexture, fitCamera, makeButton, uiText } from '../game/ui';
+
+const FLOOR_Y = 208;
+const PREV_X = 110; // dog preview centre
+const PREV_Y = 250;
+const PREV_SCALE = 5;
+
+/**
+ * The wardrobe: a chest of drawers in the home opens this scene. Pick a
+ * hat, jumper and collar — free to wear, but nicer things unlock as the
+ * bond grows (currency comes in a later chapter).
+ */
+export class WardrobeScene extends Phaser.Scene {
+  private slot: Slot = 'hat';
+  private tabs: { slot: Slot; text: Phaser.GameObjects.Text }[] = [];
+  private gridLayer!: Phaser.GameObjects.Layer;
+  private previews: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
+
+  constructor() {
+    super('Wardrobe');
+  }
+
+  create(): void {
+    const loaded = loadSave();
+    if (!loaded) {
+      this.scene.start('Adoption');
+      return;
+    }
+
+    ensureAllTextures(this);
+    ensureWardrobeTextures(this);
+
+    // --- cosy backdrop ---
+    this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
+    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor').setOrigin(0, 0);
+    this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
+
+    uiText(this, 240, 14, 'Wardrobe', {
+      fontFamily: 'monospace',
+      fontSize: '16px',
+      color: '#5a4032',
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(40);
+
+    // --- the model: Crumpet, wearing whatever is equipped ---
+    const save = loadSave()!.save;
+    const lv = bondProgress(save.bondXp).level;
+    uiText(this, 240, 35, `bond level ${lv} — nicer things unlock as you grow closer`, {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#8a6a52',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(40);
+
+    const petTex = ensurePetTexture(this, save.coat);
+    this.add.image(PREV_X, PREV_Y + 2, 'rug').setScale(3).setDepth(1);
+    this.add.image(PREV_X, PREV_Y, petTex).setOrigin(0.5, 1).setScale(PREV_SCALE).setDepth(5);
+
+    // --- slot tabs ---
+    const slots: [Slot, string][] = [
+      ['hat', 'Hats'],
+      ['jumper', 'Jumpers'],
+      ['collar', 'Collars'],
+    ];
+    slots.forEach(([s, label], i) => {
+      const text = uiText(this, 268 + i * 64, 62, label, {
+        fontFamily: 'monospace',
+        fontSize: '11px',
+        color: '#5a4032',
+        fontStyle: 'bold',
+        backgroundColor: '#fff7ef',
+        padding: { x: 7, y: 4 },
+      })
+        .setOrigin(0.5)
+        .setDepth(40)
+        .setInteractive({ useHandCursor: true });
+      text.on('pointerdown', () => {
+        sfx.click();
+        this.slot = s;
+        this.refreshTabs();
+        this.refreshCells();
+      });
+      this.tabs.push({ slot: s, text });
+    });
+
+    this.gridLayer = this.add.layer().setDepth(40);
+
+    makeButton(this, 45, 300, 70, 30, { texture: 'icon_house', scale: 2 }, 'Back', () => {
+      writeSave(loadSave()!.save);
+      sfx.click();
+      this.scene.start('Home');
+    });
+
+    this.refreshTabs();
+    this.refreshCells();
+    this.refreshPreview();
+    fitCamera(this);
+  }
+
+  private refreshTabs(): void {
+    for (const t of this.tabs) {
+      const active = t.slot === this.slot;
+      t.text.setColor(active ? '#fff7ef' : '#5a4032');
+      t.text.setBackgroundColor(active ? '#8a5a30' : '#fff7ef');
+    }
+  }
+
+  private refreshCells(): void {
+    this.gridLayer.removeAll(true);
+    const save = loadSave()!.save;
+    const level = bondProgress(save.bondXp).level;
+
+    itemsForSlot(this.slot).forEach((item: WardrobeItem, i: number) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const cx = 268 + col * 64;
+      const cy = 116 + row * 76;
+      const unlocked = level >= item.level;
+      const equipped = save.outfit[item.slot] === item.id;
+
+      const bg = this.add
+        .rectangle(cx, cy, 56, 64, equipped ? 0xd9ecc8 : 0xfff7ef, 1)
+        .setStrokeStyle(2, equipped ? 0x7fc95f : 0xc9a06a)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => {
+          if (!unlocked) {
+            sfx.click();
+            this.flashLock(item.level);
+            return;
+          }
+          sfx.click();
+          const s = loadSave()!.save;
+          s.outfit[item.slot] = equipped ? null : item.id;
+          writeSave(s);
+          this.refreshCells();
+          this.refreshPreview();
+        });
+      this.gridLayer.add(bg);
+
+      // accessory icon, scaled to fit the cell
+      const src = this.textures.get(item.id).getSourceImage() as HTMLCanvasElement;
+      const icon = this.add
+        .image(cx, cy - 7, item.id)
+        .setScale(Math.min(40 / src.width, 30 / src.height))
+        .setAlpha(unlocked ? 1 : 0.35);
+      this.gridLayer.add(icon);
+
+      const label = this.add
+        .text(cx, cy + 22, unlocked ? item.label : `Lv ${item.level}`, {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color: unlocked ? '#5a4032' : '#b9a89a',
+        })
+        .setOrigin(0.5);
+      this.gridLayer.add(label);
+    });
+  }
+
+  private flashLock(level: number): void {
+    const t = uiText(this, 240, 86, `Reach bond level ${level} to unlock!`, {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#b05a6a',
+      backgroundColor: '#fff7ef',
+      padding: { x: 8, y: 4 },
+    })
+      .setOrigin(0.5)
+      .setDepth(60);
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      delay: 1400,
+      duration: 400,
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  /** Re-dress the preview dog with the currently equipped pieces. */
+  private refreshPreview(): void {
+    const save = loadSave()!.save;
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      this.previews[slot]?.destroy();
+      delete this.previews[slot];
+      const item = itemById(save.outfit[slot]);
+      if (!item) continue;
+      this.previews[slot] = this.add
+        .image(PREV_X + item.anchor[0] * PREV_SCALE, PREV_Y + item.anchor[1] * PREV_SCALE, item.id)
+        .setOrigin(0.5, 1)
+        .setScale(PREV_SCALE)
+        .setDepth(6);
+    }
+  }
+}

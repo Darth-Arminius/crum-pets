@@ -180,6 +180,7 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
     save = null;
   }
   if (!save) return null;
+  if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
 
   const awayHours = Math.max(0, (Date.now() - save.lastSeen) / 3_600_000);
   const mult = decayMult(save);

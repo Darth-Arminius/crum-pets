@@ -6,6 +6,7 @@ import { TransitionScene } from './scenes/TransitionScene';
 import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
+import { WardrobeScene } from './scenes/WardrobeScene';
 import { setFavicon } from './game/favicon';
 import { sfx } from './game/audio';
 import { fitCamera } from './game/ui';
@@ -34,7 +35,7 @@ const config: Phaser.Types.Core.GameConfig = {
         ? [StyleTestScene]
         : window.location.hash === '#v2'
           ? [StyleV2Scene]
-          : [AdoptionScene, HomeScene, ParkScene, TransitionScene],
+          : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).
