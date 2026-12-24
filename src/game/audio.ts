@@ -1,15 +1,85 @@
 /**
- * Tiny WebAudio synth for cozy SFX — no audio files, everything generated.
- * The AudioContext is created lazily on the first sound (browsers require a
- * user gesture) and resumed if suspended. Mute state persists.
+ * Audio engine. Music and dog sounds are real CC0 / public-domain recordings
+ * decoded into WebAudio buffers; tiny synth blips remain for UI feedback.
+ *
+ * Everything — music, SFX and blips — flows through ONE master gain node,
+ * and muting simply zeroes that gain. There is no code path that can make a
+ * sound while muted, and unmuting restores whatever was already playing.
+ *
+ * Assets (all CC0 1.0 / public domain, no attribution required):
+ *  - home.m4a — WSOS "Rainy Day Quartet", 70 BPM mellow jazz (wsos.app/music)
+ *  - park.m4a — WSOS "Bossa Lamp Light", 84 BPM sunny bossa, same producer,
+ *    so the two tracks feel like a pair: home is slow and cosy, park is
+ *    quicker and upbeat.
+ *  - bark/pant/lap .mp3 — real dog recordings from the Internet Archive
+ *    "Red Library: Animals Dogs" collection (USC/Sunset film-library tapes).
+ *    The tapes are quiet and long, so playback uses trimmed segments, a
+ *    rumble/hiss filter and a gain boost to sit over the music.
+ *
+ * Downloads start at page load (fetch needs no gesture); decoding waits for
+ * the first user gesture, per browser autoplay rules.
  */
 
+import homeMusicUrl from '../assets/audio/home.m4a';
+import parkMusicUrl from '../assets/audio/park.m4a';
+import barkUrl from '../assets/audio/bark.mp3';
+import pantUrl from '../assets/audio/pant.mp3';
+import lapUrl from '../assets/audio/lap.mp3';
+
 type ToneOpts = { type?: OscillatorType; vol?: number; delay?: number; slide?: number };
-/** One composed melody note: [delay in seconds, frequency, duration]. */
-type Note = [number, number, number];
+type MusicMode = 'home' | 'park';
+
+/** Trimmed segment of a tape recording: start (s), length (s), gain boost. */
+type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
 
 class Sfx {
+  /** bark.mp3 bursts repeat every ~5s; 25.9s is the loudest bark cluster. */
+  private static readonly CLIPS: Record<'bark' | 'yip' | 'pant' | 'lap', ClipSpec> = {
+    bark: { from: 25.9, dur: 1.3, vol: 4.2 },
+    // a short high-pitched slice of the same barking tape = squeaky yips
+    yip: { from: 0.9, dur: 0.8, vol: 3.6, rate: 1.28 },
+    pant: { from: 13.4, dur: 1.7, vol: 1.5 },
+    lap: { from: 23.5, dur: 1.5, vol: 2.1 },
+  };
+
+  /** Music peak is ~0.8; sit it under the SFX. */
+  private static readonly MUSIC_VOL = 0.42;
+
   private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+
+  private raw: Partial<Record<'home' | 'park' | 'bark' | 'pant' | 'lap', ArrayBuffer>> = {};
+  private fetches: Promise<void> | null = null;
+  private decoding: Promise<void> | null = null;
+  private musicBufs: Partial<Record<MusicMode, AudioBuffer>> = {};
+  private clipBufs: Partial<Record<'bark' | 'yip' | 'pant' | 'lap', AudioBuffer>> = {};
+
+  /** The track the scenes asked for, and the source actually playing it. */
+  private musicMode: MusicMode | null = null;
+  private musicPlaying: { mode: MusicMode; src: AudioBufferSourceNode; gain: GainNode } | null =
+    null;
+
+  constructor() {
+    // Kick the downloads off immediately; they're harmless without a gesture.
+    const grab = async (
+      key: 'home' | 'park' | 'bark' | 'pant' | 'lap',
+      url: string,
+    ): Promise<void> => {
+      try {
+        const r = await fetch(url);
+        if (r.ok) this.raw[key] = await r.arrayBuffer();
+      } catch {
+        // stay silent for this sound; the game must never break over audio
+      }
+    };
+    this.fetches = Promise.all([
+      grab('home', homeMusicUrl),
+      grab('park', parkMusicUrl),
+      grab('bark', barkUrl),
+      grab('pant', pantUrl),
+      grab('lap', lapUrl),
+    ]).then(() => undefined);
+  }
 
   get muted(): boolean {
     try {
@@ -25,15 +95,29 @@ class Sfx {
     } catch {
       // ignore
     }
-    if (m) this.stopMusic();
-    else this.userGestured();
+    const ctx = this.ensure();
+    if (ctx && this.master) {
+      // ramp, never jump, so toggling mute can't click
+      const t = ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setValueAtTime(this.master.gain.value, t);
+      this.master.gain.linearRampToValueAtTime(m ? 0 : 1, t + 0.04);
+    }
+    if (!m) {
+      // unmuted: live context, buffers decoding, requested track playing
+      if (ctx && ctx.state === 'suspended') void ctx.resume();
+      void this.decodeAll();
+      this.beginMusicIfPending();
+    }
   }
 
   private ensure(): AudioContext | null {
-    if (this.muted) return null;
     if (!this.ctx) {
       try {
         this.ctx = new AudioContext();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 1;
+        this.master.connect(this.ctx.destination);
       } catch {
         return null;
       }
@@ -42,9 +126,177 @@ class Sfx {
     return this.ctx;
   }
 
-  private tone(freq: number, dur: number, opts: ToneOpts = {}): void {
+  /* ------------------------------ music ------------------------------ */
+
+  /** Begin (or switch to) a track. Same mode twice is a no-op. */
+  startMusic(mode: MusicMode = 'home'): void {
+    this.musicMode = mode;
+    if (this.musicPlaying?.mode === mode) return;
+    this.stopMusicSource();
+    this.beginMusic(mode);
+  }
+
+  stopMusic(): void {
+    this.musicMode = null;
+    this.stopMusicSource();
+  }
+
+  /** Call from a user gesture so the audio graph may start. */
+  userGestured(): void {
     const ctx = this.ensure();
     if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
+    void this.decodeAll();
+    this.beginMusicIfPending();
+  }
+
+  private beginMusicIfPending(): void {
+    if (this.musicMode && !this.musicPlaying) this.beginMusic(this.musicMode);
+  }
+
+  private beginMusic(mode: MusicMode): void {
+    const ctx = this.ctx;
+    const buf = this.musicBufs[mode];
+    if (!ctx || !buf || !this.master || this.musicPlaying) return;
+    // buffers not decoded yet — the decode chain starts the track when ready
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(Sfx.MUSIC_VOL, ctx.currentTime + 0.8);
+    src.connect(g);
+    g.connect(this.master);
+    src.start();
+    this.musicPlaying = { mode, src, gain: g };
+    src.onended = () => {
+      if (this.musicPlaying?.src === src) this.musicPlaying = null;
+    };
+  }
+
+  private stopMusicSource(): void {
+    const cur = this.musicPlaying;
+    const ctx = this.ctx;
+    if (!cur || !ctx) return;
+    this.musicPlaying = null;
+    const t = ctx.currentTime;
+    cur.gain.gain.cancelScheduledValues(t);
+    cur.gain.gain.setValueAtTime(cur.gain.gain.value, t);
+    cur.gain.gain.linearRampToValueAtTime(0.0001, t + 0.35);
+    window.setTimeout(() => {
+      try {
+        cur.src.stop();
+      } catch {
+        // already stopped
+      }
+      cur.src.disconnect();
+      cur.gain.disconnect();
+    }, 420);
+  }
+
+  private async decodeAll(): Promise<void> {
+    const ctx = this.ensure();
+    if (!ctx || !this.fetches || this.decoding) return;
+    this.decoding = this.fetches
+      .then(() => this.decodeEverything(ctx))
+      .then(() => this.beginMusicIfPending());
+  }
+
+  private async decodeEverything(ctx: AudioContext): Promise<void> {
+    const decode = async (raw: ArrayBuffer | undefined): Promise<AudioBuffer | null> => {
+      if (!raw) return null;
+      try {
+        return await ctx.decodeAudioData(raw);
+      } catch {
+        return null;
+      }
+    };
+    const [home, park, dog, pant, lap] = await Promise.all([
+      decode(this.raw.home),
+      decode(this.raw.park),
+      decode(this.raw.bark),
+      decode(this.raw.pant),
+      decode(this.raw.lap),
+    ]);
+    if (home) this.musicBufs.home = home;
+    if (park) this.musicBufs.park = park;
+    if (dog) {
+      this.clipBufs.bark = dog;
+      this.clipBufs.yip = dog;
+    }
+    if (pant) this.clipBufs.pant = pant;
+    if (lap) this.clipBufs.lap = lap;
+  }
+
+  /* ---------------------------- dog sounds ---------------------------- */
+
+  /** Play a trimmed segment of a real recording, boosted over the music. */
+  private playClip(key: 'bark' | 'yip' | 'pant' | 'lap', volMul = 1): void {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const spec = Sfx.CLIPS[key];
+    const buf = this.clipBufs[key];
+    if (!buf) {
+      void this.decodeAll(); // buffers arrive shortly; this instance is skipped
+      return;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    // slight pitch jitter so repeated barks never sound machine-gunned
+    src.playbackRate.value = (spec.rate ?? 1) * (0.95 + Math.random() * 0.1);
+    // old film-library tape: cut the rumble and the hiss
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 130;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 5600;
+    const g = ctx.createGain();
+    const t0 = ctx.currentTime;
+    const vol = spec.vol * volMul;
+    // tiny fades at the segment edges so trims never click
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.setValueAtTime(vol, t0 + Math.max(0.02, spec.dur - 0.05));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + spec.dur);
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(g);
+    g.connect(this.master);
+    src.start(t0, spec.from, spec.dur);
+    src.onended = () => {
+      src.disconnect();
+      hp.disconnect();
+      lp.disconnect();
+      g.disconnect();
+    };
+  }
+
+  /** A real woof from a real dog. */
+  bark(): void {
+    this.playClip('bark');
+  }
+
+  /** Excited squeaky yips — small dog, big feelings. */
+  yip(): void {
+    this.playClip('yip');
+  }
+
+  /** Happy pants after running about; more pants = slightly more effort. */
+  pant(n = 4): void {
+    this.playClip('pant', 0.85 + Math.min(n, 6) * 0.03);
+  }
+
+  /** A happy lick — the reallapping-of-the-water-bowl kind. */
+  lick(): void {
+    this.playClip('lap');
+  }
+
+  /* ------------------------- UI blip synth ------------------------- */
+
+  private tone(freq: number, dur: number, opts: ToneOpts = {}): void {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
     const t0 = ctx.currentTime + (opts.delay ?? 0);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -57,7 +309,7 @@ class Sfx {
     gain.gain.setValueAtTime(vol, t0);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.master);
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   }
@@ -104,168 +356,11 @@ class Sfx {
     this.tone(900, 0.06, { delay: 0.14, vol: 0.04 });
   }
 
-  /** A proper little woof — mid-size dog energy. */
-  bark(): void {
-    this.tone(620, 0.09, { type: 'sawtooth', vol: 0.1, slide: 290 });
-    this.tone(320, 0.11, { type: 'square', vol: 0.06, delay: 0.02, slide: 170 });
-  }
-
-  /** Excited squeaky yips — small dog, big feelings. */
-  yip(): void {
-    this.tone(880, 0.06, { type: 'sawtooth', vol: 0.065, slide: 500 });
-    this.tone(990, 0.06, { type: 'sawtooth', vol: 0.06, delay: 0.09, slide: 560 });
-  }
-
-  /** Happy pants after running about. */
-  pant(n = 4): void {
-    for (let i = 0; i < n; i++) {
-      this.tone(i % 2 === 0 ? 250 : 310, 0.05, { type: 'sine', vol: 0.045, delay: i * 0.1 });
-    }
-  }
-
-  /** A happy lick — quick wet up-slide. */
-  lick(): void {
-    this.tone(300, 0.06, { type: 'sine', vol: 0.04, slide: 820 });
-    this.tone(520, 0.05, { type: 'sine', vol: 0.03, delay: 0.09, slide: 900 });
-  }
-
   adopt(): void {
     this.tone(523, 0.12);
     this.tone(659, 0.12, { delay: 0.12 });
     this.tone(784, 0.12, { delay: 0.24 });
     this.tone(1046, 0.3, { delay: 0.36 });
-  }
-
-  /* ------------------------- lo-fi music loop ------------------------- */
-
-  private musicTimer: number | null = null;
-  private musicStep = 0;
-  private musicMode: 'home' | 'park' = 'home';
-
-  /**
-   * Two procedural lo-fi tracks: home is slow and cosy, the park is a
-   * quicker, bouncier outdoor skip. Every melody note is composed (fixed
-   * motif per bar) — no random plucks, so the song never sprays off-key
-   * boops and dings over the pad.
-   */
-  private static readonly TRACKS = {
-    home: {
-      stepMs: 3200,
-      padDur: 3.1,
-      padVol: 0.011,
-      melVol: 0.016,
-      chords: [
-        [261.6, 329.6, 392.0, 493.9], // Cmaj7
-        [220.0, 261.6, 329.6, 392.0], // Amin7
-        [174.6, 220.0, 261.6, 329.6], // Fmaj7
-        [196.0, 246.9, 293.7, 392.0], // Gadd
-      ],
-      // a gentle two-note motif per bar: [delay, freq, dur]
-      motif: (step: number): Note[] =>
-        ([
-          [
-            [0.3, 523.3, 0.55],
-            [1.6, 659.3, 0.6],
-          ],
-          [
-            [0.3, 587.3, 0.55],
-            [1.9, 523.3, 0.6],
-          ],
-          [
-            [0.3, 659.3, 0.55],
-            [1.5, 784.0, 0.6],
-          ],
-          [
-            [0.3, 587.3, 0.5],
-            [1.7, 493.9, 0.6],
-          ],
-        ] as Note[][])[step % 4],
-    },
-    park: {
-      stepMs: 2300,
-      padDur: 2.2,
-      padVol: 0.009,
-      melVol: 0.02,
-      chords: [
-        [261.6, 329.6, 392.0], // C
-        [246.9, 293.7, 392.0], // G
-        [220.0, 261.6, 329.6], // Am
-        [174.6, 220.0, 261.6], // F
-      ],
-      // bouncy staccato line over a bass pluck: skipping through the grass
-      motif: (step: number): Note[] =>
-        ([
-          [
-            [0.15, 659.3, 0.16],
-            [0.5, 784.0, 0.16],
-            [0.85, 880.0, 0.2],
-            [1.5, 784.0, 0.16],
-          ],
-          [
-            [0.15, 587.3, 0.16],
-            [0.5, 659.3, 0.16],
-            [0.85, 784.0, 0.2],
-            [1.5, 659.3, 0.16],
-          ],
-          [
-            [0.15, 523.3, 0.16],
-            [0.5, 587.3, 0.16],
-            [0.85, 659.3, 0.2],
-            [1.5, 880.0, 0.16],
-          ],
-          [
-            [0.15, 493.9, 0.16],
-            [0.5, 587.3, 0.16],
-            [0.85, 698.5, 0.2],
-            [1.5, 587.3, 0.16],
-          ],
-        ] as Note[][])[step % 4],
-    },
-  };
-
-  /** Begin (or switch to) a track. Same mode twice is a no-op. */
-  startMusic(mode: 'home' | 'park' = this.musicMode): void {
-    if (this.muted) return;
-    if (this.musicTimer !== null && this.musicMode === mode) return;
-    this.stopMusic();
-    this.musicMode = mode;
-    const track = Sfx.TRACKS[mode];
-    this.musicTimer = window.setInterval(() => this.musicTick(), track.stepMs);
-  }
-
-  private musicTick(): void {
-    if (this.muted) return;
-    const ctx = this.ensure();
-    if (!ctx || ctx.state !== 'running') return;
-    const track = Sfx.TRACKS[this.musicMode];
-    const chord = track.chords[this.musicStep % track.chords.length];
-    const step = this.musicStep;
-    this.musicStep++;
-    // the pad: soft triangles fading in and out together
-    for (const f of chord) {
-      this.tone(f, track.padDur, { type: 'triangle', vol: track.padVol });
-    }
-    // the park skip gets a soft bass pluck under each bar
-    if (this.musicMode === 'park') {
-      this.tone(chord[0] / 2, 0.3, { type: 'sine', vol: 0.02 });
-    }
-    for (const [d, f, dur] of track.motif(step)) {
-      this.tone(f, dur, { type: 'sine', vol: track.melVol, delay: d });
-    }
-  }
-
-  stopMusic(): void {
-    if (this.musicTimer !== null) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-  }
-
-  /** Call from a user gesture so the music loop may begin. */
-  userGestured(): void {
-    if (this.muted) return;
-    this.ensure();
-    this.startMusic();
   }
 }
 

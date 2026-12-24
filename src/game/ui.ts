@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
 import { itemById, ensureWardrobeTextures, type WardrobeItem } from './wardrobe';
+import { sfx } from './audio';
 import {
   MAX_LEVEL,
   NEED_META,
@@ -94,6 +95,38 @@ export function ensurePetSleepTexture(scene: Phaser.Scene, coat: string): string
     addSprite(scene, key, outlineGrid(SPRITES.dach_sleep), { ...PALETTE, ...COATS[coat] });
   }
   return key;
+}
+
+/**
+ * Mute/unmute toggle: a pixel speaker icon, never an emoji. Windows emoji
+ * glyphs overflow the text canvas and sit outside their own hit-area at high
+ * uiRes, which is why clicks on the old 🔊/🔇 button could miss. The padded
+ * hit-area below is bigger than the icon itself, so it's easy to hit on
+ * touch screens too.
+ */
+export class MuteToggle {
+  private readonly img: Phaser.GameObjects.Image;
+
+  constructor(scene: Phaser.Scene, x: number, y: number) {
+    this.img = scene.add
+      .image(x, y, sfx.muted ? 'icon_sound_off' : 'icon_sound_on')
+      .setScale(2)
+      .setOrigin(1, 0.5)
+      .setDepth(40);
+    this.img.setInteractive({
+      // frame-local rect with padding around the 8x8 icon
+      hitArea: new Phaser.Geom.Rectangle(-6, -6, 20, 20),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+    this.img.on('pointerover', () => this.img.setAlpha(0.7));
+    this.img.on('pointerout', () => this.img.setAlpha(1));
+    this.img.on('pointerdown', () => {
+      sfx.setMuted(!sfx.muted);
+      this.img.setTexture(sfx.muted ? 'icon_sound_off' : 'icon_sound_on');
+      if (!sfx.muted) sfx.click();
+    });
+  }
 }
 
 const BAR_W = 52;

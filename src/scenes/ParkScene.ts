@@ -17,6 +17,7 @@ import {
   ensurePetTexture,
   fitCamera,
   makeButton,
+  MuteToggle,
   NEED_ICONS,
   NeedBars,
   PetController,
@@ -37,7 +38,6 @@ export class ParkScene extends Phaser.Scene {
   private nameText!: Phaser.GameObjects.Text;
   private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
-  private muteBtn!: Phaser.GameObjects.Text;
   private hintFriend!: Phaser.GameObjects.Image;
   private hintPlay!: Phaser.GameObjects.Image;
   private busy = false;
@@ -146,15 +146,7 @@ export class ParkScene extends Phaser.Scene {
       .setDepth(40);
     this.hearts = new BondHearts(this, 240, 46);
     // mute toggle: right end of the need-bar row, vertically centred on it
-    this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
-      .setOrigin(1, 0.5)
-      .setDepth(40)
-      .setInteractive({ useHandCursor: true });
-    this.muteBtn.on('pointerdown', () => {
-      sfx.setMuted(!sfx.muted);
-      this.muteBtn.setText(sfx.muted ? '🔇' : '🔊');
-      if (!sfx.muted) sfx.click();
-    });
+    new MuteToggle(this, 477, 13);
     this.bubble = this.add
       .image(0, 0, 'heart')
       .setScale(2)

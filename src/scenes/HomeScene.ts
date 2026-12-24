@@ -22,6 +22,7 @@ import {
   ensurePetTexture,
   fitCamera,
   makeButton,
+  MuteToggle,
   NEED_ICONS,
   NeedBars,
   PetController,
@@ -55,7 +56,6 @@ export class HomeScene extends Phaser.Scene {
   private hintBed!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
-  private muteBtn!: Phaser.GameObjects.Text;
   private saveBtn!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
@@ -221,15 +221,7 @@ export class HomeScene extends Phaser.Scene {
     this.hearts = new BondHearts(this, 240, 46);
 
     // mute toggle: right end of the need-bar row, vertically centred on it
-    this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
-      .setOrigin(1, 0.5)
-      .setDepth(40)
-      .setInteractive({ useHandCursor: true });
-    this.muteBtn.on('pointerdown', () => {
-      sfx.setMuted(!sfx.muted);
-      this.muteBtn.setText(sfx.muted ? '🔇' : '🔊');
-      if (!sfx.muted) sfx.click();
-    });
+    new MuteToggle(this, 477, 13);
 
     // save-code transfer panel (copy/paste, fully static). Pixel icon, not
     // emoji: Windows emoji glyphs overflow the text canvas and crop at high uiRes.
