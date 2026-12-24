@@ -3,6 +3,7 @@ import { sfx } from '../game/audio';
 import { setFavicon } from '../game/favicon';
 import { openSavePanel } from '../game/saveui';
 import { ensureWardrobeTextures } from '../game/wardrobe';
+import { ensureHouseTextures, houseTexture } from '../game/house';
 import {
   care,
   decayOnline,
@@ -86,8 +87,10 @@ export class HomeScene extends Phaser.Scene {
     this.petTexKey = petTex;
 
     // --- room ---
-    this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
-    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor').setOrigin(0, 0);
+    ensureHouseTextures(this);
+    const hh = this.save.house;
+    this.add.tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', hh.wall)).setOrigin(0, 0);
+    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, houseTexture('floor', hh.floor)).setOrigin(0, 0);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
     // framed heart — well right of the bond hearts, and it has a secret…
@@ -96,7 +99,7 @@ export class HomeScene extends Phaser.Scene {
     this.frameImg.on('pointerdown', () => this.showPoem());
     this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(PET_HOME_X, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
+    this.add.image(PET_HOME_X, 276, houseTexture('rug', hh.rug)).setOrigin(0.5, 0.5).setScale(4).setDepth(1);
     // the chest of drawers — opens the wardrobe
     ensureWardrobeTextures(this);
     this.chest = this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
@@ -188,6 +191,18 @@ export class HomeScene extends Phaser.Scene {
     this.saveBtn.on('pointerdown', () => {
       sfx.click();
       openSavePanel(() => this.save);
+    });
+
+    // decorate: walls, floors and rugs
+    const decorBtn = uiText(this, 477, 55, '🎨', { fontSize: '14px' })
+      .setOrigin(1, 0.5)
+      .setDepth(40)
+      .setInteractive({ useHandCursor: true });
+    decorBtn.on('pointerdown', () => {
+      if (this.busy || this.scrubMode) return;
+      writeSave(this.save);
+      sfx.click();
+      this.scene.start('Decorate');
     });
 
     // need reminder bubble + dirt fly (positioned every frame)

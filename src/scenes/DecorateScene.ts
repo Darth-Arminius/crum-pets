@@ -1,0 +1,176 @@
+import * as Phaser from 'phaser';
+import { sfx } from '../game/audio';
+import {
+  DEFAULT_HOUSE,
+  ensureHouseTextures,
+  houseTexture,
+  presetsForSlot,
+  type HouseSlot,
+} from '../game/house';
+import { bondProgress, loadSave, writeSave } from '../game/state';
+import { ensureAllTextures, fitCamera, makeButton, uiText } from '../game/ui';
+
+const FLOOR_Y = 208;
+const PET_HOME_X = 200;
+
+/**
+ * Decorate: pick the walls, floor and rug. Presets are free but the nicer
+ * ones unlock as the bond grows. Changes apply to the home immediately.
+ */
+export class DecorateScene extends Phaser.Scene {
+  private wallTile!: Phaser.GameObjects.TileSprite;
+  private floorTile!: Phaser.GameObjects.TileSprite;
+  private rugImg!: Phaser.GameObjects.Image;
+  private swatches: {
+    slot: HouseSlot;
+    id: string;
+    bg: Phaser.GameObjects.Rectangle;
+    lockText: Phaser.GameObjects.Text;
+  }[] = [];
+
+  constructor() {
+    super('Decorate');
+  }
+
+  create(): void {
+    const loaded = loadSave();
+    if (!loaded) {
+      this.scene.start('Adoption');
+      return;
+    }
+    const save = loaded.save;
+    const level = bondProgress(save.bondXp).level;
+
+    ensureAllTextures(this);
+    ensureHouseTextures(this);
+
+    // --- the room, dressed with the current picks ---
+    this.wallTile = this.add.tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', save.house.wall)).setOrigin(0, 0);
+    this.floorTile = this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, houseTexture('floor', save.house.floor)).setOrigin(0, 0);
+    this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
+    this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
+    this.rugImg = this.add.image(PET_HOME_X, 276, houseTexture('rug', save.house.rug)).setScale(4).setDepth(1);
+    this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
+
+    uiText(this, 240, 14, 'Decorate', {
+      fontFamily: 'monospace',
+      fontSize: '16px',
+      color: '#5a4032',
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(60);
+    uiText(this, 240, 35, `bond level ${level} — nicer finishes unlock as you grow closer`, {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#8a6a52',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(60);
+
+    // --- swatch card ---
+    const dim = this.add.rectangle(240, 160, 480, 320, 0x2a1e2f, 0.35).setDepth(50);
+    const card = this.add.rectangle(240, 170, 440, 236, 0xfff7ef, 1).setDepth(51);
+    card.setStrokeStyle(3, 0xc9a06a);
+
+    const rows: { slot: HouseSlot; label: string; y: number }[] = [
+      { slot: 'wall', label: 'Walls', y: 106 },
+      { slot: 'floor', label: 'Floor', y: 170 },
+      { slot: 'rug', label: 'Rug', y: 234 },
+    ];
+    for (const row of rows) {
+      uiText(this, 62, row.y, row.label, {
+        fontFamily: 'monospace',
+        fontSize: '11px',
+        color: '#5a4032',
+        fontStyle: 'bold',
+      })
+        .setOrigin(0.5)
+        .setDepth(52);
+
+      presetsForSlot(row.slot).forEach((preset, i) => {
+        const cx = 140 + i * 56;
+        const unlocked = level >= preset.level;
+        const bg = this.add
+          .rectangle(cx, row.y, 40, 40, Phaser.Display.Color.HexStringToColor(preset.swatch).color, 1)
+          .setStrokeStyle(2, 0xc9a06a)
+          .setDepth(52)
+          .setAlpha(unlocked ? 1 : 0.35)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => {
+            if (!unlocked) {
+              sfx.click();
+              this.flashLock(preset.level);
+              return;
+            }
+            sfx.click();
+            const s = loadSave()!.save;
+            s.house[row.slot] = preset.id;
+            writeSave(s);
+            this.applyPicks();
+            this.refreshSwatches();
+          });
+        const lockText = this.add
+          .text(cx, row.y + 26, unlocked ? '' : `Lv ${preset.level}`, {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color: '#5a4032',
+          })
+          .setOrigin(0.5)
+          .setDepth(53);
+        this.swatches.push({ slot: row.slot, id: preset.id, bg, lockText });
+      });
+    }
+
+    makeButton(this, 45, 24, 70, 28, { texture: 'icon_house', scale: 2 }, 'Back', () => {
+      writeSave(loadSave()!.save);
+      sfx.click();
+      this.scene.start('Home');
+    }).setDepth(60);
+
+    this.refreshSwatches();
+    fitCamera(this);
+    void dim;
+  }
+
+  private applyPicks(): void {
+    const h = loadSave()!.save.house ?? DEFAULT_HOUSE;
+    this.wallTile.setTexture(houseTexture('wall', h.wall));
+    this.floorTile.setTexture(houseTexture('floor', h.floor));
+    this.rugImg.setTexture(houseTexture('rug', h.rug));
+  }
+
+  private refreshSwatches(): void {
+    const save = loadSave()!.save;
+    const level = bondProgress(save.bondXp).level;
+    for (const s of this.swatches) {
+      const preset = presetsForSlot(s.slot).find((p) => p.id === s.id)!;
+      const unlocked = level >= preset.level;
+      const equipped = save.house[s.slot] === s.id;
+      s.bg.setStrokeStyle(2, equipped ? 0x7fc95f : 0xc9a06a);
+      s.bg.setAlpha(unlocked ? 1 : 0.35);
+      s.lockText.setText(unlocked ? '' : `Lv ${preset.level}`);
+    }
+  }
+
+  private flashLock(level: number): void {
+    const t = uiText(this, 240, 66, `Reach bond level ${level} to unlock!`, {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#b05a6a',
+      backgroundColor: '#fff7ef',
+      padding: { x: 8, y: 4 },
+    })
+      .setOrigin(0.5)
+      .setDepth(60);
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      delay: 1400,
+      duration: 400,
+      onComplete: () => t.destroy(),
+    });
+  }
+}
