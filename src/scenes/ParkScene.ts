@@ -58,6 +58,10 @@ export class ParkScene extends Phaser.Scene {
     }
     this.save = loaded.save;
 
+    // Reset per-visit state — scenes are singletons; without this, `friends`
+    // would accumulate destroyed images from previous visits.
+    this.friends = [];
+
     ensureAllTextures(this);
     const petTex = ensurePetTexture(this, this.save.coat);
 
