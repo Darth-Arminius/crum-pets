@@ -283,6 +283,8 @@ export class PetController {
   }
 
   update(time: number): void {
+    // the shadow stays glued to his feet wherever he wanders
+    this.shadow.y = this.baseY + 2;
     if (this.wiggling) {
       // blissful little head bounces while being cuddled
       this.img.x = this.baseX + Math.sin(time / 240) * 2;
