@@ -72,6 +72,15 @@ export function ensurePetTexture(scene: Phaser.Scene, coat: string): string {
   return key;
 }
 
+/** Eyes-closed variant for naps and cuddles, same coat + outline. */
+export function ensurePetSleepTexture(scene: Phaser.Scene, coat: string): string {
+  const key = `dach_sleep_${coat}`;
+  if (!scene.textures.exists(key)) {
+    addSprite(scene, key, outlineGrid(SPRITES.dach_sleep), { ...PALETTE, ...COATS[coat] });
+  }
+  return key;
+}
+
 const BAR_W = 52;
 const BAR_H = 7;
 const SLOT_W = 74;
@@ -204,6 +213,7 @@ export class PetController {
   private hopping = false;
   private walking = false;
   private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
+  private wiggling = false; // happy head-bounce during cuddles
   private lastDust = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
@@ -247,6 +257,11 @@ export class PetController {
     this.eating = dir;
   }
 
+  /** Happy side-to-side head bounce (cuddles). */
+  setWiggle(on: boolean): void {
+    this.wiggling = on;
+  }
+
   /** Draw behind foreground props (bowls) while eating. */
   setDepth(d: number): void {
     this.img.setDepth(d);
@@ -268,7 +283,13 @@ export class PetController {
   }
 
   update(time: number): void {
-    if (this.eating !== 0) {
+    if (this.wiggling) {
+      // blissful little head bounces while being cuddled
+      this.img.x = this.baseX + Math.sin(time / 240) * 2;
+      this.img.y = this.baseY - Math.abs(Math.sin(time / 190)) * 2;
+      this.img.setAngle(Math.sin(time / 240) * 2.5);
+      this.shadow.x = this.img.x;
+    } else if (this.eating !== 0) {
       // munching: quick little head-down bobs leaning toward the bowl
       const b = Math.abs(Math.sin(time / 95));
       this.img.x = this.baseX + this.eating * (2 + b * 5);

@@ -54,6 +54,7 @@ export const PALETTE: Palette = {
   V: '#387433', // tree canopy shade
   Y: '#f0b429', // deep yellow (moon icon)
   c: '#cf5f6c', // coral shade (bed rim, plant pot)
+  A: '#9b7ede', // lavender (cuddle arms - the player's cosy sleeves)
 };
 
 /**
@@ -426,6 +427,18 @@ const SPONGE: SpriteGrid = [
   '.WWWWWW.',
 ];
 
+/**
+ * Cuddle arm 10x4: a lavender cosy sleeve (A) with a cream hand (m) at the
+ * right end. Slides in from the screen edge to wrap around Crumpet. The
+ * right-side arm is the same texture mirrored.
+ */
+const ARM: SpriteGrid = [
+  '.AAAAAAmm.',
+  'AAAAAAAAmm',
+  'AAAAAAAAmm',
+  '.AAAAAAmm.',
+];
+
 /** Dirt splat overlay 10x6, shown when the pet needs a wash. */
 const DIRT: SpriteGrid = [
   '..K..K....',
@@ -570,6 +583,29 @@ const DACH_IDLE: SpriteGrid = [
 ];
 
 /**
+ * Same dachshund, eyes contentedly closed and tongue put away —
+ * used for naps and big cuddles. Identical dimensions to DACH_IDLE.
+ */
+const DACH_SLEEP: SpriteGrid = DACH_IDLE.map((row, i) => {
+  if (i === 6) {
+    // sparkle-eye row → blank fur (lids down)
+    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'BBB' + 'B'.repeat(8) + 'BBB' + 'BB' + 'DDDDD' + '.'.repeat(3);
+  }
+  if (i === 7) {
+    // single serene closed-eye line
+    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3);
+  }
+  if (i === 8) {
+    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'BBB' + 'B'.repeat(8) + 'BBB' + 'BB' + 'DDDDD' + '.'.repeat(3);
+  }
+  if (i === 11) {
+    // tongue rests
+    return '.'.repeat(4) + 'DDD' + '.' + 'BBB' + 'm'.repeat(5) + 'mm' + 'm'.repeat(5) + 'BBB' + '.' + 'DDD' + '.'.repeat(4);
+  }
+  return row;
+});
+
+/**
  * Fluffy cockapoo, same pose, 26x22: curly tufted silhouette (alternating
  * B/H curls), speckled coat, big pom-pom tail.
  */
@@ -623,6 +659,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   flower: FLOWER,
   ball: BALL,
   sponge: SPONGE,
+  arm: ARM,
+  dach_sleep: DACH_SLEEP,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,
   icon_wash: ICON_WASH,
