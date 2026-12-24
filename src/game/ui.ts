@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
-import { NEED_META, NEED_ORDER, type NeedKey, type Needs } from './state';
+import { MAX_LEVEL, NEED_META, NEED_ORDER, bondProgress, type NeedKey, type Needs } from './state';
 
 /** The game's logical world size. Every scene is authored against this. */
 export const VIEW_W = 480;
@@ -59,6 +59,8 @@ export function ensureAllTextures(scene: Phaser.Scene): void {
   for (const [key, grid] of Object.entries(SPRITES)) {
     addSprite(scene, key, grid, PALETTE);
   }
+  // dimmed copy of the heart for empty bond pips
+  addSprite(scene, 'heart_empty', SPRITES.heart, { ...PALETTE, P: '#e3d9cf', H: '#f2ece6' });
 }
 
 /** The player's dachshund in the chosen coat, with its sticker outline. */
@@ -118,6 +120,42 @@ export class NeedBars extends Phaser.GameObjects.Container {
 
 export type ButtonIcon = string | { texture: string; scale: number };
 
+/**
+ * The bond meter: ten little hearts. A heart fills from the bottom as XP
+ * accumulates toward the next level; full hearts are earned levels.
+ */
+export class BondHearts extends Phaser.GameObjects.Container {
+  private fills: Phaser.GameObjects.Image[] = [];
+
+  constructor(scene: Phaser.Scene, x: number, y: number) {
+    super(scene, x, y);
+    for (let i = 0; i < MAX_LEVEL; i++) {
+      const bx = (i - (MAX_LEVEL - 1) / 2) * 14;
+      const base = scene.add.image(bx, 0, 'heart_empty').setScale(1.5).setOrigin(0.5);
+      const fill = scene.add.image(bx, 0, 'heart').setScale(1.5).setOrigin(0.5).setVisible(false);
+      this.fills.push(fill);
+      this.add([base, fill]);
+    }
+    scene.add.existing(this);
+    this.setDepth(40);
+  }
+
+  update(xp: number): void {
+    const bp = bondProgress(xp);
+    this.fills.forEach((fill, i) => {
+      const lvl = i + 1;
+      if (lvl < bp.level || (lvl === bp.level && bp.frac >= 1)) {
+        fill.setVisible(true).setCrop(0, 0, 8, 6);
+      } else if (lvl === bp.level && bp.frac > 0) {
+        const h = Math.max(1, Math.round(6 * bp.frac));
+        fill.setVisible(true).setCrop(0, 6 - h, 8, h);
+      } else {
+        fill.setVisible(false);
+      }
+    });
+  }
+}
+
 /** A chunky rounded action button: icon (emoji or sprite) + tiny label. */
 export function makeButton(
   scene: Phaser.Scene,
@@ -164,6 +202,8 @@ export class PetController {
   private baseX: number;
   private baseY: number;
   private hopping = false;
+  private walking = false;
+  private lastDust = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
     this.scene = scene;
@@ -183,15 +223,8 @@ export class PetController {
     return this.baseY;
   }
 
-  update(time: number): void {
-    // Sync the image from the tweened base position. Walk tweens move
-    // baseX/baseY; without this the dog would only ever slide vertically.
-    this.img.x = this.baseX;
-    this.img.y = this.baseY + Math.sin(time / 320) * 2;
-    this.shadow.x = this.img.x;
-  }
-
   walkTo(x: number, y: number, dur = 700): Promise<void> {
+    this.walking = true;
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: this,
@@ -199,9 +232,47 @@ export class PetController {
         baseY: y,
         duration: dur,
         ease: 'Sine.easeInOut',
-        onComplete: () => resolve(),
+        onComplete: () => {
+          this.walking = false;
+          this.img.setAngle(0);
+          resolve();
+        },
       });
     });
+  }
+
+  private dust(): void {
+    const p = this.scene.add
+      .circle(this.baseX + Phaser.Math.Between(-12, 12), this.baseY + 2, 2, 0xd8cfc4, 0.55)
+      .setDepth(4);
+    this.scene.tweens.add({
+      targets: p,
+      alpha: 0,
+      y: p.y - 5,
+      scale: 1.8,
+      duration: 320,
+      onComplete: () => p.destroy(),
+    });
+  }
+
+  update(time: number): void {
+    if (this.walking) {
+      // a trot, not a glide: quick little hops, side-to-side sway, a
+      // waddle tilt and dust puffs so it reads as walking on tiny legs
+      this.img.x = this.baseX + Math.sin(time / 70) * 1.5;
+      this.img.y = this.baseY - Math.abs(Math.sin(time / 90)) * 3;
+      this.img.setAngle(Math.sin(time / 90) * 2.5);
+      this.shadow.x = this.img.x;
+      if (time - this.lastDust > 180) {
+        this.lastDust = time;
+        this.dust();
+      }
+    } else {
+      this.img.setAngle(0);
+      this.img.x = this.baseX;
+      this.img.y = this.baseY + Math.sin(time / 320) * 2;
+      this.shadow.x = this.img.x;
+    }
   }
 
   happy(): void {

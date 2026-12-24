@@ -4,12 +4,14 @@ import { COATS } from '../pixelart/sprites';
 import {
   care,
   decayOnline,
+  growthScale,
   loadSave,
   lowestNeed,
   writeSave,
   type SaveData,
 } from '../game/state';
 import {
+  BondHearts,
   ButtonIcon,
   ensureAllTextures,
   ensurePetTexture,
@@ -33,6 +35,7 @@ export class ParkScene extends Phaser.Scene {
   private bars!: NeedBars;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
+  private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
@@ -90,13 +93,13 @@ export class ParkScene extends Phaser.Scene {
     });
 
     // --- Crumpet! ---
-    this.pet = new PetController(this, PET_X, PET_Y, petTex, 4);
+    this.pet = new PetController(this, PET_X, PET_Y, petTex, 4 * growthScale(this.save));
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
-    this.nameText = uiText(this, 240, 32, '', {
+    this.nameText = uiText(this, 240, 28, '', {
       fontFamily: 'monospace',
       fontSize: '13px',
       color: '#3f5a33',
@@ -104,6 +107,7 @@ export class ParkScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(40);
+    this.hearts = new BondHearts(this, 240, 46);
     // mute toggle: right end of the need-bar row, vertically centred on it
     this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
       .setOrigin(1, 0.5)
@@ -164,7 +168,8 @@ export class ParkScene extends Phaser.Scene {
 
   private refreshUI(): void {
     this.bars.update(this.save.needs);
-    this.nameText.setText(`${this.save.name}  ❤  bond ${this.save.bond}`);
+    this.nameText.setText(this.save.name);
+    this.hearts.update(this.save.bondXp);
     const low = lowestNeed(this.save.needs);
     if (low) {
       this.bubble.setTexture(NEED_ICONS[low.key]).setVisible(true);
