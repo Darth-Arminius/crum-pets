@@ -32,10 +32,87 @@
         display: block;
         image-rendering: pixelated;
       }
+      /* Portrait nudge: the 480x320 world renders tiny on a portrait phone.
+         Pure DOM so it works before Phaser boots; hidden via JS. */
+      #rotate-hint {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #2a1e2f;
+        color: #fff7ef;
+        font-family: monospace;
+        text-align: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      #rotate-hint[hidden] {
+        display: none;
+      }
+      #rotate-hint .phone {
+        width: 44px;
+        height: 76px;
+        border: 3px solid #e8a35c;
+        border-radius: 8px;
+        position: relative;
+        animation: rotate-me 2.4s ease-in-out infinite;
+      }
+      #rotate-hint .phone::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        width: 10px;
+        height: 3px;
+        margin-left: -5px;
+        border-radius: 2px;
+        background: #e8a35c;
+      }
+      @keyframes rotate-me {
+        0%,
+        35% {
+          transform: rotate(0deg);
+        }
+        65%,
+        100% {
+          transform: rotate(-90deg);
+        }
+      }
+      #rotate-hint .title {
+        font-size: 16px;
+        color: #e8a35c;
+      }
+      #rotate-hint .body {
+        font-size: 12px;
+        opacity: 0.85;
+        max-width: 280px;
+        line-height: 1.5;
+      }
+      #rotate-hint button {
+        margin-top: 8px;
+        font-family: monospace;
+        font-size: 11px;
+        color: #b9a89a;
+        background: none;
+        border: 1px solid #5a4a5f;
+        border-radius: 6px;
+        padding: 6px 14px;
+      }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <!-- Shown only in portrait on small screens (see main.ts). -->
+    <div id="rotate-hint" hidden>
+      <div class="phone"></div>
+      <div class="title">Turn your phone sideways!</div>
+      <div class="body">Crum Pets is coziest in landscape — the whole park fits on screen.</div>
+      <button id="rotate-dismiss" type="button">play in portrait anyway</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
