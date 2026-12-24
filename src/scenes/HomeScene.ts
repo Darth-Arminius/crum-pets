@@ -3,12 +3,14 @@ import { sfx } from '../game/audio';
 import {
   care,
   decayOnline,
+  growthScale,
   loadSave,
   lowestNeed,
   writeSave,
   type SaveData,
 } from '../game/state';
 import {
+  BondHearts,
   ButtonIcon,
   ensureAllTextures,
   ensurePetTexture,
@@ -35,6 +37,7 @@ export class HomeScene extends Phaser.Scene {
   private bars!: NeedBars;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
+  private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
@@ -72,13 +75,13 @@ export class HomeScene extends Phaser.Scene {
     this.add.image(116, 268, 'bowl_water').setOrigin(0.5, 1).setScale(4).setDepth(2);
 
     // --- Crumpet! ---
-    this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4);
+    this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
-    this.nameText = uiText(this, 240, 32, '', {
+    this.nameText = uiText(this, 240, 28, '', {
       fontFamily: 'monospace',
       fontSize: '13px',
       color: '#5a4032',
@@ -86,6 +89,7 @@ export class HomeScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(40);
+    this.hearts = new BondHearts(this, 240, 46);
 
     // mute toggle: right end of the need-bar row, vertically centred on it
     this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
@@ -158,7 +162,8 @@ export class HomeScene extends Phaser.Scene {
 
   private refreshUI(): void {
     this.bars.update(this.save.needs);
-    this.nameText.setText(`${this.save.name}  ❤  bond ${this.save.bond}`);
+    this.nameText.setText(this.save.name);
+    this.hearts.update(this.save.bondXp);
 
     const low = lowestNeed(this.save.needs);
     if (low) {
@@ -209,7 +214,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private water(): void {
-    care(this.save, { thirst: 30 });
+    care(this.save, { thirst: 30 }, 1);
     sfx.drink();
     this.pet.happy();
     this.pet.sparkles(3, '💧');

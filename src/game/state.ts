@@ -1,9 +1,11 @@
 import { COATS } from '../pixelart/sprites';
 
 /**
- * Pet state: the six needs, dirt and bond, persisted to localStorage.
- * The pet is never punished — needs decay slowly, and while the game is
- * closed they decay at half rate and never fall below a happy floor.
+ * Pet state: the six needs, dirt, bond XP and growth, persisted to
+ * localStorage. The pet is never punished — needs decay slowly, and while
+ * the game is closed they decay at half rate and never fall below a happy
+ * floor. Puppies need more care than adults, and grow into full-size dogs
+ * over GROWTH_DAYS of real time.
  */
 
 export interface Needs {
@@ -28,8 +30,15 @@ export const NEED_META: Record<NeedKey, { icon: string; label: string; color: nu
   love: { icon: '💗', label: 'Love', color: 0xf29ab2 },
 };
 
+/** Accessories the pet is wearing (wardrobe scene). */
+export interface Outfit {
+  hat: string | null;
+  jumper: string | null;
+  collar: string | null;
+}
+
 export interface SaveData {
-  version: 1;
+  version: 2;
   name: string;
   coat: string;
   born: number;
@@ -37,10 +46,62 @@ export interface SaveData {
   needs: Needs;
   /** 0 = squeaky clean, 100 = a little muddy. Wash to reset. */
   dirt: number;
-  bond: number;
+  /** Total bond XP earned. It only ever grows; levels are derived from it. */
+  bondXp: number;
+  outfit: Outfit;
 }
 
 const KEY = 'crum-pets-save-v1';
+
+/* ------------------------------- growth ------------------------------- */
+
+/** Real days from puppy to full-size adult. */
+export const GROWTH_DAYS = 7;
+/** Puppy size as a fraction of adult size. */
+export const PUPPY_SCALE = 0.55;
+/** Puppies' needs burn through faster than adults'. */
+export const PUPPY_DECAY = 1.75;
+
+export function ageDays(save: SaveData, now: number = Date.now()): number {
+  return Math.max(0, (now - save.born) / 86_400_000);
+}
+
+export function isPuppy(save: SaveData): boolean {
+  return ageDays(save) < GROWTH_DAYS;
+}
+
+/** 0.55 as a pup, growing linearly to 1.0 by GROWTH_DAYS. */
+export function growthScale(save: SaveData): number {
+  const t = Math.min(1, ageDays(save) / GROWTH_DAYS);
+  return PUPPY_SCALE + (1 - PUPPY_SCALE) * t;
+}
+
+/* -------------------------------- bond -------------------------------- */
+
+export const MAX_LEVEL = 10;
+
+/** XP needed to go from `level` to `level + 1` — early levels are cheap. */
+export function xpForNext(level: number): number {
+  return 20 + 15 * level;
+}
+
+export interface BondProgress {
+  level: number;
+  /** 0..1 fill of the current heart */
+  frac: number;
+}
+
+export function bondProgress(xp: number): BondProgress {
+  let rem = xp;
+  let level = 1;
+  while (level < MAX_LEVEL && rem >= xpForNext(level)) {
+    rem -= xpForNext(level);
+    level++;
+  }
+  return { level, frac: level >= MAX_LEVEL ? 1 : rem / xpForNext(level) };
+}
+
+/* -------------------------------- saves -------------------------------- */
 
 /** Needs decay per hour while the game is open (slow and cozy). */
 const ONLINE_PER_HOUR: Needs = { hunger: 6, thirst: 7, sleep: 5, play: 6, social: 5, love: 4 };
@@ -52,17 +113,54 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
+function decayMult(save: SaveData): number {
+  return isPuppy(save) ? PUPPY_DECAY : 1;
+}
+
 export function newSave(name: string, coat: string): SaveData {
   const now = Date.now();
   return {
-    version: 1,
+    version: 2,
     name,
     coat,
     born: now,
     lastSeen: now,
     needs: { hunger: 85, thirst: 85, sleep: 85, play: 85, social: 70, love: 80 },
     dirt: 0,
-    bond: 0,
+    bondXp: 0,
+    outfit: { hat: null, jumper: null, collar: null },
+  };
+}
+
+function validSave(s: unknown): s is SaveData {
+  const v = s as SaveData;
+  return (
+    !!v &&
+    v.version === 2 &&
+    !!COATS[v.coat] &&
+    typeof v.name === 'string' &&
+    !!v.needs &&
+    typeof v.bondXp === 'number'
+  );
+}
+
+/** Upgrade an old v1 save (plain bond counter) to v2 (XP + growth + outfit). */
+function migrateV1(old: unknown): SaveData | null {
+  const o = old as Record<string, unknown>;
+  if (!o || o.version !== 1 || !COATS[o.coat as string] || typeof o.name !== 'string') {
+    return null;
+  }
+  const now = Date.now();
+  return {
+    version: 2,
+    name: o.name as string,
+    coat: o.coat as string,
+    born: typeof o.born === 'number' ? o.born : now,
+    lastSeen: typeof o.lastSeen === 'number' ? o.lastSeen : now,
+    needs: o.needs as Needs,
+    dirt: typeof o.dirt === 'number' ? o.dirt : 0,
+    bondXp: (typeof o.bond === 'number' ? o.bond : 0) * 10,
+    outfit: { hat: null, jumper: null, collar: null },
   };
 }
 
@@ -74,16 +172,19 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
   let save: SaveData | null = null;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) save = JSON.parse(raw) as SaveData;
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      save = validSave(parsed) ? parsed : migrateV1(parsed);
+    }
   } catch {
     save = null;
   }
-  if (!save || save.version !== 1 || !COATS[save.coat] || typeof save.name !== 'string') {
-    return null;
-  }
+  if (!save) return null;
+
   const awayHours = Math.max(0, (Date.now() - save.lastSeen) / 3_600_000);
+  const mult = decayMult(save);
   for (const k of NEED_ORDER) {
-    save.needs[k] = clamp(save.needs[k] - ONLINE_PER_HOUR[k] * awayHours * 0.5, OFFLINE_FLOOR, 100);
+    save.needs[k] = clamp(save.needs[k] - ONLINE_PER_HOUR[k] * awayHours * 0.5 * mult, OFFLINE_FLOOR, 100);
   }
   save.lastSeen = Date.now();
   return { save, awayHours };
@@ -102,19 +203,20 @@ export function writeSave(save: SaveData): void {
 export function decayOnline(save: SaveData, dtMs: number): void {
   const hours = dtMs / 3_600_000;
   if (hours <= 0) return;
+  const mult = decayMult(save);
   for (const k of NEED_ORDER) {
-    save.needs[k] = clamp(save.needs[k] - ONLINE_PER_HOUR[k] * hours, 0, 100);
+    save.needs[k] = clamp(save.needs[k] - ONLINE_PER_HOUR[k] * hours * mult, 0, 100);
   }
   // slowly gets a bit muddy while alive and adventuring
   save.dirt = clamp(save.dirt + hours * 3, 0, 100);
 }
 
-/** One care interaction: raises a need, adds a little bond, saves. */
-export function care(save: SaveData, changes: Partial<Needs>, bondGain = 1): void {
+/** One care interaction: raises a need, earns bond XP, saves. */
+export function care(save: SaveData, changes: Partial<Needs>, xp = 5): void {
   for (const [k, v] of Object.entries(changes) as [NeedKey, number][]) {
     save.needs[k] = clamp(save.needs[k] + v, 0, 100);
   }
-  save.bond = clamp(save.bond + bondGain, 0, 9999);
+  save.bondXp = Math.max(0, save.bondXp + xp);
   writeSave(save);
 }
 
@@ -125,4 +227,35 @@ export function lowestNeed(needs: Needs): { key: NeedKey; value: number } | null
     if (!best || needs[k] < best.value) best = { key: k, value: needs[k] };
   }
   return best && best.value < 25 ? best : null;
+}
+
+/* ----------------------------- save codes ----------------------------- */
+
+const CODE_PREFIX = 'CRUM1.';
+
+function toB64(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function fromB64(b64: string): string {
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/** A portable, copy-pasteable code for the whole save. No server involved. */
+export function encodeSave(save: SaveData): string {
+  return CODE_PREFIX + toB64(JSON.stringify(save));
+}
+
+export function decodeSave(code: string): SaveData | null {
+  try {
+    const parsed: unknown = JSON.parse(fromB64(code.trim().replace(/^CRUM1\./, '')));
+    return validSave(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 }
