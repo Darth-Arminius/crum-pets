@@ -57,6 +57,10 @@ export interface SaveData {
   bondXp: number;
   outfit: Outfit;
   house: HousePrefs;
+  /** The two-minute intro, done once per new game. */
+  tutorialDone: boolean;
+  /** Which intro step a fresh game is on (resumable across scene switches). */
+  tutStep: number;
 }
 
 const KEY = 'crum-pets-save-v1';
@@ -138,6 +142,8 @@ export function newSave(name: string, coat: string): SaveData {
     bondXp: 0,
     outfit: { hat: null, jumper: null, collar: null },
     house: { wall: 'peach', floor: 'oak', rug: 'blush' },
+    tutorialDone: false,
+    tutStep: 0,
   };
 }
 
@@ -171,6 +177,9 @@ function migrateV1(old: unknown): SaveData | null {
     bondXp: (typeof o.bond === 'number' ? o.bond : 0) * 10,
     outfit: { hat: null, jumper: null, collar: null },
     house: { wall: 'peach', floor: 'oak', rug: 'blush' },
+    // veterans never saw the intro — don't ambush them with it now
+    tutorialDone: true,
+    tutStep: 5,
   };
 }
 
@@ -192,6 +201,9 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
   if (!save) return null;
   if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
   if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
+  // saves from before the intro existed count as done
+  if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;
+  if (typeof save.tutStep !== 'number') save.tutStep = save.tutorialDone ? 5 : 0;
 
   const awayHours = Math.max(0, (Date.now() - save.lastSeen) / 3_600_000);
   const mult = decayMult(save);
