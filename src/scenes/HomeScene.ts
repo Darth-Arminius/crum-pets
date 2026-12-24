@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { setFavicon } from '../game/favicon';
 import { openSavePanel } from '../game/saveui';
+import { ensureWardrobeTextures } from '../game/wardrobe';
 import {
   care,
   decayOnline,
@@ -93,15 +94,26 @@ export class HomeScene extends Phaser.Scene {
     this.frameImg = this.add.image(352, 48, 'frame').setOrigin(0, 0).setScale(3).setDepth(2);
     this.frameImg.setInteractive({ useHandCursor: true });
     this.frameImg.on('pointerdown', () => this.showPoem());
-    this.add.image(296, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(PET_HOME_X, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
+    // the chest of drawers — opens the wardrobe
+    ensureWardrobeTextures(this);
+    this.chest = this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    this.chest.setInteractive({ useHandCursor: true });
+    this.chest.on('pointerdown', () => {
+      if (this.busy || this.scrubMode) return;
+      writeSave(this.save);
+      sfx.click();
+      this.scene.start('Wardrobe');
+    });
     // Bowls start empty; Feed/Water fill them and Crumpet comes over.
     this.foodBowl = this.add.image(64, 262, 'bowl_food_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
     this.waterBowl = this.add.image(116, 268, 'bowl_water_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
 
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
+    this.pet.setOutfit(this.save.outfit);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => {
       if (!this.scrubMode) this.cuddle();
@@ -664,6 +676,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private petTexKey!: string;
+  private chest!: Phaser.GameObjects.Image;
   private frameImg!: Phaser.GameObjects.Image;
   private poemObjs: Phaser.GameObjects.GameObject[] = [];
 

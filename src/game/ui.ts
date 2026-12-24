@@ -1,7 +1,16 @@
 import * as Phaser from 'phaser';
 import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
-import { MAX_LEVEL, NEED_META, NEED_ORDER, bondProgress, type NeedKey, type Needs } from './state';
+import { itemById, ensureWardrobeTextures, type WardrobeItem } from './wardrobe';
+import {
+  MAX_LEVEL,
+  NEED_META,
+  NEED_ORDER,
+  bondProgress,
+  type NeedKey,
+  type Needs,
+  type Outfit,
+} from './state';
 
 /** The game's logical world size. Every scene is authored against this. */
 export const VIEW_W = 480;
@@ -215,6 +224,9 @@ export class PetController {
   private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
   private wiggling = false; // happy head-bounce during cuddles
   private lastDust = 0;
+  /** Wardrobe overlays (hat/jumper/collar), re-anchored every frame. */
+  private outfit: Outfit = { hat: null, jumper: null, collar: null };
+  private outfitImgs: Partial<Record<'hat' | 'jumper' | 'collar', Phaser.GameObjects.Image>> = {};
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
     this.scene = scene;
@@ -260,6 +272,43 @@ export class PetController {
   /** Happy side-to-side head bounce (cuddles). */
   setWiggle(on: boolean): void {
     this.wiggling = on;
+  }
+
+  /** Equip/unequip wardrobe pieces; overlays follow him everywhere. */
+  setOutfit(outfit: Outfit): void {
+    this.outfit = { ...outfit };
+    ensureWardrobeTextures(this.scene);
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      const item = itemById(this.outfit[slot]);
+      const existing = this.outfitImgs[slot];
+      if (!item) {
+        existing?.destroy();
+        delete this.outfitImgs[slot];
+        continue;
+      }
+      if (existing) {
+        existing.setTexture(item.id);
+      } else {
+        this.outfitImgs[slot] = this.scene.add
+          .image(this.baseX, this.baseY, item.id)
+          .setOrigin(0.5, 1)
+          .setDepth(6);
+      }
+    }
+    this.positionOutfit();
+  }
+
+  private positionOutfit(): void {
+    const s = this.img.scaleX;
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      const img = this.outfitImgs[slot];
+      const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
+      if (!img || !item) continue;
+      img
+        .setPosition(this.baseX + item.anchor[0] * s, this.baseY + item.anchor[1] * s)
+        .setScale(s)
+        .setDepth(this.img.depth + 1);
+    }
   }
 
   /** Draw behind foreground props (bowls) while eating. */
@@ -315,6 +364,7 @@ export class PetController {
       this.img.y = this.baseY + Math.sin(time / 320) * 2;
       this.shadow.x = this.img.x;
     }
+    this.positionOutfit();
   }
 
   happy(): void {

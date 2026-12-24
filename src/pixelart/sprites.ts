@@ -439,6 +439,104 @@ const ARM: SpriteGrid = [
   '.AAAAAAmm.',
 ];
 
+/* ------------------------- wardrobe accessories ------------------------- */
+/* All drawn to sit on the 34x23 dachshund; anchors live in game/wardrobe.ts */
+
+/** Santa hat: red cone, white trim, pompom on top. 10x5 */
+const ACC_SANTA: SpriteGrid = [
+  '....WW....',
+  '...FFFF...',
+  '..FFFFFF..',
+  '.FFFFFFFF.',
+  'WWWWWWWWWW',
+];
+
+/** Winter beanie: lavender with a cream pompom and band. 10x5 */
+const ACC_BEANIE: SpriteGrid = [
+  '....mm....',
+  '...AAAA...',
+  '..AAAAAA..',
+  '.AAAAAAAA.',
+  'mmmmmmmmmm',
+];
+
+/** Party hat: sunny cone with sprinkles and a pink pompom. 9x7 */
+const ACC_PARTY: SpriteGrid = [
+  '....P....',
+  '...yyy...',
+  '..yyyyy..',
+  '..yKyyy..',
+  '.yyyyyyy.',
+  '.yyyyyKy.',
+  'yyyyyyyyy',
+];
+
+/** Flower crown: three blossoms on a leafy vine. 12x3 */
+const ACC_CROWN: SpriteGrid = [
+  '..P...y...P.',
+  '.PPP.yyy.PPP',
+  'gggggggggggg',
+];
+
+/** Red jumper: cosy with two cream stripes. 16x6 */
+const ACC_JUMPER_RED: SpriteGrid = [
+  'FFFFFFFFFFFFFFFF',
+  'FFFFFFFFFFFFFFFF',
+  'WWWWWWWWWWWWWWWW',
+  'FFFFFFFFFFFFFFFF',
+  'WWWWWWWWWWWWWWWW',
+  'FFFFFFFFFFFFFFFF',
+];
+
+/** Christmas jumper: forest green with holly-red dots. 16x6 */
+const ACC_JUMPER_XMAS: SpriteGrid = [
+  'gggggggggggggggg',
+  'gFggFggFggFggFgg',
+  'gggggggggggggggg',
+  'gggggggggggggggg',
+  'gFggFggFggFggFgg',
+  'gggggggggggggggg',
+];
+
+/** Red collar with a golden tag. 12x3 */
+const ACC_COLLAR_RED: SpriteGrid = [
+  'FFFFFFFFFFFF',
+  'FFFFFFyFFFFF',
+  '.....y......',
+];
+
+/** Blue collar with a white bone tag. 12x3 */
+const ACC_COLLAR_BLUE: SpriteGrid = [
+  'uuuuuuuuuuuu',
+  'uuuuuuWuuuuu',
+  '.....W......',
+];
+
+/** Pink bow tie with a cream knot. 10x5 */
+const ACC_BOWTIE: SpriteGrid = [
+  'PP......PP',
+  'PPP....PPP',
+  'PPPPmmPPPP',
+  'PPP....PPP',
+  'PP......PP',
+];
+
+/** Chest of drawers 10x12: three knobs, opens the wardrobe. */
+const CHEST: SpriteGrid = [
+  '.SSSSSSSS.',
+  'SLLLLLLLLS',
+  'ShhhhhhhhS',
+  'ShhhKKhhhS',
+  'SLLLLLLLLS',
+  'ShhhhhhhhS',
+  'ShhhKKhhhS',
+  'SLLLLLLLLS',
+  'ShhhhhhhhS',
+  'ShhhKKhhhS',
+  'SLLLLLLLLS',
+  '.SSSSSSSS.',
+];
+
 /** Dirt splat overlay 10x6, shown when the pet needs a wash. */
 const DIRT: SpriteGrid = [
   '..K..K....',
@@ -661,6 +759,16 @@ export const SPRITES: Record<string, SpriteGrid> = {
   sponge: SPONGE,
   arm: ARM,
   dach_sleep: DACH_SLEEP,
+  acc_santa: ACC_SANTA,
+  acc_beanie: ACC_BEANIE,
+  acc_party: ACC_PARTY,
+  acc_crown: ACC_CROWN,
+  acc_jumper_red: ACC_JUMPER_RED,
+  acc_jumper_xmas: ACC_JUMPER_XMAS,
+  acc_collar_red: ACC_COLLAR_RED,
+  acc_collar_blue: ACC_COLLAR_BLUE,
+  acc_bowtie: ACC_BOWTIE,
+  chest: CHEST,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,
   icon_wash: ICON_WASH,
