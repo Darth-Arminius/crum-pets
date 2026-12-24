@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { COATS } from '../pixelart/sprites';
 import { sfx } from '../game/audio';
 import { loadSave, newSave, writeSave } from '../game/state';
-import { ensureAllTextures, ensurePetTexture, makeButton } from '../game/ui';
+import { ensureAllTextures, ensurePetTexture, fitCamera, makeButton, uiText } from '../game/ui';
 
 const INK = '#5a4032';
 
@@ -30,21 +30,17 @@ export class AdoptionScene extends Phaser.Scene {
     ensureAllTextures(this);
     this.add.rectangle(0, 0, 480, 320, 0xf7e8f0).setOrigin(0, 0);
 
-    this.add
-      .text(240, 26, 'A new friend awaits!', {
-        fontFamily: 'monospace',
-        fontSize: '20px',
-        color: INK,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(240, 50, 'pick a coat for your very own dachshund', {
-        fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#9a7b66',
-      })
-      .setOrigin(0.5);
+    uiText(this, 240, 26, 'A new friend awaits!', {
+      fontFamily: 'monospace',
+      fontSize: '20px',
+      color: INK,
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+    uiText(this, 240, 50, 'pick a coat for your very own dachshund', {
+      fontFamily: 'monospace',
+      fontSize: '11px',
+      color: '#9a7b66',
+    }).setOrigin(0.5);
 
     // --- coat chips ---
     const coats = Object.keys(COATS);
@@ -59,13 +55,11 @@ export class AdoptionScene extends Phaser.Scene {
         sfx.click();
         this.refreshChips();
       });
-      const label = this.add
-        .text(x, 162, coat, {
-          fontFamily: 'monospace',
-          fontSize: '10px',
-          color: INK,
-        })
-        .setOrigin(0.5);
+      const label = uiText(this, x, 162, coat, {
+        fontFamily: 'monospace',
+        fontSize: '10px',
+        color: INK,
+      }).setOrigin(0.5);
       this.chips.push({ coat, img, label });
     });
 
@@ -76,18 +70,20 @@ export class AdoptionScene extends Phaser.Scene {
 
     // --- name input: a real DOM input positioned over the canvas myself,
     // so the mobile keyboard works and placement survives any scale mode ---
-    this.add
-      .text(240, 196, 'name:', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: INK,
-      })
-      .setOrigin(0.5);
+    uiText(this, 240, 196, 'name:', {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      color: INK,
+    }).setOrigin(0.5);
     this.mountNameInput();
 
     // --- adopt! ---
-    makeButton(this, 240, 278, 150, 38, '🏡', 'Adopt!', () => this.adopt());
+    makeButton(this, 240, 278, 150, 38, { texture: 'icon_house', scale: 2 }, 'Adopt!', () =>
+      this.adopt(),
+    );
 
+    fitCamera(this);
+    this.positionNameInput();
     this.input.once('pointerdown', () => sfx.click());
   }
 
@@ -132,20 +128,27 @@ export class AdoptionScene extends Phaser.Scene {
     });
   }
 
-  private onResize = (): void => this.positionNameInput();
+  private onResize = (): void => {
+    // Let Phaser finish its own resize handling before re-measuring.
+    requestAnimationFrame(() => this.positionNameInput());
+  };
 
   private positionNameInput(): void {
     const input = this.nameInput;
     if (!input) return;
     const rect = this.game.canvas.getBoundingClientRect();
-    const scale = rect.width / 480;
-    const w = 170 * scale;
-    const h = 30 * scale;
+    // The fitted camera keeps the 480x320 world centered on (240, 160), so
+    // a world point maps to page coords as: canvas center + (world - center) * zoom.
+    const zoom = this.cameras.main.zoom;
+    const w = 170 * zoom;
+    const h = 30 * zoom;
+    const sx = rect.left + rect.width / 2;
+    const sy = rect.top + rect.height / 2 + (224 - 160) * zoom;
     input.style.width = `${w}px`;
     input.style.height = `${h}px`;
-    input.style.fontSize = `${Math.max(11, Math.round(15 * scale))}px`;
-    input.style.left = `${rect.left + 240 * scale - w / 2}px`;
-    input.style.top = `${rect.top + 224 * scale - h / 2}px`;
+    input.style.fontSize = `${Math.max(11, Math.round(15 * zoom))}px`;
+    input.style.left = `${sx - w / 2}px`;
+    input.style.top = `${sy - h / 2}px`;
   }
 
   private adopt(): void {

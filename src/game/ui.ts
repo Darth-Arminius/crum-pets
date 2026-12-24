@@ -3,6 +3,57 @@ import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
 import { NEED_META, NEED_ORDER, type NeedKey, type Needs } from './state';
 
+/** The game's logical world size. Every scene is authored against this. */
+export const VIEW_W = 480;
+export const VIEW_H = 320;
+
+/**
+ * The game runs in Phaser's RESIZE scale mode: the canvas backing store is
+ * always the window's native pixel size, and a fitted camera maps the
+ * 480x320 world into it. UI text is rasterized at a resolution matched to
+ * the camera zoom, so it stays crisp on any screen instead of being a
+ * blurry (or blocky) stretched 480x320 pixel.
+ */
+let uiRes = 3;
+const uiTexts = new Set<Phaser.GameObjects.Text>();
+
+/** scene.add.text with high-resolution, zoom-matched rasterization. */
+export function uiText(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  str: string,
+  style: Phaser.Types.GameObjects.Text.TextStyle,
+): Phaser.GameObjects.Text {
+  const t = scene.add.text(x, y, str, { resolution: uiRes, ...style });
+  uiTexts.add(t);
+  t.once(Phaser.GameObjects.Events.DESTROY, () => uiTexts.delete(t));
+  return t;
+}
+
+/** Re-rasterize every UI text at a new resolution (called on scale changes). */
+export function setUiResolution(res: number): void {
+  if (res === uiRes) return;
+  uiRes = res;
+  for (const t of uiTexts) t.setResolution(res);
+}
+
+/**
+ * Fit the 480x320 world into the canvas (RESIZE mode), letterboxed and
+ * centered, and match UI text resolution to the resulting zoom.
+ * Call from every scene's create() and on scale resize.
+ */
+export function fitCamera(scene: Phaser.Scene): void {
+  const z = Math.max(
+    0.01,
+    Math.min(scene.scale.gameSize.width / VIEW_W, scene.scale.gameSize.height / VIEW_H),
+  );
+  setUiResolution(Math.min(8, Math.max(1, Math.ceil(z))));
+  const cam = scene.cameras.main;
+  cam.setZoom(z);
+  cam.centerOn(VIEW_W / 2, VIEW_H / 2);
+}
+
 /** Register every base sprite texture (idempotent, global texture manager). */
 export function ensureAllTextures(scene: Phaser.Scene): void {
   for (const [key, grid] of Object.entries(SPRITES)) {
@@ -23,6 +74,16 @@ const BAR_W = 52;
 const BAR_H = 7;
 const SLOT_W = 74;
 
+/** Small pixel icon per need, used by the bars and the reminder bubble. */
+export const NEED_ICONS: Record<NeedKey, string> = {
+  hunger: 'icon_feed',
+  thirst: 'icon_water',
+  sleep: 'icon_sleep',
+  play: 'ball',
+  social: 'flower',
+  love: 'heart',
+};
+
 /** The six need bars, top of the screen. Shared by home and park. */
 export class NeedBars extends Phaser.GameObjects.Container {
   private fills: Partial<Record<NeedKey, Phaser.GameObjects.Rectangle>> = {};
@@ -32,7 +93,7 @@ export class NeedBars extends Phaser.GameObjects.Container {
     NEED_ORDER.forEach((k, i) => {
       const meta = NEED_META[k];
       const bx = i * SLOT_W;
-      const icon = scene.add.text(bx, 0, meta.icon, { fontSize: '11px' }).setOrigin(0, 0);
+      const icon = scene.add.image(bx + 6, 4, NEED_ICONS[k]).setOrigin(0.5);
       const bg = scene.add
         .rectangle(bx + 15, 1, BAR_W, BAR_H, 0x000000, 0.18)
         .setOrigin(0, 0)
@@ -55,27 +116,31 @@ export class NeedBars extends Phaser.GameObjects.Container {
   }
 }
 
-/** A chunky rounded action button: emoji icon + tiny label. */
+export type ButtonIcon = string | { texture: string; scale: number };
+
+/** A chunky rounded action button: icon (emoji or sprite) + tiny label. */
 export function makeButton(
   scene: Phaser.Scene,
   x: number,
   y: number,
   w: number,
   h: number,
-  icon: string,
+  icon: ButtonIcon,
   label: string,
   onClick: () => void,
 ): Phaser.GameObjects.Container {
   const bg = scene.add.rectangle(0, 0, w, h, 0xfffaf2, 0.95).setStrokeStyle(2, 0x7a5c49);
-  const ic = scene.add.text(0, -h / 2 + 10, icon, { fontSize: '13px' }).setOrigin(0.5);
-  const lb = scene.add
-    .text(0, h / 2 - 8, label, {
-      fontFamily: 'monospace',
-      fontSize: '9px',
-      color: '#7a5c49',
-    })
-    .setOrigin(0.5);
-  const c = scene.add.container(x, y, [bg, ic, lb]);
+  const iconY = -h / 2 + 10;
+  const iconObj: Phaser.GameObjects.GameObject =
+    typeof icon === 'string'
+      ? uiText(scene, 0, iconY, icon, { fontSize: '12px' }).setOrigin(0.5)
+      : scene.add.image(0, iconY, icon.texture).setScale(icon.scale);
+  const lb = uiText(scene, 0, h / 2 - 7, label, {
+    fontFamily: 'monospace',
+    fontSize: '10px',
+    color: '#7a5c49',
+  }).setOrigin(0.5);
+  const c = scene.add.container(x, y, [bg, iconObj, lb]);
   c.setSize(w, h);
   c.setInteractive({ useHandCursor: true });
   c.setDepth(40);
@@ -87,19 +152,26 @@ export function makeButton(
 
 /**
  * Crumpet himself: idle bobbing, happy squashes, hearts, sparkles and
- * gentle walking between spots.
+ * gentle walking between spots. Scale and position tweens use fixed base
+ * values so spam-clicking can never compound into a giant dog.
  */
 export class PetController {
   readonly img: Phaser.GameObjects.Image;
   private readonly scene: Phaser.Scene;
+  private readonly baseScale: number;
+  private readonly homeY: number;
+  private shadow: Phaser.GameObjects.Ellipse;
   private baseX: number;
   private baseY: number;
+  private hopping = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
     this.scene = scene;
     this.baseX = x;
     this.baseY = y;
-    scene.add.ellipse(x, y + 2, 30 * scale, 11, 0x000000, 0.12).setDepth(4);
+    this.homeY = y;
+    this.baseScale = scale;
+    this.shadow = scene.add.ellipse(x, y + 2, 30 * scale, 11, 0x000000, 0.12).setDepth(4);
     this.img = scene.add.image(x, y, textureKey).setOrigin(0.5, 1).setScale(scale).setDepth(5);
   }
 
@@ -112,7 +184,11 @@ export class PetController {
   }
 
   update(time: number): void {
+    // Sync the image from the tweened base position. Walk tweens move
+    // baseX/baseY; without this the dog would only ever slide vertically.
+    this.img.x = this.baseX;
     this.img.y = this.baseY + Math.sin(time / 320) * 2;
+    this.shadow.x = this.img.x;
   }
 
   walkTo(x: number, y: number, dur = 700): Promise<void> {
@@ -129,7 +205,11 @@ export class PetController {
   }
 
   happy(): void {
-    const s = this.img.scaleX;
+    // Reset to the fixed base scale first — a squashed tween mid-flight
+    // must not become the starting point of the next one.
+    this.scene.tweens.killTweensOf(this.img);
+    this.img.setScale(this.baseScale);
+    const s = this.baseScale;
     this.scene.tweens.add({
       targets: this.img,
       scaleX: s * 1.12,
@@ -142,12 +222,19 @@ export class PetController {
   }
 
   hop(): void {
+    if (this.hopping) return;
+    this.hopping = true;
+    this.baseY = this.homeY;
     this.scene.tweens.add({
       targets: this,
-      baseY: this.baseY - 14,
+      baseY: this.homeY - 14,
       duration: 130,
       yoyo: true,
       ease: 'Quad.easeOut',
+      onComplete: () => {
+        this.baseY = this.homeY;
+        this.hopping = false;
+      },
     });
   }
 
@@ -181,10 +268,13 @@ export class PetController {
 
   sparkles(n = 5, chars = '✨'): void {
     for (let i = 0; i < n; i++) {
-      const s = this.scene.add
-        .text(this.baseX + Phaser.Math.Between(-34, 34), this.baseY - Phaser.Math.Between(10, 70), chars, {
-          fontSize: '12px',
-        })
+      const s = uiText(
+        this.scene,
+        this.baseX + Phaser.Math.Between(-34, 34),
+        this.baseY - Phaser.Math.Between(10, 70),
+        chars,
+        { fontSize: '12px' },
+      )
         .setDepth(30)
         .setAlpha(0);
       this.scene.tweens.add({

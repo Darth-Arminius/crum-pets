@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { PALETTE, SPRITES } from '../pixelart/sprites';
 import type { Palette } from '../pixelart/sprites';
 import { addSprite, dmgPalette, mixPalette, outlineGrid } from '../pixelart/renderer';
+import { fitCamera, uiText } from '../game/ui';
 
 interface Variant {
   key: string;
@@ -92,7 +93,7 @@ export class StyleGalleryScene extends Phaser.Scene {
       this.add.image(px + 120, py + 134, `dog_idle_${v.key}`).setOrigin(0.5, 1).setScale(3);
       this.add.image(px + 190, py + 136, `bowl_food_${v.key}`).setOrigin(0.5, 1).setScale(2);
 
-      this.add.text(px + 6, py + 6, v.label, {
+      uiText(this, px + 6, py + 6, v.label, {
         fontFamily: 'monospace',
         fontSize: '11px',
         color: v.labelColor,
@@ -102,5 +103,7 @@ export class StyleGalleryScene extends Phaser.Scene {
     // Panel separators.
     this.add.rectangle(PANEL_W, 0, 1, PANEL_H * 2, 0x000000, 0.2).setOrigin(0, 0);
     this.add.rectangle(0, PANEL_H, PANEL_W * 2, 1, 0x000000, 0.2).setOrigin(0, 0);
+
+    fitCamera(this);
   }
 }

@@ -1,0 +1,532 @@
+/**
+ * Pixel art definitions for Crum Pets.
+ *
+ * Every sprite is a grid of characters. Each character maps to a color in
+ * PALETTE. '.' (and ' ') mean transparent. Sprites are rendered to textures
+ * at runtime by pixelart/renderer.ts, so the whole game's art lives in this
+ * one file and can be tweaked by editing pixels-as-text.
+ */
+
+export type Palette = Record<string, string>;
+export type SpriteGrid = string[];
+
+/**
+ * Shared palette. Characters are chosen to be roughly mnemonic.
+ *
+ *  Pet:        B tan body, D dark tan (ears/shade), m cream, E eye, N nose,
+ *              T tongue, P pink (cheeks/hearts), H light pink (heart shine),
+ *              W white
+ *  Room:       w wall, d wall dot, L floor plank, S floor seam, h floor sheen,
+ *              f window frame, k sky, y sun, R rug rim, b bed rim,
+ *              F food bowl, u water bowl, q water, K kibble
+ */
+export const PALETTE: Palette = {
+  B: '#e8a35c', // dog body - warm tan
+  D: '#a96a32', // dog ears - darker tan
+  m: '#f9e7c8', // cream (muzzle, chest, paws, bed cushion)
+  E: '#33221a', // eye
+  N: '#33221a', // nose
+  T: '#e86a8a', // tongue
+  P: '#f29ab2', // pink (cheeks, hearts)
+  H: '#ffd3e0', // heart highlight
+  W: '#ffffff', // white (clouds, eye sparkle)
+
+  w: '#fde8d7', // wall - soft peach
+  d: '#f3d2ba', // wall polka dot
+  L: '#dda46b', // floor plank
+  S: '#b98049', // floor seam
+  h: '#e8b57e', // floor sheen
+  f: '#fff7ef', // window frame
+  k: '#aee1f9', // sky
+  y: '#ffd76e', // sun
+  R: '#e79ab0', // rug rim
+  b: '#e8737c', // bed rim - coral
+  F: '#e05c5c', // food bowl
+  u: '#5b8fd6', // water bowl
+  q: '#9cc7ef', // water
+  K: '#8a5a30', // kibble
+  g: '#7fc95f', // plant leaf
+  G: '#5aa843', // plant leaf shade
+  p: '#d8b088', // park path base
+  n: '#c09468', // park path speckle
+  t: '#96603c', // tree trunk
+};
+
+/**
+ * Crumpet the dog. 22x17, sitting, front view, chibi proportions:
+ * big head, floppy dark ears, cream muzzle/chest/paws, tongue out.
+ * Two frames differ only by tail position (wag).
+ */
+const DOG_IDLE: SpriteGrid = [
+  '......BBBBBBBBBB......', // 0  top of head
+  '....BBBBBBBBBBBBBB....', // 1  head
+  '...DBBBBBBBBBBBBBBD...', // 2  ear tips
+  '..DDBBBBBBBBBBBBBBDD..', // 3  ears flop down
+  '..DDBBBBBBBBBBBBBBDD..', // 4  ears
+  '..DDBBBBWEBBWEBBBBDD..', // 5  eyes with sparkle (W)
+  '..DDBBBBEEBBEEBBBBDD..', // 6  eyes
+  '..DDBPBBmmmmmmBBPBDD..', // 7  cheeks + cream muzzle
+  '..DDBPBBmmNNmmBBPBDD..', // 8  nose
+  '..DDBPBBmmTTmmBBPBDD..', // 9  tongue
+  '...DBBBBBBBBBBBBBBD...', // 10 ear tips end / chin
+  '.....BBBBBBBBBBBBBBB..', // 11 body + tail (low)
+  '.....BBBBmmmmBBBBBBBB.', // 12 chest cream + tail
+  '.....BBBBmmmmBBBBBBB..', // 13 chest cream + tail
+  '.....BBBmmmmmBBBBB....', // 14 chest narrows
+  '.....BBBBBBBBBBBB.....', // 15 body bottom
+  '.....BmmmBBBBmmmB.....', // 16 front paws
+];
+
+// Tail-wag variant: tail flicked up/out on the right side.
+const DOG_WAG: SpriteGrid = [
+  '......BBBBBBBBBB......',
+  '....BBBBBBBBBBBBBB....',
+  '...DBBBBBBBBBBBBBBD...',
+  '..DDBBBBBBBBBBBBBBDD..',
+  '..DDBBBBBBBBBBBBBBDD..',
+  '..DDBBBBWEBBWEBBBBDD..',
+  '..DDBBBBEEBBEEBBBBDD..',
+  '..DDBPBBmmmmmmBBPBDD..',
+  '..DDBPBBmmNNmmBBPBDD..',
+  '..DDBPBBmmTTmmBBPBDD..',
+  '...DBBBBBBBBBBBBBBD...',
+  '.....BBBBBBBBBBBB.BBBB',
+  '.....BBBBmmmmBBBB.BBB.',
+  '.....BBBmmmmmBBBBB....',
+  '.....BBBBBBBBBBBB.....',
+  '.....BmmmBBBBmmmB.....',
+];
+
+/** Little pink heart with a shine pixel, for petting. 8x6 */
+const HEART: SpriteGrid = [
+  '.PP..PP.',
+  'PHPPPPPP',
+  'PPPPPPPP',
+  '.PPPPPP.',
+  '..PPPP..',
+  '...PP...',
+];
+
+/** Wall tile 16x16: soft peach with subtle polka dots. */
+const WALL: SpriteGrid = [
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwdwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwdwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwdwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwd',
+  'wwdwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwdwwwwww',
+];
+
+/** Floor tile 16x4: warm wood planks with seams and a sheen. */
+const FLOOR: SpriteGrid = [
+  'SSSSSSSSSSSSSSSS',
+  'LLLDLLLLLLLLLLLL',
+  'LLLLLLLLLDLLLLLL',
+  'LLhLLLLLLLLhLLLL',
+];
+
+/** Window 20x16: white frame, two panes, sun and a cloud. */
+const WINDOW: SpriteGrid = [
+  'ffffffffffffffffffff',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkyykkkkkffkkkkkkkkf',
+  'fkyykkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkWWWWkkkf',
+  'fkkkkkkkkffWWWWWWWkf',
+  'fkkkkkkkkffkWWWWWkkf',
+  'fkkkkkkkkkkkkkkkkkkf',
+  'ffffffffffffffffffff',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'ffffffffffffffffffff',
+];
+
+/** Rug 28x9: pink oval with a darker rim. */
+const RUG: SpriteGrid = [
+  '........RRRRRRRRRRRR........',
+  '.....RPPPPPPPPPPPPPPPPR.....',
+  '...RPPPPPPPPPPPPPPPPPPPPR...',
+  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
+  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
+  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
+  '...RPPPPPPPPPPPPPPPPPPPPR...',
+  '.....RPPPPPPPPPPPPPPPPR.....',
+  '........RRRRRRRRRRRR........',
+];
+
+/** Dog bed 28x13: coral rim with a pink cushion and white pillow. */
+const BED: SpriteGrid = [
+  '......bbbbbbbbbbbbbbbb......',
+  '...bbbbbbbbbbbbbbbbbbbbbb...',
+  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
+  '..bbPWWWWWPPPPPPPPPPPPPPbb..',
+  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
+  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
+  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '...bbbbbbbbbbbbbbbbbbbbbb...',
+  '......bbbbbbbbbbbbbbbb......',
+];
+
+/** Food bowl 12x4: stubby red dish with kibble heaped on top. */
+const BOWL_FOOD: SpriteGrid = [
+  '..KKKKKKKK..',
+  '.FFFFFFFFFF.',
+  '.FFFFFFFFFF.',
+  '..FFFFFFFF..',
+];
+
+/** Water bowl 12x4: stubby blue dish with water. */
+const BOWL_WATER: SpriteGrid = [
+  '..qqqqqqqq..',
+  '.uuuuuuuuuu.',
+  '.uuuuuuuuuu.',
+  '..uuuuuuuu..',
+];
+
+/** Framed heart picture 12x10: wood frame, cream mat, pink heart. */
+const FRAME: SpriteGrid = [
+  'SSSSSSSSSSSS',
+  'SmmmmmmmmmmS',
+  'SmmmmmmmmmmS',
+  'SmmmPPmPPmmS',
+  'SmmmPPPPPmmS',
+  'SmmmmPPPmmmS',
+  'SmmmmmPmmmmS',
+  'SmmmmmmmmmmS',
+  'SmmmmmmmmmmS',
+  'SSSSSSSSSSSS',
+];
+
+/** Potted plant 10x12: leafy bush in a coral pot. */
+const PLANT: SpriteGrid = [
+  '...gggg...',
+  '.gggggggg.',
+  'gggGggGggg',
+  '.gggggggg.',
+  '....gg....',
+  '....gg....',
+  '.bbbbbbbb.',
+  '.bbbbbbbb.',
+  '..bbbbbb..',
+  '..bbbbbb..',
+  '..bbbbbb..',
+  '...bbbb...',
+];
+
+/**
+ * Miu the cat. 22x17: pointy ears, whisker pads, curled tail.
+ * Body/ear colors come from the B/D palette keys so coat colors recolor it.
+ */
+const CAT_IDLE: SpriteGrid = [
+  '.....B..........B.....',
+  '....BB..........BB....',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBWEBBWEBBBBB...',
+  '...BBBBBEEBBEEBBBBB...',
+  '...BBBPBmmmmmmBPBBB...',
+  '...BBBPBmmNNmmBPBBB...',
+  '....BBBmmTTTTmmBBB....',
+  '.....BBBBBBBBBBBB.....',
+  '.....BBBBBBBBBBBB.BB..',
+  '.....BBBmmmmmmBBBB.B..',
+  '.....BBBmmmmmmBBBB.B..',
+  '.....BBBBBBBBBBBB.BB..',
+  '.....BBBBBBBBBBBB.....',
+  '.....BmmmBBBBmmmB.....',
+];
+
+const CAT_WAG: SpriteGrid = [
+  '.....B..........B.....',
+  '....BB..........BB....',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBBBBBBBBBBBB...',
+  '...BBBBBWEBBWEBBBBB...',
+  '...BBBBBEEBBEEBBBBB...',
+  '...BBBPBmmmmmmBPBBB...',
+  '...BBBPBmmNNmmBPBBB...',
+  '....BBBmmTTTTmmBBB....',
+  '.....BBBBBBBBBBBB..B..',
+  '.....BBBBBBBBBBBB..B..',
+  '.....BBBmmmmmmBBB..B..',
+  '.....BBBmmmmmmBBBB....',
+  '.....BBBBBBBBBBBB.....',
+  '.....BBBBBBBBBBBB.....',
+  '.....BmmmBBBBmmmB.....',
+];
+
+/**
+ * Pip the bunny. 22x19: long upright ears, round body, cotton tail.
+ */
+const BUN_IDLE: SpriteGrid = [
+  '...BB........BB.....',
+  '...BB........BB.....',
+  '...BmB......BmB.....',
+  '...BmB......BmB.....',
+  '...BmB......BmB.....',
+  '...BBBBBBBBBBBB.....',
+  '..BBBBBBBBBBBBBB....',
+  '..BBBBBBBBBBBBBB....',
+  '..BBBBWEBBBWEBBB....',
+  '..BBBBEEBBEEBBBB....',
+  '..BBBPBmmmmmmBPBB...',
+  '..BBBPBmmNNmmBPBB...',
+  '...BBBmmTTTTmmBBB...',
+  '....BBBBBBBBBBBB....',
+  '...BBBBBBBBBBBBBBBW.',
+  '...BBBmmmmmmBBBBBW..',
+  '...BBBmmmmmmBBBB....',
+  '....BBBBBBBBBBBB....',
+  '....BmmmBBBBmmmB....',
+];
+
+const BUN_WAG: SpriteGrid = [
+  '...BB........BB.....',
+  '...BB........BB.....',
+  '...BmB......BmB.....',
+  '...BmB......BmB.....',
+  '...BmB......BmB.....',
+  '...BBBBBBBBBBBB.....',
+  '..BBBBBBBBBBBBBB....',
+  '..BBBBBBBBBBBBBB....',
+  '..BBBBWEBBBWEBBB....',
+  '..BBBBEEBBEEBBBB....',
+  '..BBBPBmmmmmmBPBB...',
+  '..BBBPBmmNNmmBPBB...',
+  '...BBBmmTTTTmmBBB...',
+  '....BBBBBBBBBBBB....',
+  '...BBBBBBBBBBBBBBB..',
+  '...BBBmmmmmmBBBBBB..',
+  '...BBBmmmmmmBBBB....',
+  '....BBBBBBBBBBBB....',
+  '....BmmmBBBBmmmB....',
+];
+
+/** Grass tile 16x16 for the park. */
+const GRASS: SpriteGrid = [
+  'gggggggggggggggg',
+  'gGgggggggGgggggg',
+  'gggggGgggggggggG',
+  'gggggggggggggggg',
+  'gggGggggggggGggg',
+  'gggggggggggggggg',
+  'gggggggggGgggggg',
+  'gGgggggggggggggg',
+  'gggggggggggggGgg',
+  'gggggGgggggggggg',
+  'gggggggggggggggg',
+  'ggggggggggGggggg',
+  'gGgggggggggggggg',
+  'ggggggGggggggggg',
+  'gggggggggggggggg',
+  'gGgggggggggggGgg',
+];
+
+/** Dirt path tile 16x8 for park walks. */
+const PATH: SpriteGrid = [
+  'pppppppppppppppp',
+  'pnnpppnnpppppnnn',
+  'pppppppppppppppp',
+  'ppnpppppppnppppp',
+  'pppppppppppppppp',
+  'pppppnpppppppnpp',
+  'pppppppppppppppp',
+  'pnnpppppnppppppp',
+];
+
+/** Park tree 20x22. */
+const TREE: SpriteGrid = [
+  '......gggggg......',
+  '....gggggggggg....',
+  '...gggGggggGggg...',
+  '..gggggggggggggg..',
+  '..gggggggggggggg..',
+  '..ggGgggggggGggg..',
+  '...gggggggggggg...',
+  '....gggggggggg....',
+  '......gttttg......',
+  '.......tttt.......',
+  '.......tttt.......',
+  '.......tttt.......',
+  '.......tttt.......',
+  '......tttttt......',
+  '.....tttttttt.....',
+];
+
+/** Flower 8x8. */
+const FLOWER: SpriteGrid = [
+  '..PP....',
+  '.PyyP...',
+  '.PyyP...',
+  '..PP..g.',
+  '.....g..',
+  '..g.g...',
+  '...g....',
+  '...g....',
+];
+
+/** Ball 8x8 for fetch play. */
+const BALL: SpriteGrid = [
+  '..FFFF..',
+  '.FWWFFF.',
+  '.FWWFFF.',
+  '.FFFFFF.',
+  '.FFFFFF.',
+  '.FWWFFF.',
+  '..FFFF..',
+];
+
+/** Dirt splat overlay 10x6, shown when the pet needs a wash. */
+const DIRT: SpriteGrid = [
+  '..K..K....',
+  '.KKK.KK.K.',
+  '..K.KKKK..',
+  '.KK..K..K.',
+  '..K..KK...',
+  '..........',
+];
+
+/** Zzz overlay 12x10, shown while sleeping. */
+const ZZZ: SpriteGrid = [
+  'kkkk......',
+  '..k.......',
+  '.k........',
+  'kkk.......',
+  '.......kkk',
+  '.........k',
+  '........k.',
+  '.......kkk',
+];
+
+/**
+ * Fluffy miniature dachshund, front sitting view, 34x23.
+ * Big-head chibi proportions (like the reference): head ~55% of height,
+ * huge floppy dark ears, big 3x3 sparkle eyes, wide cream cheeks,
+ * small stocky body with a round chest patch and two front paws.
+ * Multi-tone fur (B base, S shade, H highlight), blush (P), tongue (T).
+ */
+// Rows are built with repeat() so widths are computed, not typed. Every row = 34.
+const DACH_IDLE: SpriteGrid = [
+  // --- head: rounded dome, highlight tuft on top ---
+  '.'.repeat(14) + 'HHHHHH' + '.'.repeat(14),
+  '.'.repeat(12) + 'H' + 'B'.repeat(8) + 'H' + '.'.repeat(12),
+  '.'.repeat(10) + 'H' + 'B'.repeat(12) + 'H' + '.'.repeat(10),
+  // ears sprout at the top sides, 5 wide, hanging down past the cheeks
+  '.'.repeat(3) + 'DDDDD' + 'H' + 'B'.repeat(16) + 'H' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
+  // eyes: big 3x3, white sparkle in the top-left of each
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'WEE' + 'B'.repeat(10) + 'WEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  // narrower muzzle (12 wide) + blush at the cheek edges
+  '.'.repeat(3) + 'DDDDD' + 'BBP' + 'm'.repeat(12) + 'PBB' + 'DDDDD' + '.'.repeat(3),
+  // chunky nose
+  '.'.repeat(3) + 'DDDDD' + 'BBB' + 'm'.repeat(4) + 'NNNN' + 'm'.repeat(4) + 'BBB' + 'DDDDD' + '.'.repeat(3),
+  // tiny tongue + tapered ear tips
+  '.'.repeat(4) + 'DDD' + '.' + 'BBB' + 'm'.repeat(5) + 'TT' + 'm'.repeat(5) + 'BBB' + '.' + 'DDD' + '.'.repeat(4),
+  // cream chin extends the snout so it reads longer
+  '.'.repeat(8) + 'S' + 'B'.repeat(4) + 'm'.repeat(8) + 'B'.repeat(4) + 'S' + '.'.repeat(8),
+  // jaw
+  '.'.repeat(8) + 'S' + 'B'.repeat(16) + 'S' + '.'.repeat(8),
+  // --- body: slim and straight-sided, small tail tuft on the right ---
+  '.'.repeat(9) + 'B'.repeat(16) + 'HH' + '.'.repeat(7),
+  '.'.repeat(9) + 'S' + 'B'.repeat(5) + 'm'.repeat(4) + 'B'.repeat(5) + 'S' + 'HH' + '.'.repeat(7),
+  '.'.repeat(9) + 'S' + 'B'.repeat(4) + 'm'.repeat(6) + 'B'.repeat(4) + 'S' + 'H' + '.'.repeat(8),
+  '.'.repeat(8) + 'S' + 'B'.repeat(5) + 'm'.repeat(6) + 'B'.repeat(5) + 'S' + '.'.repeat(8),
+  '.'.repeat(7) + 'S' + 'B'.repeat(7) + 'm'.repeat(4) + 'B'.repeat(7) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(18) + 'S' + '.'.repeat(7),
+  // two front paws with toe separations
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmmmm' + 'B'.repeat(2) + 'mmmmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+];
+
+/**
+ * Fluffy cockapoo, same pose, 26x22: curly tufted silhouette (alternating
+ * B/H curls), speckled coat, big pom-pom tail.
+ */
+const COCKAPOO_IDLE: SpriteGrid = [
+  '.........H.H.H............',
+  '........HBBHHHBBH.........',
+  '.......HBBHBBBHBBH........',
+  '......HBBHHBBBHBBH........',
+  '....DDBHBBBHBBBBBBHBDD....',
+  '....DDBBBHBBBBHBHBBBDD....',
+  '....DDBBBBHHBBBBBBBHDD....',
+  '....DDBBBWEBBBWEBBBBDD....',
+  '....DDBBBEEBBBEEBBBBDD....',
+  '....DDBBPBmmmmmmBPBBDD....',
+  '....DDBBPBmmNNmmBPBBDD....',
+  '....DDBBPBmmTTmmBPBBDD....',
+  '....DDBBSSmmTTmmSSBBDD....',
+  '.......BBBSSSSSSBBBHHH....',
+  '.......BBHSSSSSSBBBHHHHB..',
+  '.......BBBHmmmmmmBBBHHHHB.',
+  '.......BBBmmmmmmmBB.BHHB..',
+  '.......BBBmmmmmmSSB.......',
+  '.......BBBmmmmmmSSB.......',
+  '.......BBSSSSSSSSB........',
+  '.......BBmmmBBmmmB........',
+  '.......BBmmmBBmmmB........',
+];
+
+/**
+ * Coat colors pickable at adoption. Multi-tone: B base, S shade, H highlight,
+ * D ears/patch, m cream markings, O soft outline tint.
+ */
+export const COATS: Record<string, { B: string; S: string; H: string; D: string; m: string; O: string }> = {
+  golden: { B: '#e8a35c', S: '#c9853f', H: '#f6c88a', D: '#a96a32', m: '#f9e7c8', O: '#6b4632' },
+  cream: { B: '#f3e3c9', S: '#d9bd97', H: '#fdf6e8', D: '#cfa87e', m: '#ffffff', O: '#8a7050' },
+  choco: { B: '#96603c', S: '#74482a', H: '#b07a50', D: '#6b4226', m: '#e8d8c0', O: '#4a2c1a' },
+  shadow: { B: '#6a5a4e', S: '#4a3d34', H: '#8a7a6a', D: '#3a2f28', m: '#d8cfc4', O: '#2e2620' },
+  berry: { B: '#f0b7c4', S: '#d78ba0', H: '#fbd8e0', D: '#c77b90', m: '#fff0f4', O: '#8a4a5a' },
+};
+
+export const SPRITES: Record<string, SpriteGrid> = {
+  dach_idle: DACH_IDLE,
+  cockapoo_idle: COCKAPOO_IDLE,
+  cat_idle: CAT_IDLE,
+  cat_wag: CAT_WAG,
+  bun_idle: BUN_IDLE,
+  bun_wag: BUN_WAG,
+  grass: GRASS,
+  path: PATH,
+  tree: TREE,
+  flower: FLOWER,
+  ball: BALL,
+  dirt: DIRT,
+  zzz: ZZZ,
+  dog_idle: DOG_IDLE,
+  dog_wag: DOG_WAG,
+  heart: HEART,
+  wall: WALL,
+  floor: FLOOR,
+  window: WINDOW,
+  rug: RUG,
+  bed: BED,
+  bowl_food: BOWL_FOOD,
+  bowl_water: BOWL_WATER,
+  frame: FRAME,
+  plant: PLANT,
+};

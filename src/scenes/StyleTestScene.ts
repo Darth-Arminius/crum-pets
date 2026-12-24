@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite } from '../pixelart/renderer';
+import { fitCamera, uiText } from '../game/ui';
 
 const ROOM_W = 480;
 const ROOM_H = 320;
@@ -49,21 +50,20 @@ export class StyleTestScene extends Phaser.Scene {
     this.add.ellipse(196, 274, 84, 16, 0x000000, 0.12).setDepth(4);
 
     // --- UI hint ---
-    this.add
-      .text(10, 8, 'Crum Pets - style test', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#7a5c49',
-      })
-      .setDepth(10);
-    this.add
-      .text(ROOM_W / 2, ROOM_H - 14, 'tap Crumpet to pet him!', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#7a5c49',
-      })
+    uiText(this, 10, 8, 'Crum Pets - style test', {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      color: '#7a5c49',
+    }).setDepth(10);
+    uiText(this, ROOM_W / 2, ROOM_H - 14, 'tap Crumpet to pet him!', {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      color: '#7a5c49',
+    })
       .setOrigin(0.5, 1)
       .setDepth(10);
+
+    fitCamera(this);
   }
 
   private petTheDog(): void {

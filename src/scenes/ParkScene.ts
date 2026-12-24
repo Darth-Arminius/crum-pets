@@ -1,15 +1,25 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
+import { COATS } from '../pixelart/sprites';
 import {
   care,
   decayOnline,
   loadSave,
   lowestNeed,
-  NEED_META,
   writeSave,
   type SaveData,
 } from '../game/state';
-import { ensureAllTextures, ensurePetTexture, makeButton, NeedBars, PetController } from '../game/ui';
+import {
+  ButtonIcon,
+  ensureAllTextures,
+  ensurePetTexture,
+  fitCamera,
+  makeButton,
+  NEED_ICONS,
+  NeedBars,
+  PetController,
+  uiText,
+} from '../game/ui';
 
 const PET_X = 150;
 const PET_Y = 262;
@@ -23,10 +33,11 @@ export class ParkScene extends Phaser.Scene {
   private bars!: NeedBars;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
-  private bubble!: Phaser.GameObjects.Text;
+  private bubble!: Phaser.GameObjects.Image;
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
   private uiAccum = 0;
+  private friends: { img: Phaser.GameObjects.Image; phase: number; baseY: number }[] = [];
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
   };
@@ -60,6 +71,23 @@ export class ParkScene extends Phaser.Scene {
     this.add.image(238, 232, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(2);
     this.add.image(330, 268, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
     this.add.image(96, 284, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    // Neighbourhood friends idling along the horizon, gently bobbing.
+    const otherCoats = Object.keys(COATS).filter((c) => c !== this.save.coat);
+    const spots: [number, number, number][] = [
+      [188, 158, 1.5],
+      [262, 170, 1.7],
+      [352, 156, 1.5],
+    ];
+    spots.forEach(([fx, fy, fs], i) => {
+      const key = ensurePetTexture(this, otherCoats[i % otherCoats.length]);
+      const img = this.add
+        .image(fx, fy, key)
+        .setOrigin(0.5, 1)
+        .setScale(fs)
+        .setDepth(1)
+        .setTint(0xe4e4e4);
+      this.friends.push({ img, phase: i * 2.1, baseY: fy });
+    });
 
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_X, PET_Y, petTex, 4);
@@ -68,18 +96,17 @@ export class ParkScene extends Phaser.Scene {
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
-    this.nameText = this.add
-      .text(240, 32, '', {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#3f5a33',
-        fontStyle: 'bold',
-      })
+    this.nameText = uiText(this, 240, 32, '', {
+      fontFamily: 'monospace',
+      fontSize: '13px',
+      color: '#3f5a33',
+      fontStyle: 'bold',
+    })
       .setOrigin(0.5, 0)
       .setDepth(40);
-    this.muteBtn = this.add
-      .text(466, 10, sfx.muted ? '🔇' : '🔊', { fontSize: '14px' })
-      .setOrigin(1, 0)
+    // mute toggle: right end of the need-bar row, vertically centred on it
+    this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
+      .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
     this.muteBtn.on('pointerdown', () => {
@@ -87,14 +114,19 @@ export class ParkScene extends Phaser.Scene {
       this.muteBtn.setText(sfx.muted ? '🔇' : '🔊');
       if (!sfx.muted) sfx.click();
     });
-    this.bubble = this.add.text(0, 0, '', { fontSize: '14px' }).setOrigin(0.5).setDepth(30).setVisible(false);
+    this.bubble = this.add
+      .image(0, 0, 'heart')
+      .setScale(2)
+      .setOrigin(0.5)
+      .setDepth(30)
+      .setVisible(false);
 
     // --- actions ---
-    const actions: [string, string, () => void][] = [
-      ['🎾', 'Fetch', () => this.fetch()],
-      ['🌼', 'Sniff', () => this.sniff()],
-      ['💗', 'Cuddle', () => this.cuddle()],
-      ['🏠', 'Home', () => this.goHome()],
+    const actions: [ButtonIcon, string, () => void][] = [
+      [{ texture: 'ball', scale: 2 }, 'Fetch', () => this.fetch()],
+      [{ texture: 'flower', scale: 2 }, 'Sniff', () => this.sniff()],
+      [{ texture: 'heart', scale: 2 }, 'Cuddle', () => this.cuddle()],
+      [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
       makeButton(this, 123 + i * 78, 300, 70, 32, icon, label, fn);
@@ -108,12 +140,18 @@ export class ParkScene extends Phaser.Scene {
       writeSave(this.save);
     });
 
+    fitCamera(this);
     this.refreshUI();
   }
 
   update(time: number, delta: number): void {
     this.pet.update(time);
     decayOnline(this.save, delta);
+
+    // neighbourhood friends idle-bob, just like Crumpet does
+    for (const f of this.friends) {
+      f.img.y = f.baseY + Math.sin(time / 320 + f.phase) * 1.5;
+    }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
 
@@ -126,10 +164,10 @@ export class ParkScene extends Phaser.Scene {
 
   private refreshUI(): void {
     this.bars.update(this.save.needs);
-    this.nameText.setText(`${this.save.name}   ❤ bond ${this.save.bond}`);
+    this.nameText.setText(`${this.save.name}  ❤  bond ${this.save.bond}`);
     const low = lowestNeed(this.save.needs);
     if (low) {
-      this.bubble.setText(NEED_META[low.key].icon).setVisible(true);
+      this.bubble.setTexture(NEED_ICONS[low.key]).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }

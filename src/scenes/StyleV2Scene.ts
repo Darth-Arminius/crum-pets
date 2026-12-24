@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
+import { fitCamera, uiText } from '../game/ui';
 
 /**
  * Style v2 mockup: the fluffy detailed look (multi-tone shading, tufted
@@ -27,36 +28,30 @@ export class StyleV2Scene extends Phaser.Scene {
     this.add.image(120, 190, 'dach_golden').setOrigin(0.5, 1).setScale(6);
     this.add.image(360, 190, 'coco_golden').setOrigin(0.5, 1).setScale(6);
 
-    this.add
-      .text(120, 200, 'miniature dachshund', {
-        fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#8a5a6a',
-      })
-      .setOrigin(0.5, 0);
-    this.add
-      .text(360, 200, 'fluffy cockapoo', {
-        fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#8a5a6a',
-      })
-      .setOrigin(0.5, 0);
+    uiText(this, 120, 200, 'miniature dachshund', {
+      fontFamily: 'monospace',
+      fontSize: '11px',
+      color: '#8a5a6a',
+    }).setOrigin(0.5, 0);
+    uiText(this, 360, 200, 'fluffy cockapoo', {
+      fontFamily: 'monospace',
+      fontSize: '11px',
+      color: '#8a5a6a',
+    }).setOrigin(0.5, 0);
 
     // Coat row.
     coatKeys.forEach((name, i) => {
       const x = 52 + i * 94;
       this.add.image(x, 300, `dach_${name}`).setOrigin(0.5, 1).setScale(2);
-      this.add
-        .text(x, 304, name, { fontFamily: 'monospace', fontSize: '9px', color: '#8a5a6a' })
-        .setOrigin(0.5, 0);
+      uiText(this, x, 304, name, { fontFamily: 'monospace', fontSize: '9px', color: '#8a5a6a' }).setOrigin(0.5, 0);
     });
 
-    this.add
-      .text(8, 8, 'Style v2 - fluffy & detailed', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#8a5a6a',
-      })
-      .setDepth(5);
+    uiText(this, 8, 8, 'Style v2 - fluffy & detailed', {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      color: '#8a5a6a',
+    }).setDepth(5);
+
+    fitCamera(this);
   }
 }
