@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { setFavicon } from '../game/favicon';
+import { openSavePanel } from '../game/saveui';
 import {
   care,
   decayOnline,
@@ -48,6 +49,7 @@ export class HomeScene extends Phaser.Scene {
   private waterBowl!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
+  private saveBtn!: Phaser.GameObjects.Text;
   private busy = false;
   private uiAccum = 0;
   // press-and-hold scrub washing
@@ -164,6 +166,16 @@ export class HomeScene extends Phaser.Scene {
       sfx.setMuted(!sfx.muted);
       this.muteBtn.setText(sfx.muted ? '🔇' : '🔊');
       if (!sfx.muted) sfx.click();
+    });
+
+    // save-code transfer panel (copy/paste, fully static)
+    this.saveBtn = uiText(this, 477, 34, '💾', { fontSize: '14px' })
+      .setOrigin(1, 0.5)
+      .setDepth(40)
+      .setInteractive({ useHandCursor: true });
+    this.saveBtn.on('pointerdown', () => {
+      sfx.click();
+      openSavePanel(() => this.save);
     });
 
     // need reminder bubble + dirt fly (positioned every frame)
