@@ -5,6 +5,7 @@ import { ParkScene } from './scenes/ParkScene';
 import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
+import { setFavicon } from './game/favicon';
 import { fitCamera } from './game/ui';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -42,6 +43,9 @@ declare global {
 }
 const game = new Phaser.Game(config);
 window.game = game;
+
+// Pixel-art favicon generated from the real dachshund sprite.
+setFavicon();
 
 // Keep every scene's camera fitted to the 480x320 world on window resizes.
 game.scale.on(Phaser.Scale.Events.RESIZE, () => {

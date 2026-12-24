@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
+import { setFavicon } from '../game/favicon';
 import {
   care,
   decayOnline,
@@ -7,6 +8,7 @@ import {
   loadSave,
   lowestNeed,
   writeSave,
+  type Needs,
   type SaveData,
 } from '../game/state';
 import {
@@ -39,6 +41,8 @@ export class HomeScene extends Phaser.Scene {
   private nameText!: Phaser.GameObjects.Text;
   private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
+  private foodBowl!: Phaser.GameObjects.Image;
+  private waterBowl!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
@@ -58,6 +62,7 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     this.save = loaded.save;
+    setFavicon(this.save.coat);
 
     ensureAllTextures(this);
     const petTex = ensurePetTexture(this, this.save.coat);
@@ -71,8 +76,9 @@ export class HomeScene extends Phaser.Scene {
     this.add.image(296, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(PET_HOME_X, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
-    this.add.image(64, 262, 'bowl_food').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(116, 268, 'bowl_water').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    // Bowls start empty; Feed/Water fill them and Crumpet comes over.
+    this.foodBowl = this.add.image(64, 262, 'bowl_food_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
+    this.waterBowl = this.add.image(116, 268, 'bowl_water_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
 
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
@@ -204,24 +210,92 @@ export class HomeScene extends Phaser.Scene {
 
   // --- care actions ---
 
+  /**
+   * The feed/water shared bit: plop the food (or water) into the bowl,
+   * Crumpet trots over, tucks his head in and eats until it's gone.
+   */
+  private async meal(
+    bowl: Phaser.GameObjects.Image,
+    fillTex: string,
+    emptyTex: string,
+    standX: number,
+    standY: number,
+    changes: Partial<Needs>,
+    sparkle: string,
+    sound: () => void,
+    plopColor: number,
+  ): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+
+    // plop, plop, plop — it lands in the bowl
+    bowl.setTexture(fillTex);
+    for (let i = 0; i < 5; i++) {
+      const p = this.add
+        .circle(bowl.x + Phaser.Math.Between(-12, 12), bowl.y - 46, 2.5, plopColor)
+        .setDepth(7);
+      this.tweens.add({
+        targets: p,
+        y: bowl.y - 8,
+        duration: 240,
+        delay: 120 + i * 110,
+        ease: 'Quad.easeIn',
+        onComplete: () => p.destroy(),
+      });
+    }
+    sfx.click();
+
+    await this.pet.walkTo(standX, standY, 900);
+    this.pet.setDepth(3); // tucked in behind the bowl
+    this.pet.setEating(-1);
+
+    for (let i = 0; i < 5; i++) {
+      await this.wait(340);
+      sound();
+    }
+
+    this.pet.setEating(0);
+    bowl.setTexture(emptyTex);
+    care(this.save, changes, 1);
+    this.pet.happy();
+    this.pet.sparkles(3, sparkle);
+    this.refreshUI();
+    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 900);
+    this.pet.setDepth(5);
+    this.busy = false;
+  }
+
   private feed(): void {
     this.save.dirt = Math.min(100, this.save.dirt + 2);
-    care(this.save, { hunger: 30 }, 1);
-    sfx.eat();
-    this.pet.happy();
-    this.pet.sparkles(3, '🍖');
-    this.refreshUI();
+    void this.meal(
+      this.foodBowl,
+      'bowl_food',
+      'bowl_food_empty',
+      86,
+      262,
+      { hunger: 30 },
+      '🍖',
+      () => sfx.eat(),
+      0x8a5a30,
+    );
   }
 
   private water(): void {
-    care(this.save, { thirst: 30 }, 1);
-    sfx.drink();
-    this.pet.happy();
-    this.pet.sparkles(3, '💧');
-    this.refreshUI();
+    void this.meal(
+      this.waterBowl,
+      'bowl_water',
+      'bowl_water_empty',
+      140,
+      268,
+      { thirst: 30 },
+      '💧',
+      () => sfx.drink(),
+      0x9cc7ef,
+    );
   }
 
   private wash(): void {
+    if (this.busy) return;
     this.save.dirt = 0;
     care(this.save, {}, 1);
     sfx.wash();
@@ -231,6 +305,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private play(): void {
+    if (this.busy) return;
     this.save.dirt = Math.min(100, this.save.dirt + 8);
     care(this.save, { play: 25, love: 5 });
     sfx.play();
@@ -259,6 +334,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private cuddle(): void {
+    if (this.busy) return;
     care(this.save, { love: 25 });
     sfx.love();
     this.pet.hearts(3);
@@ -297,6 +373,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private goPark(): void {
+    if (this.busy) return;
     writeSave(this.save);
     sfx.click();
     this.scene.start('Park');
