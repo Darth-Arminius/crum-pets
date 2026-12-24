@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { AdoptionScene } from './scenes/AdoptionScene';
 import { HomeScene } from './scenes/HomeScene';
 import { ParkScene } from './scenes/ParkScene';
+import { TransitionScene } from './scenes/TransitionScene';
 import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
@@ -33,7 +34,7 @@ const config: Phaser.Types.Core.GameConfig = {
         ? [StyleTestScene]
         : window.location.hash === '#v2'
           ? [StyleV2Scene]
-          : [AdoptionScene, HomeScene, ParkScene],
+          : [AdoptionScene, HomeScene, ParkScene, TransitionScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).
