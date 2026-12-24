@@ -49,6 +49,11 @@ export class HomeScene extends Phaser.Scene {
   private bubble!: Phaser.GameObjects.Image;
   private foodBowl!: Phaser.GameObjects.Image;
   private waterBowl!: Phaser.GameObjects.Image;
+  private bedImg!: Phaser.GameObjects.Image;
+  private hintFood!: Phaser.GameObjects.Image;
+  private hintWater!: Phaser.GameObjects.Image;
+  private hintBed!: Phaser.GameObjects.Image;
+  private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
   private saveBtn!: Phaser.GameObjects.Image;
@@ -105,7 +110,7 @@ export class HomeScene extends Phaser.Scene {
     this.frameImg.setInteractive({ useHandCursor: true });
     this.frameImg.on('pointerdown', () => this.showPoem());
     this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.bedImg = this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(PET_HOME_X, 276, houseTexture('rug', hh.rug)).setOrigin(0.5, 0.5).setScale(4).setDepth(1);
     // the chest of drawers — opens the wardrobe
     ensureWardrobeTextures(this);
@@ -121,6 +126,40 @@ export class HomeScene extends Phaser.Scene {
     this.foodBowl = this.add.image(64, 262, 'bowl_food_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
     this.waterBowl = this.add.image(116, 268, 'bowl_water_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
 
+    // The room is the control panel: click the bowls, the bed, the dog.
+    this.foodBowl.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.feed());
+    this.waterBowl.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.water());
+    this.bedImg.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.sleep());
+
+    // persistent labels so the bowls read as Food / Water
+    uiText(this, 64, 268, 'Food', {
+      fontFamily: 'monospace',
+      fontSize: '8px',
+      color: '#7a5c49',
+    })
+      .setOrigin(0.5)
+      .setDepth(7);
+    uiText(this, 116, 274, 'Water', {
+      fontFamily: 'monospace',
+      fontSize: '8px',
+      color: '#7a5c49',
+    })
+      .setOrigin(0.5)
+      .setDepth(7);
+
+    // hover hints: a little icon pops over whatever you can poke
+    this.hintFood = this.add.image(64, 230, 'icon_feed').setScale(2).setDepth(30).setVisible(false);
+    this.hintWater = this.add.image(116, 236, 'icon_water').setScale(2).setDepth(30).setVisible(false);
+    this.hintBed = this.add.image(396, 204, 'icon_sleep').setScale(2).setDepth(30).setVisible(false);
+    this.hintPet = this.add.image(0, 0, 'heart').setScale(2).setDepth(30).setVisible(false);
+    const hover = (obj: Phaser.GameObjects.Image, hint: Phaser.GameObjects.Image) => {
+      obj.on('pointerover', () => hint.setVisible(true));
+      obj.on('pointerout', () => hint.setVisible(false));
+    };
+    hover(this.foodBowl, this.hintFood);
+    hover(this.waterBowl, this.hintWater);
+    hover(this.bedImg, this.hintBed);
+
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
     this.pet.setOutfit(this.save.outfit);
@@ -128,6 +167,8 @@ export class HomeScene extends Phaser.Scene {
     this.pet.img.on('pointerdown', () => {
       if (!this.scrubMode) this.cuddle();
     });
+    this.pet.img.on('pointerover', () => this.hintPet.setVisible(true));
+    this.pet.img.on('pointerout', () => this.hintPet.setVisible(false));
 
     // scrub-wash pointer tracking: hold on Crumpet and rub
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -226,17 +267,15 @@ export class HomeScene extends Phaser.Scene {
       .setVisible(false);
 
     // --- action buttons ---
+    // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
+    // himself); these three stay as buttons.
     const actions: [ButtonIcon, string, () => void][] = [
-      [{ texture: 'icon_feed', scale: 2 }, 'Feed', () => this.feed()],
-      [{ texture: 'icon_water', scale: 2 }, 'Water', () => this.water()],
       [{ texture: 'icon_wash', scale: 2 }, 'Wash', () => this.wash()],
       [{ texture: 'ball', scale: 2 }, 'Play', () => this.play()],
-      [{ texture: 'heart', scale: 2 }, 'Cuddle', () => this.cuddle()],
-      [{ texture: 'icon_sleep', scale: 2 }, 'Sleep', () => this.sleep()],
       [{ texture: 'icon_tree', scale: 2 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      makeButton(this, 45 + i * 65, 300, 62, 32, icon, label, fn);
+      makeButton(this, 175 + i * 65, 300, 62, 32, icon, label, fn);
     });
 
     // --- persistence ---
@@ -383,6 +422,8 @@ export class HomeScene extends Phaser.Scene {
     const bx = this.pet.img.x;
     const by = this.pet.y - 104;
     this.bubble.setPosition(bx, by);
+    // the cuddle hover-hint rides along beside his head
+    this.hintPet.setPosition(bx + 52, this.pet.img.y - 64);
     if (this.fly) this.fly.setPosition(bx + 30, by + 14 + Math.sin(time / 90) * 3);
 
     this.uiAccum += delta;
