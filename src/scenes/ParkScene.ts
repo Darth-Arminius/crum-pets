@@ -132,15 +132,16 @@ export class ParkScene extends Phaser.Scene {
       .setVisible(false);
 
     // --- actions ---
+    // No Cuddle button here — tapping Crumpet himself cuddles him, and home
+    // keeps the dedicated button. Four buttons, centred on 240.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'ball', scale: 2 }, 'Fetch', () => this.fetch()],
-      [{ texture: 'flower', scale: 2 }, 'Friends', () => this.playFriends()],
+      [{ texture: 'heart_yellow', scale: 2 }, 'Friends', () => this.playFriends()],
       [{ texture: 'dog_idle', scale: 1.4 }, 'Chase', () => this.chase()],
-      [{ texture: 'heart', scale: 2 }, 'Cuddle', () => this.cuddle()],
       [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      makeButton(this, 84 + i * 78, 300, 70, 32, icon, label, fn);
+      makeButton(this, 123 + i * 78, 300, 70, 32, icon, label, fn);
     });
 
     // --- persistence ---
