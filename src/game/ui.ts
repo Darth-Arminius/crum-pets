@@ -298,16 +298,30 @@ export class PetController {
     this.positionOutfit();
   }
 
+  /**
+   * Glue the overlays to the dog's *current* rendered pose (bobbing, walking
+   * hops, eating lean, wiggle), not the static base position — otherwise the
+   * clothes hover fixed while he moves. Offsets are rotated by his tilt so
+   * pieces stay stuck to him when he leans. Explicit depths keep the layering
+   * sane (jumper under collar under hat) regardless of equip order.
+   */
   private positionOutfit(): void {
     const s = this.img.scaleX;
+    const rad = Phaser.Math.DegToRad(this.img.angle);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const layer = { jumper: 1, collar: 2, hat: 3 } as const;
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
+      const ox = item.anchor[0] * s;
+      const oy = item.anchor[1] * s;
       img
-        .setPosition(this.baseX + item.anchor[0] * s, this.baseY + item.anchor[1] * s)
-        .setScale(s)
-        .setDepth(this.img.depth + 1);
+        .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
+        .setScale(s * (item.size ?? 1))
+        .setAngle(this.img.angle)
+        .setDepth(this.img.depth + layer[slot]);
     }
   }
 
