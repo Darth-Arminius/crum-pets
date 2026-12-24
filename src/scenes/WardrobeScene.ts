@@ -165,13 +165,13 @@ export class WardrobeScene extends Phaser.Scene {
         .setAlpha(unlocked ? 1 : 0.35);
       this.gridLayer.add(icon);
 
-      const label = this.add
-        .text(cx, cy + 22, unlocked ? item.label : `Lv ${item.level}`, {
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          color: unlocked ? '#5a4032' : '#b9a89a',
-        })
-        .setOrigin(0.5);
+      // uiText, not add.text: high-res zoom-matched rasterisation like the
+      // rest of the UI (raw text at 8px went blurry on desktop)
+      const label = uiText(this, cx, cy + 22, unlocked ? item.label : `Lv ${item.level}`, {
+        fontFamily: 'monospace',
+        fontSize: '8px',
+        color: unlocked ? '#5a4032' : '#b9a89a',
+      }).setOrigin(0.5);
       this.gridLayer.add(label);
     });
   }
@@ -203,11 +203,12 @@ export class WardrobeScene extends Phaser.Scene {
       delete this.previews[slot];
       const item = itemById(save.outfit[slot]);
       if (!item) continue;
+      const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
         .image(PREV_X + item.anchor[0] * PREV_SCALE, PREV_Y + item.anchor[1] * PREV_SCALE, item.id)
         .setOrigin(0.5, 1)
-        .setScale(PREV_SCALE)
-        .setDepth(6);
+        .setScale(PREV_SCALE * (item.size ?? 1))
+        .setDepth(5 + layer[slot]);
     }
   }
 }
