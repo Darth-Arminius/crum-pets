@@ -38,6 +38,8 @@ export class ParkScene extends Phaser.Scene {
   private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
   private muteBtn!: Phaser.GameObjects.Text;
+  private hintFriend!: Phaser.GameObjects.Image;
+  private hintPlay!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
   private friends: {
@@ -102,8 +104,29 @@ export class ParkScene extends Phaser.Scene {
         .setScale(fs)
         .setDepth(1)
         .setTint(0xe4e4e4);
+      // The neighbours are the controls now: the top-left dog is the one to
+      // go visiting, the others up for a game of chase. (Home-style: the
+      // room/park is the control panel, not a row of buttons.)
+      img.setInteractive({ useHandCursor: true });
+      img.on('pointerdown', () => {
+        if (i === 0) void this.playFriends();
+        else void this.play();
+      });
       this.friends.push({ img, phase: i * 2.1, baseY: fy, homeX: fx, homeY: fy });
     });
+
+    // hover hints: a heart over the visiting dog, a bone over the playmates
+    this.hintFriend = this.add.image(188, 116, 'heart_yellow').setScale(2).setDepth(30).setVisible(false);
+    this.hintPlay = this.add.image(0, 0, 'icon_bone').setScale(2).setDepth(30).setVisible(false);
+    const hover = (img: Phaser.GameObjects.Image, hint: Phaser.GameObjects.Image, hx: number, hy: number) => {
+      img.on('pointerover', () => {
+        hint.setPosition(hx, hy).setVisible(true);
+      });
+      img.on('pointerout', () => hint.setVisible(false));
+    };
+    hover(this.friends[0].img, this.hintFriend, 188, 116);
+    hover(this.friends[1].img, this.hintPlay, 262, 128);
+    hover(this.friends[2].img, this.hintPlay, 352, 114);
 
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_X, PET_Y, petTex, 4 * growthScale(this.save));
@@ -140,16 +163,15 @@ export class ParkScene extends Phaser.Scene {
       .setVisible(false);
 
     // --- actions ---
-    // No Cuddle button here — tapping Crumpet himself cuddles him, and home
-    // keeps the dedicated button. Four buttons, centred on 240.
+    // Friends and Play moved into the world: click a neighbour dog (hover
+    // shows a heart or a bone). Fetch and Home stay as buttons — two of
+    // them, centred on 240.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'ball', scale: 2 }, 'Fetch', () => this.fetch()],
-      [{ texture: 'heart_yellow', scale: 2 }, 'Friends', () => this.playFriends()],
-      [{ texture: 'icon_bone', scale: 2 }, 'Play', () => this.play()],
       [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      makeButton(this, 123 + i * 78, 300, 70, 32, icon, label, fn);
+      makeButton(this, 201 + i * 78, 300, 70, 32, icon, label, fn);
     });
 
     // --- persistence ---
@@ -279,10 +301,11 @@ export class ParkScene extends Phaser.Scene {
       Math.abs(cur.img.x - this.pet.x) < Math.abs(best.img.x - this.pet.x) ? cur : best,
     );
     sfx.sniff();
-    // friends live further off on the horizon and read smaller — shrink to
-    // meet them at their size before trotting over
-    await this.pet.setScaleUniform(f.img.scaleX, 700);
-    await this.pet.walkTo(f.img.x - 40, f.baseY + 10, 900);
+    // friends live further off on the horizon and read smaller — shrink *as*
+    // he trots over, so it reads as covering distance, not shrinking in place
+    // (walkTo tweens the base position; the scale tween runs alongside it)
+    void this.pet.walkTo(f.img.x - 40, f.baseY + 10, 1200);
+    await this.pet.setScaleUniform(f.img.scaleX, 1200);
     sfx.bark();
 
     // excited wags all round
@@ -305,10 +328,9 @@ export class ParkScene extends Phaser.Scene {
     this.pet.setWiggle(false);
     care(this.save, { social: 25, love: 5 });
     this.refreshUI();
-    await this.pet.walkTo(PET_X, PET_Y, 1100);
-    // and grow back to his own size once home (no happy() here: it would
-    // snap the scale back mid-shrink)
-    await this.pet.restoreScale(700);
+    // and grow back *as* he trots home — same trick, reversed
+    void this.pet.walkTo(PET_X, PET_Y, 1200);
+    await this.pet.restoreScale(1200);
     this.busy = false;
   }
 
@@ -323,6 +345,9 @@ export class ParkScene extends Phaser.Scene {
     this.busy = true;
     this.save.dirt = Math.min(100, this.save.dirt + 6);
     sfx.bark(); // "hey!" — and off they go
+    // join the pack at pack size — the neighbours are little horizon dogs,
+    // he shouldn't loom over them like a mastiff
+    void this.pet.setScaleUniform(1.6, 450);
 
     const cx = 240;
     const cy = 196;
@@ -362,7 +387,11 @@ export class ParkScene extends Phaser.Scene {
     this.pet.setDepth(5);
     for (const f of this.friends) f.img.setDepth(1);
     await Promise.all([
-      this.pet.walkTo(PET_X, PET_Y, 900),
+      // …and back to his own size while walking home
+      (async () => {
+        void this.pet.walkTo(PET_X, PET_Y, 1000);
+        await this.pet.restoreScale(1000);
+      })(),
       ...this.friends.map(
         (f) =>
           new Promise<void>((resolve) => {

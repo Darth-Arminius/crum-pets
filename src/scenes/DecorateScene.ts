@@ -80,9 +80,9 @@ export class DecorateScene extends Phaser.Scene {
     card.setStrokeStyle(3, 0xc9a06a);
 
     const rows: { slot: HouseSlot; label: string; y: number }[] = [
-      { slot: 'wall', label: 'Walls', y: 106 },
-      { slot: 'floor', label: 'Floor', y: 170 },
-      { slot: 'rug', label: 'Rug', y: 234 },
+      { slot: 'wall', label: 'Walls', y: 96 },
+      { slot: 'floor', label: 'Floor', y: 154 },
+      { slot: 'rug', label: 'Rug', y: 212 },
     ];
     for (const row of rows) {
       uiText(this, 62, row.y, row.label, {
@@ -128,7 +128,8 @@ export class DecorateScene extends Phaser.Scene {
     }
 
     // bottom centre inside the swatch card, labelled Confirm (it saves):
-    // card spans y 52..288, rug row ends at 254, so the button sits at 256..284
+    // card spans y 52..288; the rug row (with its Lv labels) ends at 238,
+    // and the button sits at 256..284 — clear padding above, 4px to spare below
     makeButton(this, 240, 270, 84, 28, { texture: 'icon_save', scale: 2 }, 'Confirm', () => {
       writeSave(loadSave()!.save);
       sfx.click();
