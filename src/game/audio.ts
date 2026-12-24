@@ -5,6 +5,8 @@
  */
 
 type ToneOpts = { type?: OscillatorType; vol?: number; delay?: number; slide?: number };
+/** One composed melody note: [delay in seconds, frequency, duration]. */
+type Note = [number, number, number];
 
 class Sfx {
   private ctx: AudioContext | null = null;
@@ -104,20 +106,20 @@ class Sfx {
 
   /** A proper little woof — mid-size dog energy. */
   bark(): void {
-    this.tone(620, 0.07, { type: 'sawtooth', vol: 0.055, slide: 290 });
-    this.tone(320, 0.09, { type: 'square', vol: 0.035, delay: 0.02, slide: 170 });
+    this.tone(620, 0.09, { type: 'sawtooth', vol: 0.1, slide: 290 });
+    this.tone(320, 0.11, { type: 'square', vol: 0.06, delay: 0.02, slide: 170 });
   }
 
   /** Excited squeaky yips — small dog, big feelings. */
   yip(): void {
-    this.tone(880, 0.06, { type: 'sawtooth', vol: 0.045, slide: 500 });
-    this.tone(990, 0.06, { type: 'sawtooth', vol: 0.04, delay: 0.09, slide: 560 });
+    this.tone(880, 0.06, { type: 'sawtooth', vol: 0.065, slide: 500 });
+    this.tone(990, 0.06, { type: 'sawtooth', vol: 0.06, delay: 0.09, slide: 560 });
   }
 
   /** Happy pants after running about. */
   pant(n = 4): void {
     for (let i = 0; i < n; i++) {
-      this.tone(i % 2 === 0 ? 250 : 310, 0.05, { type: 'sine', vol: 0.022, delay: i * 0.1 });
+      this.tone(i % 2 === 0 ? 250 : 310, 0.05, { type: 'sine', vol: 0.045, delay: i * 0.1 });
     }
   }
 
@@ -138,34 +140,118 @@ class Sfx {
 
   private musicTimer: number | null = null;
   private musicStep = 0;
+  private musicMode: 'home' | 'park' = 'home';
 
-  /** Quiet procedural lo-fi: warm chord pad + sparse melody plucks. */
-  private static readonly CHORDS: number[][] = [
-    [261.6, 329.6, 392.0, 493.9], // Cmaj7
-    [220.0, 261.6, 329.6, 392.0], // Amin7
-    [174.6, 220.0, 261.6, 329.6], // Fmaj7
-    [196.0, 246.9, 293.7, 392.0], // Gadd
-  ];
-  private static readonly MELODY = [523.3, 587.3, 659.3, 784.0, 880.0];
+  /**
+   * Two procedural lo-fi tracks: home is slow and cosy, the park is a
+   * quicker, bouncier outdoor skip. Every melody note is composed (fixed
+   * motif per bar) — no random plucks, so the song never sprays off-key
+   * boops and dings over the pad.
+   */
+  private static readonly TRACKS = {
+    home: {
+      stepMs: 3200,
+      padDur: 3.1,
+      padVol: 0.011,
+      melVol: 0.016,
+      chords: [
+        [261.6, 329.6, 392.0, 493.9], // Cmaj7
+        [220.0, 261.6, 329.6, 392.0], // Amin7
+        [174.6, 220.0, 261.6, 329.6], // Fmaj7
+        [196.0, 246.9, 293.7, 392.0], // Gadd
+      ],
+      // a gentle two-note motif per bar: [delay, freq, dur]
+      motif: (step: number): Note[] =>
+        ([
+          [
+            [0.3, 523.3, 0.55],
+            [1.6, 659.3, 0.6],
+          ],
+          [
+            [0.3, 587.3, 0.55],
+            [1.9, 523.3, 0.6],
+          ],
+          [
+            [0.3, 659.3, 0.55],
+            [1.5, 784.0, 0.6],
+          ],
+          [
+            [0.3, 587.3, 0.5],
+            [1.7, 493.9, 0.6],
+          ],
+        ] as Note[][])[step % 4],
+    },
+    park: {
+      stepMs: 2300,
+      padDur: 2.2,
+      padVol: 0.009,
+      melVol: 0.02,
+      chords: [
+        [261.6, 329.6, 392.0], // C
+        [246.9, 293.7, 392.0], // G
+        [220.0, 261.6, 329.6], // Am
+        [174.6, 220.0, 261.6], // F
+      ],
+      // bouncy staccato line over a bass pluck: skipping through the grass
+      motif: (step: number): Note[] =>
+        ([
+          [
+            [0.15, 659.3, 0.16],
+            [0.5, 784.0, 0.16],
+            [0.85, 880.0, 0.2],
+            [1.5, 784.0, 0.16],
+          ],
+          [
+            [0.15, 587.3, 0.16],
+            [0.5, 659.3, 0.16],
+            [0.85, 784.0, 0.2],
+            [1.5, 659.3, 0.16],
+          ],
+          [
+            [0.15, 523.3, 0.16],
+            [0.5, 587.3, 0.16],
+            [0.85, 659.3, 0.2],
+            [1.5, 880.0, 0.16],
+          ],
+          [
+            [0.15, 493.9, 0.16],
+            [0.5, 587.3, 0.16],
+            [0.85, 698.5, 0.2],
+            [1.5, 587.3, 0.16],
+          ],
+        ] as Note[][])[step % 4],
+    },
+  };
 
-  startMusic(): void {
-    if (this.musicTimer !== null || this.muted) return;
-    this.musicTimer = window.setInterval(() => {
-      if (this.muted) return;
-      const ctx = this.ensure();
-      if (!ctx || ctx.state !== 'running') return;
-      const chord = Sfx.CHORDS[this.musicStep % Sfx.CHORDS.length];
-      this.musicStep++;
-      // the pad: four soft triangles fading in and out together
-      for (const f of chord) {
-        this.tone(f, 3.1, { type: 'triangle', vol: 0.011 });
-      }
-      // an occasional melody pluck, loosely on top
-      if (Math.random() < 0.75) {
-        const f = Sfx.MELODY[Math.floor(Math.random() * Sfx.MELODY.length)];
-        this.tone(f, 0.55, { type: 'sine', vol: 0.018, delay: 0.3 + Math.random() * 2.2 });
-      }
-    }, 3200);
+  /** Begin (or switch to) a track. Same mode twice is a no-op. */
+  startMusic(mode: 'home' | 'park' = this.musicMode): void {
+    if (this.muted) return;
+    if (this.musicTimer !== null && this.musicMode === mode) return;
+    this.stopMusic();
+    this.musicMode = mode;
+    const track = Sfx.TRACKS[mode];
+    this.musicTimer = window.setInterval(() => this.musicTick(), track.stepMs);
+  }
+
+  private musicTick(): void {
+    if (this.muted) return;
+    const ctx = this.ensure();
+    if (!ctx || ctx.state !== 'running') return;
+    const track = Sfx.TRACKS[this.musicMode];
+    const chord = track.chords[this.musicStep % track.chords.length];
+    const step = this.musicStep;
+    this.musicStep++;
+    // the pad: soft triangles fading in and out together
+    for (const f of chord) {
+      this.tone(f, track.padDur, { type: 'triangle', vol: track.padVol });
+    }
+    // the park skip gets a soft bass pluck under each bar
+    if (this.musicMode === 'park') {
+      this.tone(chord[0] / 2, 0.3, { type: 'sine', vol: 0.02 });
+    }
+    for (const [d, f, dur] of track.motif(step)) {
+      this.tone(f, dur, { type: 'sine', vol: track.melVol, delay: d });
+    }
   }
 
   stopMusic(): void {
