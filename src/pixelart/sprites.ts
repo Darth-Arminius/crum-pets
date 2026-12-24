@@ -222,15 +222,15 @@ const BOWL_WATER_EMPTY: SpriteGrid = [
   '..uuuuuuuu..',
 ];
 
-/** Framed heart picture 12x10: wood frame, cream mat, pink heart. */
+/** Framed heart picture 12x10: wood frame, cream mat, centred pink heart. */
 const FRAME: SpriteGrid = [
   'SSSSSSSSSSSS',
   'SmmmmmmmmmmS',
   'SmmmmmmmmmmS',
-  'SmmmPPmPPmmS',
-  'SmmmPPPPPmmS',
-  'SmmmmPPPmmmS',
-  'SmmmmmPmmmmS',
+  'SmmPHmmPPmmS',
+  'SmmPPPPPPmmS',
+  'SmmmPPPPmmmS',
+  'SmmmmPPmmmmS',
   'SmmmmmmmmmmS',
   'SmmmmmmmmmmS',
   'SSSSSSSSSSSS',
