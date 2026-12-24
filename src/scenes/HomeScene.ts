@@ -87,7 +87,10 @@ export class HomeScene extends Phaser.Scene {
     this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor').setOrigin(0, 0);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
-    this.add.image(288, 48, 'frame').setOrigin(0, 0).setScale(3);
+    // framed heart — well right of the bond hearts, and it has a secret…
+    this.frameImg = this.add.image(352, 48, 'frame').setOrigin(0, 0).setScale(3).setDepth(2);
+    this.frameImg.setInteractive({ useHandCursor: true });
+    this.frameImg.on('pointerdown', () => this.showPoem());
     this.add.image(296, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(PET_HOME_X, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
@@ -349,6 +352,62 @@ export class HomeScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Easter egg: clicking the framed heart unfolds a little love note.
+   * TODO: swap in the real poem once it arrives — this is a placeholder.
+   */
+  private showPoem(): void {
+    if (this.poemObjs.length > 0) {
+      for (const o of this.poemObjs) o.destroy();
+      this.poemObjs = [];
+      return;
+    }
+    sfx.love();
+    const dim = this.add.rectangle(240, 160, 480, 320, 0x2a1e2f, 0.45).setDepth(80);
+    const card = this.add.rectangle(240, 150, 300, 150, 0xfff7ef, 1).setDepth(81);
+    card.setStrokeStyle(3, 0xc9a06a);
+    const title = uiText(this, 240, 96, '~ for Crumpet ~', {
+      fontFamily: 'monospace',
+      fontSize: '13px',
+      color: '#b05a6a',
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5)
+      .setDepth(82);
+    const body = uiText(
+      this,
+      240,
+      152,
+      'A little sausage, long and sweet,\nwith floppy ears and paws so small —\nyou’re my whole world, Crumpet-loo!\n\n(your real poem soon to come!)',
+      {
+        fontFamily: 'monospace',
+        fontSize: '10px',
+        color: '#5a4032',
+        align: 'center',
+        lineSpacing: 5,
+      },
+    )
+      .setOrigin(0.5)
+      .setDepth(82);
+    const hint = uiText(this, 240, 212, '(tap anywhere to close)', {
+      fontFamily: 'monospace',
+      fontSize: '8px',
+      color: '#b9a89a',
+    })
+      .setOrigin(0.5)
+      .setDepth(82);
+    this.poemObjs = [dim, card, title, body, hint];
+
+    const close = (): void => {
+      this.input.off('pointerdown', close);
+      for (const o of this.poemObjs) {
+        this.tweens.add({ targets: o, alpha: 0, duration: 180, onComplete: () => o.destroy() });
+      }
+      this.poemObjs = [];
+    };
+    this.time.delayedCall(250, () => this.input.once('pointerdown', close));
+  }
+
   private toastObjs: Phaser.GameObjects.GameObject[] = [];
 
   private showToast(msg: string): void {
@@ -593,6 +652,8 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private petTexKey!: string;
+  private frameImg!: Phaser.GameObjects.Image;
+  private poemObjs: Phaser.GameObjects.GameObject[] = [];
 
   /**
    * The big one: eyes snuggly shut, cosy sleeves slide in from both sides
