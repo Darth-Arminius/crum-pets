@@ -1,0 +1,68 @@
+import * as Phaser from 'phaser';
+import { sfx } from '../game/audio';
+import { growthScale, loadSave, writeSave } from '../game/state';
+import { ensurePetTexture, fitCamera, PetController, uiText } from '../game/ui';
+
+/**
+ * The cozy walk between scenes: Crumpet trots left→right off to the park,
+ * or right→left home again, along a little path with trees and flowers.
+ */
+export class TransitionScene extends Phaser.Scene {
+  private pet!: PetController;
+  private dest: 'Park' | 'Home' = 'Park';
+
+  constructor() {
+    super('Transition');
+  }
+
+  init(data: { to?: string }): void {
+    this.dest = data.to === 'Home' ? 'Home' : 'Park';
+  }
+
+  create(): void {
+    const loaded = loadSave();
+    if (!loaded) {
+      this.scene.start('Adoption');
+      return;
+    }
+    const save = loaded.save;
+
+    // --- the little path between home and park ---
+    this.add.rectangle(0, 0, 480, 150, 0xaee1f9).setOrigin(0, 0);
+    this.add.circle(52, 40, 14, 0xffd76e);
+    this.add.ellipse(150, 46, 56, 16, 0xffffff, 0.9);
+    this.add.ellipse(330, 36, 64, 18, 0xffffff, 0.85);
+    this.add.tileSprite(0, 150, 480, 170, 'grass').setOrigin(0, 0);
+    this.add.tileSprite(0, 236, 480, 26, 'path').setOrigin(0, 0);
+    this.add.image(58, 200, 'tree').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(424, 196, 'tree').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(180, 268, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    this.add.image(310, 272, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
+
+    uiText(this, 240, 36, this.dest === 'Park' ? 'To the park!' : 'Home sweet home', {
+      fontFamily: 'monospace',
+      fontSize: '15px',
+      color: '#5a4032',
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5)
+      .setDepth(40);
+
+    // --- Crumpet, mid-trot ---
+    const goingRight = this.dest === 'Park';
+    const y = 260;
+    const tex = ensurePetTexture(this, save.coat);
+    this.pet = new PetController(this, goingRight ? -30 : 510, y, tex, 4 * growthScale(save));
+    sfx.bark();
+    void this.pet.walkTo(goingRight ? 510 : -30, y, 1700).then(() => {
+      writeSave(save);
+      this.scene.start(this.dest);
+    });
+
+    fitCamera(this);
+  }
+
+  update(time: number): void {
+    this.pet.update(time);
+  }
+}

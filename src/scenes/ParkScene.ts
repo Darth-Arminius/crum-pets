@@ -360,7 +360,7 @@ export class ParkScene extends Phaser.Scene {
     if (this.busy) return;
     writeSave(this.save);
     sfx.click();
-    this.scene.start('Home');
+    this.scene.start('Transition', { to: 'Home' });
   }
 
   private wait(ms: number): Promise<void> {

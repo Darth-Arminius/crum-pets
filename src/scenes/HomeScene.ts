@@ -730,7 +730,7 @@ export class HomeScene extends Phaser.Scene {
     if (this.busy || this.scrubMode) return;
     writeSave(this.save);
     sfx.click();
-    this.scene.start('Park');
+    this.scene.start('Transition', { to: 'Park' });
   }
 
   private wait(ms: number): Promise<void> {
