@@ -5,6 +5,7 @@ import { ParkScene } from './scenes/ParkScene';
 import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
+import { fitCamera } from './game/ui';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -14,8 +15,12 @@ const config: Phaser.Types.Core.GameConfig = {
   pixelArt: true,
   backgroundColor: '#2a1e2f',
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    // RESIZE mode: the canvas backing store is always the window's native
+    // pixel size, and fitCamera() (src/game/ui.ts) maps the fixed 480x320
+    // world into it — crisp UI text on any screen, chunky pixel sprites,
+    // perfectly centered on any aspect ratio.
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.NO_CENTER,
   },
   // The game boots into Adoption (or straight Home if a save exists).
   // #test / #gallery / #v2 open the earlier art mockups for reference.
@@ -35,4 +40,10 @@ declare global {
     game?: Phaser.Game;
   }
 }
-window.game = new Phaser.Game(config);
+const game = new Phaser.Game(config);
+window.game = game;
+
+// Keep every scene's camera fitted to the 480x320 world on window resizes.
+game.scale.on(Phaser.Scale.Events.RESIZE, () => {
+  for (const scene of game.scene.getScenes(true)) fitCamera(scene);
+});

@@ -50,6 +50,10 @@ export const PALETTE: Palette = {
   p: '#d8b088', // park path base
   n: '#c09468', // park path speckle
   t: '#96603c', // tree trunk
+  v: '#4a9440', // tree canopy - deeper than the grass so it reads against it
+  V: '#387433', // tree canopy shade
+  Y: '#f0b429', // deep yellow (moon icon)
+  c: '#cf5f6c', // coral shade (bed rim, plant pot)
 };
 
 /**
@@ -135,23 +139,23 @@ const FLOOR: SpriteGrid = [
   'LLhLLLLLLLLhLLLL',
 ];
 
-/** Window 20x16: white frame, two panes, sun and a cloud. */
+/** Window 20x16: white frame, pink curtains, sun, cloud and a grassy hill view. */
 const WINDOW: SpriteGrid = [
   'ffffffffffffffffffff',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkyykkkkkffkkkkkkkkf',
-  'fkyykkkkkffkkkkkkkkf',
+  'fPkkkkkkPffPkkkkkkPf',
+  'fPyykkkkPffPkkkkkkPf',
   'fkkkkkkkkffkWWWWkkkf',
   'fkkkkkkkkffWWWWWWWkf',
   'fkkkkkkkkffkWWWWWkkf',
-  'fkkkkkkkkkkkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
+  'fkkkkkkkkffkkkkkkkkf',
   'ffffffffffffffffffff',
   'fkkkkkkkkffkkkkkkkkf',
   'fkkkkkkkkffkkkkkkkkf',
   'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
+  'fggkkkgggffggggkgggf',
+  'fggggggggffggggggggf',
+  'fggGgggGgffgGgggGggf',
   'ffffffffffffffffffff',
 ];
 
@@ -168,19 +172,19 @@ const RUG: SpriteGrid = [
   '........RRRRRRRRRRRR........',
 ];
 
-/** Dog bed 28x13: coral rim with a pink cushion and white pillow. */
+/** Dog bed 28x13: coral rim (shaded underneath), pink cushion, white pillow. */
 const BED: SpriteGrid = [
   '......bbbbbbbbbbbbbbbb......',
   '...bbbbbbbbbbbbbbbbbbbbbb...',
   '..bbPPPPPPPPPPPPPPPPPPPPbb..',
-  '..bbPWWWWWPPPPPPPPPPPPPPbb..',
+  '..bbPWWWWWPPPHHHHHHHHHHHbb..',
   '..bbPPPPPPPPPPPPPPPPPPPPbb..',
   '..bbPPPPPPPPPPPPPPPPPPPPbb..',
   '..bbbbbbbbbbbbbbbbbbbbbbbb..',
   '..bbbbbbbbbbbbbbbbbbbbbbbb..',
   '..bbbbbbbbbbbbbbbbbbbbbbbb..',
-  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
-  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
+  '..bbccccccccccccccccccccbb..',
+  '..bbccccccccccccccccccccbb..',
   '...bbbbbbbbbbbbbbbbbbbbbb...',
   '......bbbbbbbbbbbbbbbb......',
 ];
@@ -215,19 +219,19 @@ const FRAME: SpriteGrid = [
   'SSSSSSSSSSSS',
 ];
 
-/** Potted plant 10x12: leafy bush in a coral pot. */
+/** Potted plant 10x12: leafy bush in a shaded coral pot. */
 const PLANT: SpriteGrid = [
   '...gggg...',
   '.gggggggg.',
   'gggGggGggg',
-  '.gggggggg.',
+  '.ggGggGgg.',
   '....gg....',
   '....gg....',
   '.bbbbbbbb.',
   '.bbbbbbbb.',
-  '..bbbbbb..',
-  '..bbbbbb..',
-  '..bbbbbb..',
+  '..bccccb..',
+  '..bccccb..',
+  '..bbccbb..',
   '...bbbb...',
 ];
 
@@ -354,17 +358,17 @@ const PATH: SpriteGrid = [
   'pnnpppppnppppppp',
 ];
 
-/** Park tree 20x22. */
+/** Park tree 20x22: deep-green canopy that reads against the grass and sky. */
 const TREE: SpriteGrid = [
-  '......gggggg......',
-  '....gggggggggg....',
-  '...gggGggggGggg...',
-  '..gggggggggggggg..',
-  '..gggggggggggggg..',
-  '..ggGgggggggGggg..',
-  '...gggggggggggg...',
-  '....gggggggggg....',
-  '......gttttg......',
+  '......vvvvvv......',
+  '....vvvvvvvvvv....',
+  '...vvvVvvvvVvvv...',
+  '..vvvvvvvvvvvvvv..',
+  '..vvvvvvvvvvvvvv..',
+  '..vvVvvvvvvvVvvv..',
+  '...vvvvvvvvvvvv...',
+  '....vvvvvvvvvv....',
+  '......vttttv......',
   '.......tttt.......',
   '.......tttt.......',
   '.......tttt.......',
@@ -418,6 +422,83 @@ const ZZZ: SpriteGrid = [
   '.......kkk',
 ];
 
+/* ------------------------------------------------------------------ */
+/* Chunky 8x8 action icons — one uniform icon language for all the    */
+/* buttons, crisp at 2x instead of clipped emoji glyphs.              */
+/* ------------------------------------------------------------------ */
+
+/** Feed: kibble heaped in a red dish. */
+const ICON_FEED: SpriteGrid = [
+  '........',
+  '..KKKK..',
+  '.KKKKKK.',
+  'FFFFFFFF',
+  '.FFFFFF.',
+  '..FFFF..',
+  '...FF...',
+  '........',
+];
+
+/** Water: a droplet with a shine pixel. */
+const ICON_WATER: SpriteGrid = [
+  '...uu...',
+  '..uuuu..',
+  '..uuuu..',
+  '.uWuuuu.',
+  '.uuuuuu.',
+  '.uuuuuu.',
+  '..uuuu..',
+  '........',
+];
+
+/** Wash: two soap bubbles. */
+const ICON_WASH: SpriteGrid = [
+  '..qq....',
+  '.qWWq...',
+  '.qWWq...',
+  '..qq....',
+  '.....q..',
+  '....qWq.',
+  '....qWq.',
+  '.....q..',
+];
+
+/** Sleep: a crescent moon. */
+const ICON_SLEEP: SpriteGrid = [
+  '..YYY...',
+  '.YY.....',
+  'YY......',
+  'YY......',
+  'YY......',
+  '.YY.....',
+  '..YYY...',
+  '........',
+];
+
+/** Park: a little deep-green tree. */
+const ICON_TREE: SpriteGrid = [
+  '..vvvv..',
+  '.vvVVvv.',
+  'vvvvvvvv',
+  'vvVvvvvv',
+  '.vvvvvv.',
+  '...tt...',
+  '...tt...',
+  '..tttt..',
+];
+
+/** Adopt / home: a little house with a red door. */
+const ICON_HOUSE: SpriteGrid = [
+  '...FF...',
+  '..FFFF..',
+  '.FFFFFF.',
+  'FFFFFFFF',
+  '.LLLLLL.',
+  '.LLFFLL.',
+  '.LLFFLL.',
+  '.LLLLLL.',
+];
+
 /**
  * Fluffy miniature dachshund, front sitting view, 34x23.
  * Big-head chibi proportions (like the reference): head ~55% of height,
@@ -435,10 +516,10 @@ const DACH_IDLE: SpriteGrid = [
   '.'.repeat(3) + 'DDDDD' + 'H' + 'B'.repeat(16) + 'H' + 'DDDDD' + '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
-  // eyes: big 3x3, white sparkle in the top-left of each
-  '.'.repeat(3) + 'DDDDD' + 'B' + 'WEE' + 'B'.repeat(10) + 'WEE' + 'B' + 'DDDDD' + '.'.repeat(3),
-  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
-  '.'.repeat(3) + 'DDDDD' + 'B' + 'EEE' + 'B'.repeat(10) + 'EEE' + 'B' + 'DDDDD' + '.'.repeat(3),
+  // eyes: big 3x3, white sparkle top-left of each, set close together
+  '.'.repeat(3) + 'DDDDD' + 'BB' + 'WEE' + 'B'.repeat(8) + 'WEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
   // narrower muzzle (12 wide) + blush at the cheek edges
   '.'.repeat(3) + 'DDDDD' + 'BBP' + 'm'.repeat(12) + 'PBB' + 'DDDDD' + '.'.repeat(3),
   // chunky nose
@@ -515,6 +596,12 @@ export const SPRITES: Record<string, SpriteGrid> = {
   tree: TREE,
   flower: FLOWER,
   ball: BALL,
+  icon_feed: ICON_FEED,
+  icon_water: ICON_WATER,
+  icon_wash: ICON_WASH,
+  icon_sleep: ICON_SLEEP,
+  icon_tree: ICON_TREE,
+  icon_house: ICON_HOUSE,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,

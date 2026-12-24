@@ -5,17 +5,26 @@ import {
   decayOnline,
   loadSave,
   lowestNeed,
-  NEED_META,
   writeSave,
   type SaveData,
 } from '../game/state';
-import { ensureAllTextures, ensurePetTexture, makeButton, NeedBars, PetController } from '../game/ui';
+import {
+  ButtonIcon,
+  ensureAllTextures,
+  ensurePetTexture,
+  fitCamera,
+  makeButton,
+  NEED_ICONS,
+  NeedBars,
+  PetController,
+  uiText,
+} from '../game/ui';
 
 const FLOOR_Y = 208;
 const PET_HOME_X = 200;
 const PET_HOME_Y = 270;
-const BED_X = 392;
-const BED_Y = 250;
+const BED_X = 396; // bed centre
+const BED_Y = 258; // feet level — nestled into the bed, not floating over it
 
 /**
  * The cozy home: care for Crumpet — feed, water, wash, play, cuddle, sleep —
@@ -26,7 +35,7 @@ export class HomeScene extends Phaser.Scene {
   private bars!: NeedBars;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
-  private bubble!: Phaser.GameObjects.Text;
+  private bubble!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Text | null = null;
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
@@ -69,19 +78,18 @@ export class HomeScene extends Phaser.Scene {
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
-    this.nameText = this.add
-      .text(240, 32, '', {
-        fontFamily: 'monospace',
-        fontSize: '13px',
-        color: '#5a4032',
-        fontStyle: 'bold',
-      })
+    this.nameText = uiText(this, 240, 32, '', {
+      fontFamily: 'monospace',
+      fontSize: '13px',
+      color: '#5a4032',
+      fontStyle: 'bold',
+    })
       .setOrigin(0.5, 0)
       .setDepth(40);
 
-    this.muteBtn = this.add
-      .text(466, 10, sfx.muted ? '🔇' : '🔊', { fontSize: '14px' })
-      .setOrigin(1, 0)
+    // mute toggle: right end of the need-bar row, vertically centred on it
+    this.muteBtn = uiText(this, 477, 13, sfx.muted ? '🔇' : '🔊', { fontSize: '16px' })
+      .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
     this.muteBtn.on('pointerdown', () => {
@@ -91,17 +99,22 @@ export class HomeScene extends Phaser.Scene {
     });
 
     // need reminder bubble + dirt fly (positioned every frame)
-    this.bubble = this.add.text(0, 0, '', { fontSize: '14px' }).setOrigin(0.5).setDepth(30).setVisible(false);
+    this.bubble = this.add
+      .image(0, 0, 'heart')
+      .setScale(2)
+      .setOrigin(0.5)
+      .setDepth(30)
+      .setVisible(false);
 
     // --- action buttons ---
-    const actions: [string, string, () => void][] = [
-      ['🍖', 'Feed', () => this.feed()],
-      ['💧', 'Water', () => this.water()],
-      ['🛁', 'Wash', () => this.wash()],
-      ['🎾', 'Play', () => this.play()],
-      ['💗', 'Cuddle', () => this.cuddle()],
-      ['💤', 'Sleep', () => this.sleep()],
-      ['🌳', 'Park', () => this.goPark()],
+    const actions: [ButtonIcon, string, () => void][] = [
+      [{ texture: 'icon_feed', scale: 2 }, 'Feed', () => this.feed()],
+      [{ texture: 'icon_water', scale: 2 }, 'Water', () => this.water()],
+      [{ texture: 'icon_wash', scale: 2 }, 'Wash', () => this.wash()],
+      [{ texture: 'ball', scale: 2 }, 'Play', () => this.play()],
+      [{ texture: 'heart', scale: 2 }, 'Cuddle', () => this.cuddle()],
+      [{ texture: 'icon_sleep', scale: 2 }, 'Sleep', () => this.sleep()],
+      [{ texture: 'icon_tree', scale: 2 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
       makeButton(this, 45 + i * 65, 300, 62, 32, icon, label, fn);
@@ -115,6 +128,7 @@ export class HomeScene extends Phaser.Scene {
       writeSave(this.save);
     });
 
+    fitCamera(this);
     this.refreshUI();
 
     // welcome-back toast
@@ -144,18 +158,18 @@ export class HomeScene extends Phaser.Scene {
 
   private refreshUI(): void {
     this.bars.update(this.save.needs);
-    this.nameText.setText(`${this.save.name}   ❤ bond ${this.save.bond}`);
+    this.nameText.setText(`${this.save.name}  ❤  bond ${this.save.bond}`);
 
     const low = lowestNeed(this.save.needs);
     if (low) {
-      this.bubble.setText(NEED_META[low.key].icon).setVisible(true);
+      this.bubble.setTexture(NEED_ICONS[low.key]).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
 
     const dirty = this.save.dirt > 55;
     if (dirty && !this.fly) {
-      this.fly = this.add.text(0, 0, '🪰', { fontSize: '11px' }).setDepth(30);
+      this.fly = uiText(this, 0, 0, '🪰', { fontSize: '11px' }).setDepth(30);
     } else if (!dirty && this.fly) {
       this.fly.destroy();
       this.fly = null;
@@ -164,12 +178,11 @@ export class HomeScene extends Phaser.Scene {
 
   private showToast(msg: string): void {
     const bg = this.add.rectangle(240, 80, 320, 34, 0x5a4032, 0.9).setDepth(70);
-    const tx = this.add
-      .text(240, 80, msg, {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#fff7ef',
-      })
+    const tx = uiText(this, 240, 80, msg, {
+      fontFamily: 'monospace',
+      fontSize: '12px',
+      color: '#fff7ef',
+    })
       .setOrigin(0.5)
       .setDepth(71);
     this.tweens.add({
@@ -255,7 +268,11 @@ export class HomeScene extends Phaser.Scene {
     await this.pet.walkTo(BED_X, BED_Y, 800);
     // zzz...
     for (let i = 0; i < 3; i++) {
-      const z = this.add.image(BED_X + 20 + i * 6, BED_Y - 70 - i * 14, 'zzz').setScale(2).setAlpha(0).setDepth(30);
+      const z = this.add
+        .image(BED_X + 26 + i * 8, BED_Y - 98 - i * 12, 'zzz')
+        .setScale(2)
+        .setAlpha(0)
+        .setDepth(30);
       this.tweens.add({
         targets: z,
         alpha: 1,
