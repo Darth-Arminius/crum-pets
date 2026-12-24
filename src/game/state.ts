@@ -37,6 +37,13 @@ export interface Outfit {
   collar: string | null;
 }
 
+/** Room finishes (decorate scene): preset ids from game/house.ts. */
+export interface HousePrefs {
+  wall: string;
+  floor: string;
+  rug: string;
+}
+
 export interface SaveData {
   version: 2;
   name: string;
@@ -49,6 +56,7 @@ export interface SaveData {
   /** Total bond XP earned. It only ever grows; levels are derived from it. */
   bondXp: number;
   outfit: Outfit;
+  house: HousePrefs;
 }
 
 const KEY = 'crum-pets-save-v1';
@@ -129,6 +137,7 @@ export function newSave(name: string, coat: string): SaveData {
     dirt: 0,
     bondXp: 0,
     outfit: { hat: null, jumper: null, collar: null },
+    house: { wall: 'peach', floor: 'oak', rug: 'blush' },
   };
 }
 
@@ -161,6 +170,7 @@ function migrateV1(old: unknown): SaveData | null {
     dirt: typeof o.dirt === 'number' ? o.dirt : 0,
     bondXp: (typeof o.bond === 'number' ? o.bond : 0) * 10,
     outfit: { hat: null, jumper: null, collar: null },
+    house: { wall: 'peach', floor: 'oak', rug: 'blush' },
   };
 }
 
@@ -181,6 +191,7 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
   }
   if (!save) return null;
   if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
+  if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
 
   const awayHours = Math.max(0, (Date.now() - save.lastSeen) / 3_600_000);
   const mult = decayMult(save);
