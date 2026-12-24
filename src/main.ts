@@ -55,6 +55,33 @@ setFavicon();
 window.addEventListener('pointerdown', () => sfx.userGestured(), { once: true });
 
 // Keep every scene's camera fitted to the 480x320 world on window resizes.
-game.scale.on(Phaser.Scale.Events.RESIZE, () => {
+const refitAll = (): void => {
   for (const scene of game.scene.getScenes(true)) fitCamera(scene);
+};
+game.scale.on(Phaser.Scale.Events.RESIZE, refitAll);
+
+// Phone rotation: mobile browsers fire resize mid-animation and often settle
+// on different numbers afterwards, so refit again at each checkpoint — a
+// canvas left at the old size is the "rotation borked the whole display" bug.
+window.addEventListener('orientationchange', () => {
+  for (const delay of [80, 250, 600]) setTimeout(refitAll, delay);
 });
+
+// --- portrait prompt -------------------------------------------------------
+// A 480x320 world on a portrait phone renders at ~0.8x — everything tiny.
+// Cozily suggest landscape instead, but never trap anyone who prefers portrait.
+const hint = document.getElementById('rotate-hint');
+if (hint) {
+  let portraitChosen = false;
+  const update = (): void => {
+    const portrait = window.innerHeight > window.innerWidth;
+    (hint as HTMLElement).hidden = !(portrait && !portraitChosen);
+  };
+  document.getElementById('rotate-dismiss')?.addEventListener('click', () => {
+    portraitChosen = true;
+    update();
+  });
+  window.addEventListener('resize', update);
+  window.addEventListener('orientationchange', update);
+  update();
+}
