@@ -68,6 +68,8 @@ export class ParkScene extends Phaser.Scene {
     // would accumulate destroyed images from previous visits.
     this.friends = [];
 
+    sfx.startMusic('park');
+
     ensureAllTextures(this);
     const petTex = ensurePetTexture(this, this.save.coat);
 

@@ -27,6 +27,9 @@ export class TransitionScene extends Phaser.Scene {
     }
     const save = loaded.save;
 
+    // the walk between places is quiet — music resumes in the next scene
+    sfx.stopMusic();
+
     // --- the little path between home and park ---
     this.add.rectangle(0, 0, 480, 150, 0xaee1f9).setOrigin(0, 0);
     this.add.circle(52, 40, 14, 0xffd76e);

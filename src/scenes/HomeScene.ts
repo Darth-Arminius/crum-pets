@@ -87,6 +87,8 @@ export class HomeScene extends Phaser.Scene {
     this.poemObjs = [];
     this.toastObjs = [];
 
+    sfx.startMusic('home');
+
     ensureAllTextures(this);
     const petTex = ensurePetTexture(this, this.save.coat);
     this.petTexKey = petTex;
@@ -683,6 +685,7 @@ export class HomeScene extends Phaser.Scene {
     this.carriedBall = ball; // pinned to his mouth while he trots home
     this.pet.happy();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
+    sfx.pant(3); // winded but delighted
 
     // drop it at his feet with a happy bounce
     this.carriedBall = null;
