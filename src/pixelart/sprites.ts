@@ -676,6 +676,30 @@ const ICON_BONE: SpriteGrid = [
   '........',
 ];
 
+/** Sound on: a little speaker with one sound-wave arc. */
+const ICON_SOUND_ON: SpriteGrid = [
+  '...E....',
+  '..EE....',
+  '.EEE.W..',
+  'EEEE..W.',
+  'EEEE..W.',
+  '.EEE.W..',
+  '..EE....',
+  '...E....',
+];
+
+/** Sound off: the same speaker crossed out with an X. */
+const ICON_SOUND_OFF: SpriteGrid = [
+  '...E....',
+  '..EE....',
+  '.EEEW..W',
+  'EEEE.WW.',
+  'EEEE.WW.',
+  '.EEEW..W',
+  '..EE....',
+  '...E....',
+];
+
 /**
  * Fluffy miniature dachshund, front sitting view, 34x23.
  * Big-head chibi proportions (like the reference): head ~55% of height,
@@ -818,6 +842,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_save: ICON_SAVE,
   icon_palette: ICON_PALETTE,
   icon_bone: ICON_BONE,
+  icon_sound_on: ICON_SOUND_ON,
+  icon_sound_off: ICON_SOUND_OFF,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,
