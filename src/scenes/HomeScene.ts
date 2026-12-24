@@ -29,6 +29,8 @@ const PET_HOME_X = 200;
 const PET_HOME_Y = 270;
 const BED_X = 396; // bed centre
 const BED_Y = 258; // feet level — nestled into the bed, not floating over it
+/** World-pixels of scrubbing motion needed for a full wash. */
+const SCRUB_PX = 260;
 
 /**
  * The cozy home: care for Crumpet — feed, water, wash, play, cuddle, sleep —
@@ -47,6 +49,17 @@ export class HomeScene extends Phaser.Scene {
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
   private uiAccum = 0;
+  // press-and-hold scrub washing
+  private scrubMode = false;
+  private scrubbing = false;
+  private scrubMove = 0;
+  private scrubDirt0 = 0;
+  private lastBubbleAt = 0;
+  private lastPX: number | null = null;
+  private lastPY: number | null = null;
+  private sponge: Phaser.GameObjects.Image | null = null;
+  // fetch: the ball pinned to Crumpet's mouth on the way home
+  private carriedBall: Phaser.GameObjects.Image | null = null;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
   };
@@ -83,7 +96,47 @@ export class HomeScene extends Phaser.Scene {
     // --- Crumpet! ---
     this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
     this.pet.img.setInteractive({ useHandCursor: true });
-    this.pet.img.on('pointerdown', () => this.cuddle());
+    this.pet.img.on('pointerdown', () => {
+      if (!this.scrubMode) this.cuddle();
+    });
+
+    // scrub-wash pointer tracking: hold on Crumpet and rub
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!this.scrubMode) return;
+      const near =
+        Math.abs(p.worldX - this.pet.x) < 64 && Math.abs(p.worldY - (this.pet.y - 30)) < 64;
+      if (near) {
+        this.scrubbing = true;
+        this.lastPX = p.worldX;
+        this.lastPY = p.worldY;
+        this.sponge?.setVisible(true).setPosition(p.worldX, p.worldY);
+      }
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.scrubMode) return;
+      if (this.sponge && this.scrubbing) this.sponge.setPosition(p.worldX, p.worldY);
+      if (!this.scrubbing) return;
+      const dx = p.worldX - (this.lastPX ?? p.worldX);
+      const dy = p.worldY - (this.lastPY ?? p.worldY);
+      this.lastPX = p.worldX;
+      this.lastPY = p.worldY;
+      const dist = Math.abs(dx) + Math.abs(dy);
+      this.scrubMove += dist;
+      const now = this.time.now;
+      if (now - this.lastBubbleAt > 110 && dist > 0.5) {
+        this.lastBubbleAt = now;
+        this.bubbleAt(p.worldX, p.worldY);
+        if (Math.random() < 0.4) sfx.wash();
+      }
+      // the grime visibly lifts as you scrub
+      const t = Math.min(1, this.scrubMove / SCRUB_PX);
+      this.save.dirt = this.scrubDirt0 * (1 - t);
+      if (t >= 1) this.finishScrub();
+    });
+    this.input.on('pointerup', () => {
+      this.scrubbing = false;
+      this.sponge?.setVisible(false);
+    });
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
@@ -149,9 +202,116 @@ export class HomeScene extends Phaser.Scene {
     }
   }
 
+  private async sleep(): Promise<void> {
+    if (this.busy || this.scrubMode) return;
+    this.busy = true;
+    this.endScrub();
+    sfx.sleep();
+    await this.pet.walkTo(BED_X, BED_Y, 800);
+
+    // A proper nap: the sleep bar refills while Zzz floats by and little
+    // dream bubbles drift over the bed — long enough to matter, never
+    // boring enough to tab away from.
+    const NAP_MS = 8000;
+    const gainPerTick = 50 / (NAP_MS / 250);
+    const dreamIcons = ['🍖', '🎾', '💗', '🦴', '🌼'];
+    let dreamIdx = 0;
+
+    const zzzTimer = this.time.addEvent({
+      delay: 950,
+      loop: true,
+      callback: () => {
+        const z = this.add
+          .image(BED_X + 24, BED_Y - 86, 'zzz')
+          .setScale(2)
+          .setAlpha(0)
+          .setDepth(30);
+        this.tweens.add({
+          targets: z,
+          alpha: 1,
+          y: z.y - 12,
+          duration: 420,
+          onComplete: () => {
+            this.tweens.add({
+              targets: z,
+              alpha: 0,
+              x: z.x + 8,
+              duration: 350,
+              delay: 300,
+              onComplete: () => z.destroy(),
+            });
+          },
+        });
+      },
+    });
+
+    const dream = uiText(this, BED_X + 34, BED_Y - 70, dreamIcons[0], { fontSize: '13px' })
+      .setAlpha(0)
+      .setDepth(30);
+    const dreamTimer = this.time.addEvent({
+      delay: 1700,
+      loop: true,
+      callback: () => {
+        dreamIdx = (dreamIdx + 1) % dreamIcons.length;
+        dream.setText(dreamIcons[dreamIdx]).setAlpha(0.95).setY(BED_Y - 70);
+        this.tweens.add({ targets: dream, alpha: 0, y: dream.y - 14, duration: 1500 });
+      },
+    });
+
+    // gentle breathing while he dozes
+    const s = this.pet.img.scaleX;
+    const breathe = this.tweens.add({
+      targets: this.pet.img,
+      scaleY: s * 1.045,
+      duration: 900,
+      yoyo: true,
+      repeat: Math.floor(NAP_MS / 1800),
+      ease: 'Sine.easeInOut',
+    });
+
+    const fillTimer = this.time.addEvent({
+      delay: 250,
+      loop: true,
+      callback: () => {
+        this.save.needs.sleep = Math.min(100, this.save.needs.sleep + gainPerTick);
+        this.bars.update(this.save.needs);
+      },
+    });
+
+    await this.wait(NAP_MS);
+
+    zzzTimer.remove();
+    dreamTimer.remove();
+    fillTimer.remove();
+    breathe.remove();
+    dream.destroy();
+
+    // wake up with a stretch
+    care(this.save, {}, 5); // a good nap earns bond XP
+    sfx.click();
+    this.tweens.add({
+      targets: this.pet.img,
+      scaleX: s * 1.12,
+      scaleY: s * 0.9,
+      duration: 130,
+      yoyo: true,
+      onComplete: () => this.pet.img.setScale(s),
+    });
+    this.pet.happy();
+    this.refreshUI();
+    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 800);
+    this.busy = false;
+  }
+
   update(time: number, delta: number): void {
     this.pet.update(time);
     decayOnline(this.save, delta);
+
+    // the ball rides along at Crumpet's mouth during a fetch
+    if (this.carriedBall) {
+      const mouthY = this.pet.y - 22 * (this.pet.img.scaleX / 4);
+      this.carriedBall.setPosition(this.pet.img.x + 14, mouthY);
+    }
 
     // bubble + fly follow the pet
     const bx = this.pet.img.x;
@@ -187,7 +347,16 @@ export class HomeScene extends Phaser.Scene {
     }
   }
 
+  private toastObjs: Phaser.GameObjects.GameObject[] = [];
+
   private showToast(msg: string): void {
+    // one toast at a time — a new message replaces the old one
+    for (const o of this.toastObjs) {
+      this.tweens.killTweensOf(o);
+      o.destroy();
+    }
+    this.toastObjs = [];
+
     const bg = this.add.rectangle(240, 80, 320, 34, 0x5a4032, 0.9).setDepth(70);
     const tx = uiText(this, 240, 80, msg, {
       fontFamily: 'monospace',
@@ -196,6 +365,7 @@ export class HomeScene extends Phaser.Scene {
     })
       .setOrigin(0.5)
       .setDepth(71);
+    this.toastObjs = [bg, tx];
     this.tweens.add({
       targets: [bg, tx],
       alpha: 0,
@@ -204,6 +374,7 @@ export class HomeScene extends Phaser.Scene {
       onComplete: () => {
         bg.destroy();
         tx.destroy();
+        this.toastObjs = [];
       },
     });
   }
@@ -225,7 +396,7 @@ export class HomeScene extends Phaser.Scene {
     sound: () => void,
     plopColor: number,
   ): Promise<void> {
-    if (this.busy) return;
+    if (this.busy || this.scrubMode) return;
     this.busy = true;
 
     // plop, plop, plop — it lands in the bowl
@@ -295,46 +466,132 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private wash(): void {
-    if (this.busy) return;
+    if (this.busy || this.scrubMode) return;
+    if (this.save.dirt < 5) {
+      // already sparkly — a quick polish instead of a whole scrub
+      care(this.save, {}, 1);
+      sfx.wash();
+      this.pet.sparkles(4, '✨');
+      this.pet.happy();
+      this.refreshUI();
+      return;
+    }
+    // scrub mode: hold the pointer on Crumpet and rub the dirt away
+    this.scrubMode = true;
+    this.scrubMove = 0;
+    this.scrubDirt0 = this.save.dirt;
+    this.lastBubbleAt = 0;
+    this.sponge = this.add.image(-100, -100, 'sponge').setScale(3).setDepth(30).setVisible(false);
+    this.showToast('Hold on Crumpet and scrub-a-scrub! 🧽');
+    sfx.click();
+  }
+
+  private finishScrub(): void {
     this.save.dirt = 0;
     care(this.save, {}, 1);
     sfx.wash();
-    this.pet.sparkles(6, '✨');
+    this.pet.sparkles(8, '✨');
+    this.pet.hearts(2);
     this.pet.happy();
+    this.endScrub();
+    this.showToast(`${this.save.name} is squeaky clean! ✨`);
     this.refreshUI();
   }
 
-  private play(): void {
-    if (this.busy) return;
-    this.save.dirt = Math.min(100, this.save.dirt + 8);
-    care(this.save, { play: 25, love: 5 });
-    sfx.play();
-    this.pet.happy();
+  private endScrub(): void {
+    this.scrubMode = false;
+    this.scrubbing = false;
+    this.sponge?.destroy();
+    this.sponge = null;
+  }
 
-    // a bouncy ball arcs across the rug
-    const ball = this.add.image(this.pet.x - 70, this.pet.y - 10, 'ball').setScale(3).setDepth(6);
+  private bubbleAt(x: number, y: number): void {
+    const b = this.add
+      .circle(x + Phaser.Math.Between(-9, 9), y + Phaser.Math.Between(-9, 9), Phaser.Math.Between(2, 5), 0xcfe8f9, 0.85)
+      .setDepth(29);
     this.tweens.add({
-      targets: ball,
-      x: this.pet.x + 70,
-      duration: 900,
-      ease: 'Sine.easeInOut',
+      targets: b,
+      y: b.y - 16,
+      alpha: 0,
+      scale: 1.5,
+      duration: 480,
+      onComplete: () => b.destroy(),
     });
+  }
+
+  private async play(): Promise<void> {
+    if (this.busy || this.scrubMode) return;
+    this.busy = true;
+    this.save.dirt = Math.min(100, this.save.dirt + 8);
+    sfx.play();
+
+    // flick the ball off toward a random spot…
+    const dir = this.pet.x > 240 ? -1 : 1;
+    const landX = Phaser.Math.Clamp(this.pet.x + dir * Phaser.Math.Between(80, 140), 36, 444);
+    const landY = Phaser.Math.Clamp(PET_HOME_Y + Phaser.Math.Between(-4, 12), FLOOR_Y + 30, 290);
+    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(2.5).setDepth(6);
+    const x0 = ball.x;
+    const y0 = ball.y;
+    const arc = 50 + Math.abs(landX - x0) * 0.22;
+    const t = { v: 0 };
     this.tweens.add({
-      targets: ball,
-      y: this.pet.y - 70,
-      duration: 225,
-      yoyo: true,
-      repeat: 1,
-      ease: 'Quad.easeOut',
+      targets: t,
+      v: 1,
+      duration: 750,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        ball.x = Phaser.Math.Linear(x0, landX, t.v);
+        ball.y = Phaser.Math.Linear(y0, landY, t.v) - Math.sin(Math.PI * t.v) * arc;
+        ball.setRotation(t.v * 7);
+      },
       onComplete: () => {
-        this.tweens.add({ targets: ball, alpha: 0, duration: 250, onComplete: () => ball.destroy() });
+        // one little bounce, then it sits waiting
+        this.tweens.add({
+          targets: ball,
+          y: landY - 14,
+          duration: 160,
+          yoyo: true,
+          ease: 'Quad.easeOut',
+        });
       },
     });
+
+    // …and Crumpet gives it a moment, then fetches it back
+    await this.wait(500);
+    await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 900);
+    sfx.sniff();
+    this.carriedBall = ball; // pinned to his mouth while he trots home
+    this.pet.happy();
+    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
+
+    // drop it at his feet with a happy bounce
+    this.carriedBall = null;
+    this.tweens.add({
+      targets: ball,
+      x: ball.x + 16,
+      y: ball.y + 6,
+      angle: 120,
+      duration: 240,
+      ease: 'Bounce.easeOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets: ball,
+          alpha: 0,
+          delay: 800,
+          duration: 300,
+          onComplete: () => ball.destroy(),
+        });
+      },
+    });
+
+    care(this.save, { play: 25, love: 5 });
+    this.pet.hearts(2);
     this.refreshUI();
+    this.busy = false;
   }
 
   private cuddle(): void {
-    if (this.busy) return;
+    if (this.busy || this.scrubMode) return;
     care(this.save, { love: 25 });
     sfx.love();
     this.pet.hearts(3);
@@ -342,38 +599,8 @@ export class HomeScene extends Phaser.Scene {
     this.refreshUI();
   }
 
-  private async sleep(): Promise<void> {
-    if (this.busy) return;
-    this.busy = true;
-    sfx.sleep();
-    await this.pet.walkTo(BED_X, BED_Y, 800);
-    // zzz...
-    for (let i = 0; i < 3; i++) {
-      const z = this.add
-        .image(BED_X + 26 + i * 8, BED_Y - 98 - i * 12, 'zzz')
-        .setScale(2)
-        .setAlpha(0)
-        .setDepth(30);
-      this.tweens.add({
-        targets: z,
-        alpha: 1,
-        y: z.y - 10,
-        duration: 400,
-        delay: i * 350,
-        onComplete: () => {
-          this.tweens.add({ targets: z, alpha: 0, duration: 300, delay: 500, onComplete: () => z.destroy() });
-        },
-      });
-    }
-    await this.wait(1400);
-    care(this.save, { sleep: 50 });
-    this.refreshUI();
-    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 800);
-    this.busy = false;
-  }
-
   private goPark(): void {
-    if (this.busy) return;
+    if (this.busy || this.scrubMode) return;
     writeSave(this.save);
     sfx.click();
     this.scene.start('Park');

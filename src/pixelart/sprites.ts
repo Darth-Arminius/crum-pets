@@ -416,6 +416,16 @@ const BALL: SpriteGrid = [
   '..FFFF..',
 ];
 
+/** Wash sponge 8x6: sunny yellow with squeeze holes and a sudsy base. */
+const SPONGE: SpriteGrid = [
+  '.yyyyyy.',
+  'yyKyyyKy',
+  'yyyyyyyy',
+  'yKyyyyKy',
+  'yyyyyyyy',
+  '.WWWWWW.',
+];
+
 /** Dirt splat overlay 10x6, shown when the pet needs a wash. */
 const DIRT: SpriteGrid = [
   '..K..K....',
@@ -612,6 +622,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   tree: TREE,
   flower: FLOWER,
   ball: BALL,
+  sponge: SPONGE,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,
   icon_wash: ICON_WASH,
