@@ -306,7 +306,10 @@ export class PetController {
    * sane (jumper under collar under hat) regardless of equip order.
    */
   private positionOutfit(): void {
-    const s = this.img.scaleX;
+    // follow the dog's live pose, squash included (a dozing loaf squashes
+    // scaleY, so the hat has to squash with him or it floats off his head)
+    const sx = this.img.scaleX;
+    const sy = this.img.scaleY;
     const rad = Phaser.Math.DegToRad(this.img.angle);
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
@@ -315,11 +318,11 @@ export class PetController {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
-      const ox = item.anchor[0] * s;
-      const oy = item.anchor[1] * s;
+      const ox = item.anchor[0] * sx;
+      const oy = item.anchor[1] * sy;
       img
         .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
-        .setScale(s * (item.size ?? 1))
+        .setScale(sx * (item.size ?? 1), sy * (item.size ?? 1))
         .setAngle(this.img.angle)
         .setDepth(this.img.depth + layer[slot]);
     }
@@ -355,11 +358,12 @@ export class PetController {
       this.img.setAngle(Math.sin(time / 240) * 2.5);
       this.shadow.x = this.img.x;
     } else if (this.eating !== 0) {
-      // munching: quick little head-down bobs leaning toward the bowl
+      // munching: the whole body tips down over the bowl with quick little
+      // bobs — a lean into the food, not a side-to-side kick over it
       const b = Math.abs(Math.sin(time / 95));
-      this.img.x = this.baseX + this.eating * (2 + b * 5);
-      this.img.y = this.baseY - b * 2;
-      this.img.setAngle(this.eating * (2 + b * 4));
+      this.img.x = this.baseX + this.eating * (1 + b * 3);
+      this.img.y = this.baseY + b * 1;
+      this.img.setAngle(this.eating * (12 + b * 10));
       this.shadow.x = this.img.x;
     } else if (this.walking) {
       // a trot, not a glide: quick little hops, side-to-side sway, a

@@ -263,6 +263,12 @@ export class HomeScene extends Phaser.Scene {
     sfx.sleep();
     await this.pet.walkTo(BED_X, BED_Y, 800);
 
+    // A dozing loaf: eyes snuggly shut and the body squashed down onto the
+    // bed, so he reads as lying down instead of standing at attention.
+    this.pet.img.setTexture(ensurePetSleepTexture(this, this.save.coat));
+    const lieS = this.pet.img.scaleX;
+    this.pet.img.setScale(lieS, lieS * 0.72);
+
     // A proper nap: the sleep bar refills while Zzz floats by and little
     // dream bubbles drift over the bed — long enough to matter, never
     // boring enough to tab away from.
@@ -312,11 +318,11 @@ export class HomeScene extends Phaser.Scene {
       },
     });
 
-    // gentle breathing while he dozes
+    // gentle breathing while he dozes (around the loaf squash, not upright)
     const s = this.pet.img.scaleX;
     const breathe = this.tweens.add({
       targets: this.pet.img,
-      scaleY: s * 1.045,
+      scaleY: this.pet.img.scaleY * 1.05,
       duration: 900,
       yoyo: true,
       repeat: Math.floor(NAP_MS / 1800),
@@ -339,6 +345,10 @@ export class HomeScene extends Phaser.Scene {
     fillTimer.remove();
     breathe.remove();
     dream.destroy();
+
+    // eyes open and the loaf unfolds back onto his legs
+    this.pet.img.setTexture(this.petTexKey);
+    this.pet.img.setScale(s);
 
     // wake up with a stretch
     care(this.save, {}, 5); // a good nap earns bond XP
@@ -552,7 +562,7 @@ export class HomeScene extends Phaser.Scene {
       this.foodBowl,
       'bowl_food',
       'bowl_food_empty',
-      86,
+      78,
       262,
       { hunger: 30 },
       '🍖',
@@ -566,7 +576,7 @@ export class HomeScene extends Phaser.Scene {
       this.waterBowl,
       'bowl_water',
       'bowl_water_empty',
-      140,
+      130,
       268,
       { thirst: 30 },
       '💧',
