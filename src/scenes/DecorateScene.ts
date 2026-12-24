@@ -116,19 +116,20 @@ export class DecorateScene extends Phaser.Scene {
             this.applyPicks();
             this.refreshSwatches();
           });
-        const lockText = this.add
-          .text(cx, row.y + 26, unlocked ? '' : `Lv ${preset.level}`, {
-            fontFamily: 'monospace',
-            fontSize: '8px',
-            color: '#5a4032',
-          })
+        const lockText = uiText(this, cx, row.y + 26, unlocked ? '' : `Lv ${preset.level}`, {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color: '#5a4032',
+        })
           .setOrigin(0.5)
           .setDepth(53);
         this.swatches.push({ slot: row.slot, id: preset.id, bg, lockText });
       });
     }
 
-    makeButton(this, 45, 24, 70, 28, { texture: 'icon_house', scale: 2 }, 'Back', () => {
+    // bottom centre inside the swatch card, labelled Confirm (it saves):
+    // card spans y 52..288, rug row ends at 254, so the button sits at 256..284
+    makeButton(this, 240, 270, 84, 28, { texture: 'icon_save', scale: 2 }, 'Confirm', () => {
       writeSave(loadSave()!.save);
       sfx.click();
       this.scene.start('Home');
