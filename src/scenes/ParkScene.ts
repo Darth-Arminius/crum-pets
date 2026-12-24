@@ -40,7 +40,13 @@ export class ParkScene extends Phaser.Scene {
   private muteBtn!: Phaser.GameObjects.Text;
   private busy = false;
   private uiAccum = 0;
-  private friends: { img: Phaser.GameObjects.Image; phase: number; baseY: number }[] = [];
+  private friends: {
+    img: Phaser.GameObjects.Image;
+    phase: number;
+    baseY: number;
+    homeX: number;
+    homeY: number;
+  }[] = [];
   private carriedBall: Phaser.GameObjects.Image | null = null;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
@@ -94,7 +100,7 @@ export class ParkScene extends Phaser.Scene {
         .setScale(fs)
         .setDepth(1)
         .setTint(0xe4e4e4);
-      this.friends.push({ img, phase: i * 2.1, baseY: fy });
+      this.friends.push({ img, phase: i * 2.1, baseY: fy, homeX: fx, homeY: fy });
     });
 
     // --- Crumpet! ---
@@ -137,7 +143,7 @@ export class ParkScene extends Phaser.Scene {
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'ball', scale: 2 }, 'Fetch', () => this.fetch()],
       [{ texture: 'heart_yellow', scale: 2 }, 'Friends', () => this.playFriends()],
-      [{ texture: 'dog_idle', scale: 1.4 }, 'Chase', () => this.chase()],
+      [{ texture: 'icon_bone', scale: 2 }, 'Play', () => this.play()],
       [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
@@ -271,7 +277,10 @@ export class ParkScene extends Phaser.Scene {
       Math.abs(cur.img.x - this.pet.x) < Math.abs(best.img.x - this.pet.x) ? cur : best,
     );
     sfx.sniff();
-    await this.pet.walkTo(f.img.x - 40, f.baseY + 10, 1100);
+    // friends live further off on the horizon and read smaller — shrink to
+    // meet them at their size before trotting over
+    await this.pet.setScaleUniform(f.img.scaleX, 700);
+    await this.pet.walkTo(f.img.x - 40, f.baseY + 10, 900);
     sfx.bark();
 
     // excited wags all round
@@ -293,57 +302,74 @@ export class ParkScene extends Phaser.Scene {
 
     this.pet.setWiggle(false);
     care(this.save, { social: 25, love: 5 });
-    this.pet.happy();
     this.refreshUI();
     await this.pet.walkTo(PET_X, PET_Y, 1100);
+    // and grow back to his own size once home (no happy() here: it would
+    // snap the scale back mid-shrink)
+    await this.pet.restoreScale(700);
     this.busy = false;
   }
 
-  /** Chase! A friend bolts and Crumpet gives chase across the whole park. */
-  private async chase(): Promise<void> {
+  /**
+   * Play: the whole pack loops the field in a chase-train — Crumpet leading,
+   * the three neighbours bunched behind him at a quarter-turn each — for two
+   * and a half laps, then everyone trots back to their spots. (No doubles:
+   * it's the real friends doing the running.)
+   */
+  private async play(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     this.save.dirt = Math.min(100, this.save.dirt + 6);
-    sfx.play();
+    sfx.bark(); // "hey!" — and off they go
 
-    // a double of the nearest friend does the running; the real one stays put
-    const f = this.friends.reduce((best, cur) =>
-      Math.abs(cur.img.x - this.pet.x) < Math.abs(best.img.x - this.pet.x) ? cur : best,
-    );
-    const dir = f.img.x > 240 ? -1 : 1;
-    sfx.bark(); // “hey!” — and off they go
-    const runner = this.add
-      .image(f.img.x, f.baseY, f.img.texture.key)
-      .setOrigin(0.5, 1)
-      .setScale(f.img.scaleX)
-      .setTint(0xe4e4e4)
-      .setDepth(2);
-
-    // the bolt: runner sprints one way, Crumpet after them, both looping back
-    const farX = dir > 0 ? 470 : 10;
+    const cx = 240;
+    const cy = 196;
+    const rx = 118;
+    const ry = 26;
+    const LAPS = 2.5;
+    const t = { a: 0 };
+    // i = 0 is Crumpet, then the friends trailing a quarter-turn behind
+    const put = (i: number): void => {
+      const a = t.a - i * (Math.PI / 2);
+      const x = cx + rx * Math.cos(a);
+      const y = cy + ry * Math.sin(a);
+      const depth = 3 + Math.round((y - (cy - ry)) / 8);
+      if (i === 0) {
+        this.pet.setBase(x, y);
+        this.pet.setDepth(depth); // keeps his shadow with him
+      } else {
+        const f = this.friends[i - 1];
+        f.img.setPosition(x, y);
+        f.baseY = y;
+        f.img.setDepth(depth);
+      }
+    };
     this.tweens.add({
-      targets: runner,
-      x: farX,
-      y: f.baseY - 24,
-      duration: 1500,
-      ease: 'Sine.easeIn',
-    });
-    await this.pet.walkTo(Phaser.Math.Clamp(farX - dir * 60, 30, 450), PET_Y - 16, 1500);
-    sfx.sniff();
-
-    // back across the park, Crumpet leading the pack home
-    this.tweens.add({
-      targets: runner,
-      x: f.img.x,
-      y: f.baseY,
-      duration: 1700,
-      ease: 'Sine.easeOut',
-      onComplete: () => {
-        this.tweens.add({ targets: runner, alpha: 0, duration: 250, onComplete: () => runner.destroy() });
+      targets: t,
+      a: LAPS * Math.PI * 2,
+      duration: 6500,
+      ease: 'Sine.easeInOut',
+      onUpdate: () => {
+        for (let i = 0; i <= this.friends.length; i++) put(i);
       },
     });
-    await this.pet.walkTo(PET_X, PET_Y, 1700);
+    await this.wait(6800);
     sfx.pant(5); // very tired, very happy
+
+    // settle back to the spots they started from
+    this.pet.setDepth(5);
+    for (const f of this.friends) f.img.setDepth(1);
+    await Promise.all([
+      this.pet.walkTo(PET_X, PET_Y, 900),
+      ...this.friends.map(
+        (f) =>
+          new Promise<void>((resolve) => {
+            this.tweens.add({ targets: f.img, x: f.homeX, duration: 700, ease: 'Sine.easeInOut' });
+            this.tweens.add({ targets: f, baseY: f.homeY, duration: 700, ease: 'Sine.easeInOut' });
+            this.time.delayedCall(720, resolve);
+          }),
+      ),
+    ]);
 
     care(this.save, { social: 25, play: 15 });
     this.pet.sparkles(4, '💨');

@@ -664,6 +664,18 @@ const ICON_PALETTE: SpriteGrid = [
   '........',
 ];
 
+/** Play: a dog bone, dark tan so it reads on the cream buttons. */
+const ICON_BONE: SpriteGrid = [
+  '........',
+  '.DD..DD.',
+  'DDDDDDDD',
+  'DDDDDDDD',
+  '.DD..DD.',
+  '........',
+  '........',
+  '........',
+];
+
 /**
  * Fluffy miniature dachshund, front sitting view, 34x23.
  * Big-head chibi proportions (like the reference): head ~55% of height,
@@ -805,6 +817,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_house: ICON_HOUSE,
   icon_save: ICON_SAVE,
   icon_palette: ICON_PALETTE,
+  icon_bone: ICON_BONE,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,
