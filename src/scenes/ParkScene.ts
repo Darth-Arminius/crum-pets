@@ -220,10 +220,11 @@ export class ParkScene extends Phaser.Scene {
 
     await this.wait(650);
     await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 1200);
-    sfx.sniff();
+    sfx.yip();
     this.carriedBall = ball;
     this.pet.happy();
     await this.pet.walkTo(PET_X, PET_Y, 1200);
+    sfx.pant(3);
 
     this.carriedBall = null;
     this.tweens.add({
@@ -265,6 +266,7 @@ export class ParkScene extends Phaser.Scene {
     );
     sfx.sniff();
     await this.pet.walkTo(f.img.x - 40, f.baseY + 10, 1100);
+    sfx.bark();
 
     // excited wags all round
     this.pet.setWiggle(true);
@@ -278,6 +280,7 @@ export class ParkScene extends Phaser.Scene {
     });
     this.pet.hearts(2);
     await this.wait(800);
+    sfx.bark();
     this.pet.sparkles(4, '💛');
     sfx.play();
     await this.wait(800);
@@ -302,6 +305,7 @@ export class ParkScene extends Phaser.Scene {
       Math.abs(cur.img.x - this.pet.x) < Math.abs(best.img.x - this.pet.x) ? cur : best,
     );
     const dir = f.img.x > 240 ? -1 : 1;
+    sfx.bark(); // “hey!” — and off they go
     const runner = this.add
       .image(f.img.x, f.baseY, f.img.texture.key)
       .setOrigin(0.5, 1)
@@ -333,6 +337,7 @@ export class ParkScene extends Phaser.Scene {
       },
     });
     await this.pet.walkTo(PET_X, PET_Y, 1700);
+    sfx.pant(5); // very tired, very happy
 
     care(this.save, { social: 25, play: 15 });
     this.pet.sparkles(4, '💨');

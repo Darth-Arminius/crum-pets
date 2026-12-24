@@ -620,7 +620,7 @@ export class HomeScene extends Phaser.Scene {
     // …and Crumpet gives it a moment, then fetches it back
     await this.wait(500);
     await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 900);
-    sfx.sniff();
+    sfx.yip();
     this.carriedBall = ball; // pinned to his mouth while he trots home
     this.pet.happy();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
@@ -698,9 +698,11 @@ export class HomeScene extends Phaser.Scene {
     await this.wait(430);
     this.pet.setWiggle(true);
     this.pet.hearts(2);
+    sfx.lick();
     await this.wait(1150);
     this.pet.hearts(2);
     sfx.love();
+    sfx.lick();
     await this.wait(1150);
 
     // let go — eyes open, sleeves withdraw

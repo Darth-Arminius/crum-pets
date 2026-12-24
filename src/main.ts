@@ -6,6 +6,7 @@ import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
 import { setFavicon } from './game/favicon';
+import { sfx } from './game/audio';
 import { fitCamera } from './game/ui';
 
 const config: Phaser.Types.Core.GameConfig = {
@@ -46,6 +47,9 @@ window.game = game;
 
 // Pixel-art favicon generated from the real dachshund sprite.
 setFavicon();
+
+// Browsers need a gesture before audio can start — then the lo-fi loop begins.
+window.addEventListener('pointerdown', () => sfx.userGestured(), { once: true });
 
 // Keep every scene's camera fitted to the 480x320 world on window resizes.
 game.scale.on(Phaser.Scale.Events.RESIZE, () => {
