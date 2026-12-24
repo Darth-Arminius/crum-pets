@@ -289,6 +289,9 @@ export class HomeScene extends Phaser.Scene {
     fitCamera(this);
     this.refreshUI();
 
+    // first-time players get the two-minute intro; once done it's gone
+    if (!this.save.tutorialDone) this.startTutorial();
+
     // welcome-back toast
     if (loaded.awayHours > 1) {
       const hrs = loaded.awayHours < 48 ? `${Math.round(loaded.awayHours)}h` : 'a while';
@@ -424,6 +427,10 @@ export class HomeScene extends Phaser.Scene {
     this.bubble.setPosition(bx, by);
     // the cuddle hover-hint rides along beside his head
     this.hintPet.setPosition(bx + 52, this.pet.img.y - 64);
+    // the tutorial's cuddle highlight follows him too
+    if (this.tutHighlight?.follow) {
+      this.tutHighlight.img.setPosition(bx + 52, this.pet.img.y - 64);
+    }
     if (this.fly) this.fly.setPosition(bx + 30, by + 14 + Math.sin(time / 90) * 3);
 
     this.uiAccum += delta;
@@ -600,6 +607,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private feed(): void {
+    const wasBusy = this.busy;
     this.save.dirt = Math.min(100, this.save.dirt + 2);
     void this.meal(
       this.foodBowl,
@@ -612,9 +620,14 @@ export class HomeScene extends Phaser.Scene {
       () => sfx.eat(),
       0x8a5a30,
     );
+    if (!wasBusy && this.tutStep === 1) {
+      this.tutStep = 2;
+      this.showTutStep();
+    }
   }
 
   private water(): void {
+    const wasBusy = this.busy;
     void this.meal(
       this.waterBowl,
       'bowl_water',
@@ -626,6 +639,10 @@ export class HomeScene extends Phaser.Scene {
       () => sfx.drink(),
       0x9cc7ef,
     );
+    if (!wasBusy && this.tutStep === 2) {
+      this.tutStep = 3;
+      this.showTutStep();
+    }
   }
 
   private wash(): void {
@@ -758,6 +775,152 @@ export class HomeScene extends Phaser.Scene {
   private chest!: Phaser.GameObjects.Image;
   private frameImg!: Phaser.GameObjects.Image;
   private poemObjs: Phaser.GameObjects.GameObject[] = [];
+  /** The two-minute intro for new players (-1 = not running). */
+  private tutStep = -1;
+  private tutObjs: Phaser.GameObjects.GameObject[] = [];
+  private tutHighlight: {
+    img: Phaser.GameObjects.Image;
+    follow: boolean;
+    tween: Phaser.Tweens.Tween;
+  } | null = null;
+
+  /* --------------------------- first-time intro --------------------------- */
+
+  /** The two-minute intro: feed, water, cuddle, done — forever. */
+  private startTutorial(): void {
+    this.tutStep = this.save.tutStep;
+    this.showTutStep();
+  }
+
+  private clearTut(): void {
+    this.tutHighlight?.tween.remove();
+    this.tutHighlight?.img.destroy();
+    this.tutHighlight = null;
+    for (const o of this.tutObjs) o.destroy();
+    this.tutObjs = [];
+  }
+
+  private finishTutorial(): void {
+    this.save.tutorialDone = true;
+    this.save.tutStep = 5;
+    writeSave(this.save);
+    this.tutStep = -1;
+    this.clearTut();
+  }
+
+  private showTutStep(): void {
+    this.clearTut();
+    const step = this.tutStep;
+    if (step < 0 || step > 4) return;
+    this.save.tutStep = step;
+    const keep = (o: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject => {
+      this.tutObjs.push(o);
+      return o;
+    };
+
+    const lines: [string, string][] = [
+      ['Welcome home!', "Two minutes and you'll be a pro caretaker."],
+      ['', "Crumpet's tummy is rumbling — click the food bowl."],
+      ['', "He's thirsty too — now the water bowl."],
+      ['', 'Good dog! Click Crumpet for a cuddle.'],
+      ['You\'re a natural!', 'Wash, play and park wait on the buttons below.'],
+    ];
+    const [title, body] = lines[step];
+
+    keep(
+      this.add
+        .rectangle(240, 84, 320, 64, 0xfff7ef, 0.97)
+        .setStrokeStyle(2, 0xc9a06a)
+        .setDepth(70),
+    );
+    if (title) {
+      keep(
+        uiText(this, 240, 66, title, {
+          fontFamily: 'monospace',
+          fontSize: '11px',
+          color: '#b05a6a',
+          fontStyle: 'bold',
+        })
+          .setOrigin(0.5)
+          .setDepth(71),
+      );
+    }
+    keep(
+      uiText(this, 240, title ? 84 : 76, body, {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#5a4032',
+        wordWrap: { width: 300 },
+      })
+        .setOrigin(0.5)
+        .setDepth(71),
+    );
+
+    if (step === 0 || step === 4) {
+      const label = step === 0 ? "Let's go!" : 'Got it!';
+      const bg = keep(
+        this.add
+          .rectangle(240, 101, 92, 18, 0x8a5a30, 1)
+          .setStrokeStyle(2, 0x5a4032)
+          .setDepth(71)
+          .setInteractive({ useHandCursor: true }),
+      );
+      keep(
+        uiText(this, 240, 101, label, {
+          fontFamily: 'monospace',
+          fontSize: '9px',
+          color: '#fff7ef',
+        })
+          .setOrigin(0.5)
+          .setDepth(72),
+      );
+      bg.on('pointerdown', () => {
+        sfx.click();
+        if (step === 0) {
+          this.tutStep = 1;
+          this.showTutStep();
+        } else {
+          this.finishTutorial();
+        }
+      });
+    } else {
+      // a quiet way out, in case the intro ever feels long
+      const skip = keep(
+        uiText(this, 392, 60, 'skip', {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color: '#b9a89a',
+        })
+          .setOrigin(1, 0.5)
+          .setDepth(71)
+          .setInteractive({ useHandCursor: true }),
+      );
+      skip.on('pointerdown', () => {
+        sfx.click();
+        this.finishTutorial();
+      });
+    }
+
+    // a pulsing icon over whatever the step asks for
+    const targets: Record<number, { tex: string; x: number; y: number; follow: boolean }> = {
+      1: { tex: 'icon_feed', x: 64, y: 230, follow: false },
+      2: { tex: 'icon_water', x: 116, y: 236, follow: false },
+      3: { tex: 'heart', x: 0, y: 0, follow: true },
+    };
+    const t = targets[step];
+    if (t) {
+      const img = this.add.image(t.x, t.y, t.tex).setScale(2).setDepth(60);
+      const tween = this.tweens.add({
+        targets: img,
+        scale: 2.5,
+        duration: 420,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+      this.tutHighlight = { img, follow: t.follow, tween };
+    }
+  }
 
   /**
    * The big one: eyes snuggly shut, cosy sleeves slide in from both sides
@@ -766,6 +929,11 @@ export class HomeScene extends Phaser.Scene {
   private async cuddle(): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
+    // intro step 4: the cuddle was the last thing to learn
+    if (this.tutStep === 3) {
+      this.tutStep = 4;
+      this.showTutStep();
+    }
     sfx.love();
 
     const px = this.pet.x;
