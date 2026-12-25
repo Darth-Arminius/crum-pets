@@ -709,6 +709,33 @@ const ICON_SOUND_OFF: SpriteGrid = [
   '...E....',
 ];
 
+/** Four-point sparkle: clean, happy, freshly washed. 7x7 */
+const ICON_SPARKLE: SpriteGrid = [
+  '...y...',
+  '...y...',
+  '..yyy..',
+  'yyyWyyy',
+  '..yyy..',
+  '...y...',
+  '...y...',
+];
+
+/** A tiny fly: the dirt reminder. 5x4 */
+const ICON_FLY: SpriteGrid = [
+  'W...W',
+  '.KKK.',
+  'WKKKW',
+  '..K..',
+];
+
+/** Dust puff: kicked up by trotting paws. Tinted at the call site. 6x4 */
+const ICON_PUFF: SpriteGrid = [
+  '.WW...',
+  'WWWW.W',
+  'WWWWWW',
+  '.WWWW.',
+];
+
 /**
  * Fluffy miniature dachshund, front sitting view, 34x23.
  * Big-head chibi proportions (like the reference): head ~55% of height,
@@ -854,6 +881,9 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_bone: ICON_BONE,
   icon_sound_on: ICON_SOUND_ON,
   icon_sound_off: ICON_SOUND_OFF,
+  icon_sparkle: ICON_SPARKLE,
+  icon_fly: ICON_FLY,
+  icon_puff: ICON_PUFF,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,

@@ -132,7 +132,13 @@ window.addEventListener('orientationchange', () => {
 // tap; browsers that refuse simply keep their chrome. The reliable route
 // on Firefox is the PWA: "Add to Home screen" installs Crum Pets chromeless
 // (see public/manifest.webmanifest + sw.js).
-if (window.matchMedia('(pointer: coarse)').matches) {
+// An installed PWA runs in standalone display mode: already chromeless, so
+// it never needs (and never gets) the hint.
+const isStandalone =
+  window.matchMedia('(display-mode: standalone)').matches ||
+  (navigator as unknown as { standalone?: boolean }).standalone === true;
+
+if (window.matchMedia('(pointer: coarse)').matches && !isStandalone) {
   // Chrome/Edge fire this when a PWA install is available; stash it so the
   // hint toast can offer a real Install button. Firefox never fires it — for
   // Firefox the toast just explains the menu route.
@@ -163,18 +169,17 @@ if (window.matchMedia('(pointer: coarse)').matches) {
 
   // If we're still not fullscreen after the first tap the browser refuses
   // element fullscreen (Firefox for Android does) — point at the install
-  // route instead of leaving the bars unexplained. Once per session.
+  // route instead of leaving the bars unexplained. Once ever: the flag lives
+  // in localStorage, so dismissing it (or being shown it) sticks across
+  // sessions instead of nagging every single launch.
   window.addEventListener(
     'pointerdown',
     () => {
       window.setTimeout(() => {
-        if (
-          document.fullscreenElement ||
-          sessionStorage.getItem('crum-pets-install-hint') === '1'
-        ) {
+        if (document.fullscreenElement || localStorage.getItem('crum-pets-install-hint') === '1') {
           return;
         }
-        sessionStorage.setItem('crum-pets-install-hint', '1');
+        localStorage.setItem('crum-pets-install-hint', '1');
         showInstallToast(Boolean(deferredInstall), () => {
           void deferredInstall?.prompt();
         });
@@ -222,8 +227,9 @@ function showInstallToast(canInstall: boolean, onInstall: () => void): void {
 }
 
 // Offline play: the game is fully client-side, so a tiny cache-first service
-// worker means one online visit is enough for the bus ride.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+// worker means one online visit is enough for the bus ride. Production only:
+// in dev the worker would cache Vite's module graph and serve stale code.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
   });

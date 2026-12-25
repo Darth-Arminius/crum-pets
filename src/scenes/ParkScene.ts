@@ -23,6 +23,13 @@ import {
   PetController,
   uiText,
 } from '../game/ui';
+import {
+  addTutHighlight,
+  drawTutDialog,
+  PARK_STEP_FROM,
+  PARK_STEP_TO,
+  TUT_STEPS,
+} from '../game/tutorial';
 
 const PET_X = 150;
 const PET_Y = 262;
@@ -50,6 +57,15 @@ export class ParkScene extends Phaser.Scene {
     homeY: number;
   }[] = [];
   private carriedBall: Phaser.GameObjects.Image | null = null;
+  /** The park leg of the intro tour (-1 = not running). */
+  private tutStep = -1;
+  private tutObjs: Phaser.GameObjects.GameObject[] = [];
+  private tutHighlight: {
+    img: Phaser.GameObjects.Image;
+    follow: boolean;
+    tween: Phaser.Tweens.Tween;
+  } | null = null;
+  private homeBtn!: Phaser.GameObjects.Container;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
   };
@@ -69,6 +85,8 @@ export class ParkScene extends Phaser.Scene {
     // Reset per-visit state — scenes are singletons; without this, `friends`
     // would accumulate destroyed images from previous visits.
     this.friends = [];
+    this.tutObjs = [];
+    this.tutHighlight = null;
 
     sfx.startMusic('park');
 
@@ -146,7 +164,8 @@ export class ParkScene extends Phaser.Scene {
       .setDepth(40);
     this.hearts = new BondHearts(this, 240, 46);
     // mute toggle: right end of the need-bar row, vertically centred on it
-    new MuteToggle(this, 477, 13);
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    new MuteToggle(this, 477, 13, touch ? 2.6 : 2);
     this.bubble = this.add
       .image(0, 0, 'heart')
       .setScale(2)
@@ -163,7 +182,8 @@ export class ParkScene extends Phaser.Scene {
       [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      makeButton(this, 201 + i * 78, 300, 70, 32, icon, label, fn);
+      const btn = makeButton(this, 201 + i * 78, 300, 70, 32, icon, label, fn);
+      if (i === 1) this.homeBtn = btn;
     });
 
     // --- persistence ---
@@ -176,6 +196,12 @@ export class ParkScene extends Phaser.Scene {
 
     fitCamera(this);
     this.refreshUI();
+
+    // the park leg of the intro tour resumes here if we left off in it
+    if (!this.save.tutorialDone && this.save.tutStep >= PARK_STEP_FROM && this.save.tutStep <= PARK_STEP_TO) {
+      this.tutStep = this.save.tutStep;
+      this.showTutStep();
+    }
   }
 
   update(time: number, delta: number): void {
@@ -194,6 +220,10 @@ export class ParkScene extends Phaser.Scene {
     }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
+    // the tutorial's cuddle highlight follows him too
+    if (this.tutHighlight?.follow) {
+      this.tutHighlight.img.setPosition(this.pet.img.x + 52, this.pet.img.y - 64);
+    }
 
     this.uiAccum += delta;
     if (this.uiAccum > 500) {
@@ -277,6 +307,11 @@ export class ParkScene extends Phaser.Scene {
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
+    // intro step 9: fetch was the task
+    if (this.tutStep === 8) {
+      this.tutStep = 9;
+      this.showTutStep();
+    }
   }
 
   /**
@@ -313,7 +348,7 @@ export class ParkScene extends Phaser.Scene {
     this.pet.hearts(2);
     await this.wait(800);
     sfx.bark();
-    this.pet.sparkles(4, '💛');
+    this.pet.sparkles(4, 'heart_yellow');
     sfx.play();
     await this.wait(800);
 
@@ -324,6 +359,11 @@ export class ParkScene extends Phaser.Scene {
     void this.pet.walkTo(PET_X, PET_Y, 1200);
     await this.pet.restoreScale(1200);
     this.busy = false;
+    // intro step 11: saying hello was the task
+    if (this.tutStep === 10) {
+      this.tutStep = 11;
+      this.showTutStep();
+    }
   }
 
   /**
@@ -395,11 +435,16 @@ export class ParkScene extends Phaser.Scene {
     ]);
 
     care(this.save, { social: 25, play: 15 });
-    this.pet.sparkles(4, '💨');
+    this.pet.sparkles(4, 'icon_puff', 0xd8cfc4);
     this.pet.hearts(2);
     this.pet.happy();
     this.refreshUI();
     this.busy = false;
+    // intro step 12: the chase was the task
+    if (this.tutStep === 11) {
+      this.tutStep = 12;
+      this.showTutStep();
+    }
   }
 
   private cuddle(): void {
@@ -410,13 +455,79 @@ export class ParkScene extends Phaser.Scene {
     this.pet.hearts(3);
     this.pet.happy();
     this.refreshUI();
+    // intro step 10: the park cuddle was the task
+    if (this.tutStep === 9) {
+      this.tutStep = 10;
+      this.showTutStep();
+    }
   }
 
   private goHome(): void {
     if (this.busy) return;
+    // intro step 13: the tour continues back home
+    if (this.tutStep === 12) {
+      this.save.tutStep = 13;
+    }
     writeSave(this.save);
     sfx.click();
     this.scene.start('Transition', { to: 'Home' });
+  }
+
+  /* --------------------- the park leg of the intro tour --------------------- */
+
+  private clearTut(): void {
+    this.tutHighlight?.tween.remove();
+    this.tutHighlight?.img.destroy();
+    this.tutHighlight = null;
+    for (const o of this.tutObjs) o.destroy();
+    this.tutObjs = [];
+  }
+
+  private finishTut(): void {
+    this.save.tutorialDone = true;
+    this.save.tutStep = TUT_STEPS.length;
+    writeSave(this.save);
+    this.tutStep = -1;
+    this.clearTut();
+    this.applyTutGate();
+  }
+
+  /** The Home button stays dimmed and unclickable until step 12 asks for it. */
+  private applyTutGate(): void {
+    const blocked =
+      !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= 11;
+    this.homeBtn.setAlpha(blocked ? 0.45 : 1);
+    if (blocked) this.homeBtn.disableInteractive();
+    else this.homeBtn.setInteractive({ useHandCursor: true });
+  }
+
+  private showTutStep(): void {
+    this.clearTut();
+    const step = this.tutStep;
+    if (step < PARK_STEP_FROM || step > PARK_STEP_TO) return;
+    this.save.tutStep = step;
+
+    for (const o of drawTutDialog(this, step, this.save.name, {
+      onContinue: () => undefined,
+      onSkip: () => this.finishTut(),
+    })) {
+      this.tutObjs.push(o);
+    }
+
+    const targets: Record<
+      number,
+      { tex: string; x: number; y: number; follow: boolean }
+    > = {
+      8: { tex: 'ball', x: 201, y: 272, follow: false },
+      9: { tex: 'heart', x: 0, y: 0, follow: true },
+      10: { tex: 'heart_yellow', x: 188, y: 116, follow: false },
+      11: { tex: 'icon_bone', x: 262, y: 128, follow: false },
+      12: { tex: 'icon_house', x: 279, y: 272, follow: false },
+    };
+    const t = targets[step];
+    if (t) this.tutHighlight = addTutHighlight(this, t);
+
+    this.applyTutGate();
   }
 
   private wait(ms: number): Promise<void> {

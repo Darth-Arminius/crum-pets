@@ -48,6 +48,87 @@ export function setUiResolution(res: number): void {
   for (const t of uiTexts) t.setResolution(res);
 }
 
+/** One coloured slice of a rich text line. */
+export interface RichPart {
+  text: string;
+  color: string;
+  bold?: boolean;
+}
+
+/**
+ * Multi-colour inline text, wrapped and centred on x. Phaser Text has no
+ * inline colour spans, so when a line needs the pet's name highlighted in
+ * its own colour we split it into coloured parts and lay the words out by
+ * hand. Returns a container whose top edge sits at y; its height is the
+ * wrapped block height, so callers can size boxes around it.
+ */
+export function uiTextRich(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  parts: RichPart[],
+  opts: {
+    fontSize: string;
+    wrapWidth: number;
+    lineSpacing?: number;
+    align?: 'center' | 'left';
+  },
+): Phaser.GameObjects.Container {
+  const size = parseFloat(opts.fontSize);
+  const lineH = size * 1.3 + (opts.lineSpacing ?? 0);
+
+  // measure word widths with a scratch text in the same style
+  const probe = scene.add.text(0, 0, '', {
+    resolution: uiRes,
+    fontFamily: 'monospace',
+    fontSize: opts.fontSize,
+  });
+  const spaceW = probe.setText(' ').width;
+  type Tok = { word: string; w: number; part: RichPart };
+  const toks: Tok[] = [];
+  for (const part of parts) {
+    for (const word of part.text.split(/\s+/).filter(Boolean)) {
+      toks.push({ word, w: probe.setText(word).width, part });
+    }
+  }
+  probe.destroy();
+
+  // greedy word wrap
+  const lines: Tok[][] = [[]];
+  let lineWidth = 0;
+  for (const tok of toks) {
+    const cur = lines[lines.length - 1];
+    const add = cur.length ? spaceW + tok.w : tok.w;
+    if (cur.length && lineWidth + add > opts.wrapWidth) {
+      lines.push([tok]);
+      lineWidth = tok.w;
+    } else {
+      cur.push(tok);
+      lineWidth += add;
+    }
+  }
+
+  const cont = scene.add.container(x, y);
+  let cy = 0;
+  for (const line of lines) {
+    const total = line.reduce((s, t, i) => s + t.w + (i ? spaceW : 0), 0);
+    let cx = opts.align === 'left' ? 0 : -total / 2;
+    for (const tok of line) {
+      const t = uiText(scene, cx + tok.w / 2, cy + lineH / 2, tok.word, {
+        fontFamily: 'monospace',
+        fontSize: opts.fontSize,
+        color: tok.part.color,
+        fontStyle: tok.part.bold ? 'bold' : undefined,
+      }).setOrigin(0.5);
+      cont.add(t);
+      cx += tok.w + spaceW;
+    }
+    cy += lineH;
+  }
+  cont.setSize(opts.wrapWidth, cy);
+  return cont;
+}
+
 /**
  * Fit the 480x320 world into the canvas (RESIZE mode), letterboxed and
  * centered, and match UI text resolution to the resulting zoom.
@@ -100,21 +181,22 @@ export function ensurePetSleepTexture(scene: Phaser.Scene, coat: string): string
 /**
  * Mute/unmute toggle: a pixel speaker icon, never an emoji. Windows emoji
  * glyphs overflow the text canvas and sit outside their own hit-area at high
- * uiRes, which is why clicks on the old 🔊/🔇 button could miss. The padded
- * hit-area below is bigger than the icon itself, so it's easy to hit on
- * touch screens too.
+ * uiRes, which is why clicks on the old emoji speaker button could miss. The
+ * padded hit-area below is bigger than the icon itself, so it's easy to hit
+ * on touch screens too.
  */
 export class MuteToggle {
   private readonly img: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(scene: Phaser.Scene, x: number, y: number, scale = 2) {
     this.img = scene.add
       .image(x, y, sfx.muted ? 'icon_sound_off' : 'icon_sound_on')
-      .setScale(2)
+      .setScale(scale)
       .setOrigin(1, 0.5)
       .setDepth(40);
     this.img.setInteractive({
-      // frame-local rect with padding around the 8x8 icon
+      // frame-local rect with padding around the 8x8 icon; it scales with
+      // the image, so touch screens get a proportionally bigger target
       hitArea: new Phaser.Geom.Rectangle(-6, -6, 20, 20),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       useHandCursor: true,
@@ -523,17 +605,19 @@ export class PetController {
     }
   }
 
-  sparkles(n = 5, chars = '✨'): void {
+  /** Pixel sparkles over the pet: texture key plus an optional tint. */
+  sparkles(n = 5, tex = 'icon_sparkle', tint?: number): void {
     for (let i = 0; i < n; i++) {
-      const s = uiText(
-        this.scene,
-        this.baseX + Phaser.Math.Between(-34, 34),
-        this.baseY - Phaser.Math.Between(10, 70),
-        chars,
-        { fontSize: '12px' },
-      )
+      const s = this.scene.add
+        .image(
+          this.baseX + Phaser.Math.Between(-34, 34),
+          this.baseY - Phaser.Math.Between(10, 70),
+          tex,
+        )
+        .setScale(2)
         .setDepth(30)
         .setAlpha(0);
+      if (tint !== undefined) s.setTint(tint);
       this.scene.tweens.add({
         targets: s,
         alpha: 1,

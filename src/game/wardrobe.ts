@@ -94,7 +94,7 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     palette: { F: '#5b8fd6', W: '#fff7ef' },
   },
   {
-    id: 'acc_jumper_rose',
+    id: 'acc_jumper_lilac',
     slot: 'jumper',
     label: 'Lilac jumper',
     level: 8,
@@ -103,7 +103,7 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     palette: { F: '#e073e8', W: '#fff7ef' },
   },
   {
-    id: 'acc_jumper_butter',
+    id: 'acc_jumper_cream',
     slot: 'jumper',
     label: 'Cream jumper',
     level: 10,
