@@ -198,18 +198,21 @@ export class WardrobeScene extends Phaser.Scene {
       this.gridLayer.add(icon);
 
       // uiText, not add.text: high-res zoom-matched rasterisation like the
-      // rest of the UI (raw text at 8px went blurry on desktop)
+      // rest of the UI (raw text at 8px went blurry on desktop). Long names
+      // wrap inside the cell so they never touch the frame; the label is
+      // top-anchored so one or two lines both sit inside the box.
       const label = uiText(
         this,
         cx,
-        cy + 22,
+        cy + 10,
         unlocked ? item.label : `Lv ${item.level}`,
         {
           fontFamily: 'monospace',
           fontSize: '8px',
           color: unlocked ? '#5a4032' : '#b9a89a',
+          wordWrap: { width: 52 },
         }
-      ).setOrigin(0.5);
+      ).setOrigin(0.5, 0);
       this.gridLayer.add(label);
     });
   }

@@ -25,7 +25,7 @@ export function openSavePanel(getSave: () => SaveData): void {
     'width:min(430px,92vw);color:#5a4032;max-height:88vh;overflow-y:auto;';
 
   const title = document.createElement('div');
-  title.textContent = '💾 Save code';
+  title.textContent = 'Save code';
   title.style.cssText = 'font-size:15px;font-weight:bold;margin-bottom:10px;';
 
   const mk = (text: string): HTMLElement => {
@@ -56,7 +56,7 @@ export function openSavePanel(getSave: () => SaveData): void {
   copyBtn.style.cssText = btnStyle;
   copyBtn.onclick = () => {
     codeArea.select();
-    const done = (): void => say('Copied! Keep it safe — it holds your whole dog. 🐕');
+    const done = (): void => say('Copied! Keep it safe: it holds your whole dog.');
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(codeArea.value).then(done, () => {
         document.execCommand('copy');
@@ -90,7 +90,7 @@ export function openSavePanel(getSave: () => SaveData): void {
   loadBtn.onclick = () => {
     const save = decodeSave(importArea.value);
     if (!save) {
-      say('Hmm, that code doesn’t look right — any characters missing?');
+      say('Hmm, that code doesn’t look right. Any characters missing?');
       return;
     }
     // Swap the live in-memory save FIRST: the scene's autosave/visibility
@@ -108,7 +108,7 @@ export function openSavePanel(getSave: () => SaveData): void {
 
   card.append(
     title,
-    mk('Take Crumpet with you — copy this code:'),
+    mk('Take your Crum Pet with you: copy this code,'),
     codeArea,
     copyRow,
     mk('Already have a code? Paste it here:'),

@@ -36,19 +36,25 @@ type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
 class Sfx {
   /** bark.mp3 bursts repeat every ~5s; 25.9s is the loudest bark cluster. */
   private static readonly CLIPS: Record<'bark' | 'yip' | 'pant' | 'cuddle', ClipSpec> = {
-    bark: { from: 25.9, dur: 1.3, vol: 4.2 },
+    // tape window peaks are ~0.10-0.12, so these boosts land the played
+    // peaks around 0.3-0.4: clearly audible, never shouting
+    bark: { from: 25.9, dur: 1.3, vol: 3.2 },
     // a short high-pitched slice of the same barking tape = squeaky yips
-    yip: { from: 0.9, dur: 0.8, vol: 3.6, rate: 1.28 },
-    pant: { from: 6.1, dur: 1.7, vol: 1.5 },
+    yip: { from: 0.9, dur: 0.8, vol: 2.8, rate: 1.28 },
+    pant: { from: 6.1, dur: 1.7, vol: 1.3 },
     // contented heavy pant for cuddles: the fast-panting take at a slower
     // rate — a different tape and window from the fetch pant, so the two
     // never sound like the same clip (lap.mp3 was retired: spectrograms
     // showed only the handler's voice on that take, no clean lapping)
-    cuddle: { from: 8.0, dur: 1.6, vol: 3.6, rate: 0.8 },
+    cuddle: { from: 8.0, dur: 1.6, vol: 2.8, rate: 0.8 },
   };
 
-  /** Music peak is ~0.8; keep it a quiet bed under the SFX. */
-  private static readonly MUSIC_VOL = 0.18;
+  /**
+   * Music peak is ~0.78. The blips sit at ~0.05 peak, so the bed's peak has
+   * to stay under that or the sustained music masks every boop: 0.06 puts
+   * the music peak at ~0.047, a genuine whisper under the whole mix.
+   */
+  private static readonly MUSIC_VOL = 0.06;
 
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;

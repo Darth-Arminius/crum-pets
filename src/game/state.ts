@@ -21,13 +21,13 @@ export type NeedKey = keyof Needs;
 
 export const NEED_ORDER: NeedKey[] = ['hunger', 'thirst', 'sleep', 'play', 'social', 'love'];
 
-export const NEED_META: Record<NeedKey, { icon: string; label: string; color: number }> = {
-  hunger: { icon: '🍖', label: 'Hunger', color: 0xe8a35c },
-  thirst: { icon: '💧', label: 'Thirst', color: 0x5b8fd6 },
-  sleep: { icon: '💤', label: 'Sleep', color: 0x9b7ede },
-  play: { icon: '🎾', label: 'Play', color: 0x7fc95f },
-  social: { icon: '🌼', label: 'Social', color: 0xf2c94c },
-  love: { icon: '💗', label: 'Love', color: 0xf29ab2 },
+export const NEED_META: Record<NeedKey, { label: string; color: number }> = {
+  hunger: { label: 'Hunger', color: 0xe8a35c },
+  thirst: { label: 'Thirst', color: 0x5b8fd6 },
+  sleep: { label: 'Sleep', color: 0x9b7ede },
+  play: { label: 'Play', color: 0x7fc95f },
+  social: { label: 'Social', color: 0xf2c94c },
+  love: { label: 'Love', color: 0xf29ab2 },
 };
 
 /** Accessories the pet is wearing (wardrobe scene). */
@@ -184,6 +184,15 @@ function migrateV1(old: unknown): SaveData | null {
 }
 
 /**
+ * Wardrobe pieces that were renamed after saves could already equip them.
+ * Remap on load so nobody loses their dressed-up dog.
+ */
+const ITEM_RENAMES: Record<string, string> = {
+  acc_jumper_rose: 'acc_jumper_lilac',
+  acc_jumper_butter: 'acc_jumper_cream',
+};
+
+/**
  * Load the save (if any) and apply offline decay.
  * Returns null when there is no valid save — time to adopt!
  */
@@ -200,6 +209,9 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
   }
   if (!save) return null;
   if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
+  if (save.outfit.jumper && ITEM_RENAMES[save.outfit.jumper]) {
+    save.outfit.jumper = ITEM_RENAMES[save.outfit.jumper];
+  }
   if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
   // saves from before the intro existed count as done
   if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;

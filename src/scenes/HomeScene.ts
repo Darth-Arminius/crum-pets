@@ -28,6 +28,13 @@ import {
   PetController,
   uiText,
 } from '../game/ui';
+import {
+  addTutHighlight,
+  drawTutDialog,
+  PARK_STEP_FROM,
+  PARK_STEP_TO,
+  TUT_STEPS,
+} from '../game/tutorial';
 
 const FLOOR_Y = 208;
 const PET_HOME_X = 200;
@@ -55,8 +62,12 @@ export class HomeScene extends Phaser.Scene {
   private hintWater!: Phaser.GameObjects.Image;
   private hintBed!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
-  private fly: Phaser.GameObjects.Text | null = null;
+  private fly: Phaser.GameObjects.Image | null = null;
   private saveBtn!: Phaser.GameObjects.Image;
+  private decorBtn!: Phaser.GameObjects.Image;
+  private washBtn!: Phaser.GameObjects.Container;
+  private playBtn!: Phaser.GameObjects.Container;
+  private parkBtn!: Phaser.GameObjects.Container;
   private busy = false;
   private uiAccum = 0;
   // press-and-hold scrub washing
@@ -279,14 +290,22 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(40);
     this.hearts = new BondHearts(this, 240, 46);
 
+    // Touch screens get bigger targets and more breathing room between the
+    // three stacked icons, so a thumb never lands on the wrong one.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const uiScale = touch ? 2.6 : 2;
+    const muteY = 13;
+    const saveY = touch ? 45 : 34;
+    const decorY = touch ? 77 : 55;
+
     // mute toggle: right end of the need-bar row, vertically centred on it
-    new MuteToggle(this, 477, 13);
+    new MuteToggle(this, 477, muteY, uiScale);
 
     // save-code transfer panel (copy/paste, fully static). Pixel icon, not
     // emoji: Windows emoji glyphs overflow the text canvas and crop at high uiRes.
     this.saveBtn = this.add
-      .image(477, 34, 'icon_save')
-      .setScale(2)
+      .image(477, saveY, 'icon_save')
+      .setScale(uiScale)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
@@ -295,14 +314,14 @@ export class HomeScene extends Phaser.Scene {
       openSavePanel(() => this.save);
     });
 
-    // decorate: walls, floors and rugs (pixel icon — see saveBtn note)
-    const decorBtn = this.add
-      .image(477, 55, 'icon_palette')
-      .setScale(2)
+    // decorate: walls, floors and rugs (pixel icon, see saveBtn note)
+    this.decorBtn = this.add
+      .image(477, decorY, 'icon_palette')
+      .setScale(uiScale)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
-    decorBtn.on('pointerdown', () => {
+    this.decorBtn.on('pointerdown', () => {
       if (this.busy || this.scrubMode) return;
       writeSave(this.save);
       sfx.click();
@@ -326,7 +345,10 @@ export class HomeScene extends Phaser.Scene {
       [{ texture: 'icon_tree', scale: 2 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      makeButton(this, 175 + i * 65, 300, 62, 32, icon, label, fn);
+      const btn = makeButton(this, 175 + i * 65, 300, 62, 32, icon, label, fn);
+      if (i === 0) this.washBtn = btn;
+      if (i === 1) this.playBtn = btn;
+      if (i === 2) this.parkBtn = btn;
     });
 
     // --- persistence ---
@@ -374,7 +396,8 @@ export class HomeScene extends Phaser.Scene {
     // boring enough to tab away from.
     const NAP_MS = 8000;
     const gainPerTick = 50 / (NAP_MS / 250);
-    const dreamIcons = ['🍖', '🎾', '💗', '🦴', '🌼'];
+    // dream bubbles: what a dog dreams about, in pixel art
+    const dreamTex = ['icon_feed', 'ball', 'heart', 'icon_bone', 'flower'];
     let dreamIdx = 0;
 
     const zzzTimer = this.time.addEvent({
@@ -405,18 +428,18 @@ export class HomeScene extends Phaser.Scene {
       },
     });
 
-    const dream = uiText(this, BED_X + 34, BED_Y - 70, dreamIcons[0], {
-      fontSize: '13px',
-    })
+    const dream = this.add
+      .image(BED_X + 34, BED_Y - 70, dreamTex[0])
+      .setScale(2)
       .setAlpha(0)
       .setDepth(30);
     const dreamTimer = this.time.addEvent({
       delay: 1700,
       loop: true,
       callback: () => {
-        dreamIdx = (dreamIdx + 1) % dreamIcons.length;
+        dreamIdx = (dreamIdx + 1) % dreamTex.length;
         dream
-          .setText(dreamIcons[dreamIdx])
+          .setTexture(dreamTex[dreamIdx])
           .setAlpha(0.95)
           .setY(BED_Y - 70);
         this.tweens.add({
@@ -477,6 +500,11 @@ export class HomeScene extends Phaser.Scene {
     this.pet.happy();
     this.refreshUI();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 800);
+    // intro step 15: the nap was the last care task to learn
+    if (this.tutStep === 14) {
+      this.tutStep = 15;
+      this.showTutStep();
+    }
     this.busy = false;
   }
 
@@ -524,7 +552,7 @@ export class HomeScene extends Phaser.Scene {
 
     const dirty = this.save.dirt > 55;
     if (dirty && !this.fly) {
-      this.fly = uiText(this, 0, 0, '🪰', { fontSize: '11px' }).setDepth(30);
+      this.fly = this.add.image(0, 0, 'icon_fly').setScale(3).setDepth(30);
     } else if (!dirty && this.fly) {
       this.fly.destroy();
       this.fly = null;
@@ -533,7 +561,8 @@ export class HomeScene extends Phaser.Scene {
 
   /**
    * Easter egg: clicking the framed heart unfolds a little love note.
-   * TODO: swap in the real poem once it arrives — this is a placeholder.
+   * The card is sized for the four-line note at 9px with wrapping, so the
+   * longest line wraps inside the frame instead of crossing it.
    */
   private showPoem(): void {
     if (this.poemObjs.length > 0) {
@@ -546,10 +575,10 @@ export class HomeScene extends Phaser.Scene {
       .rectangle(240, 160, 480, 320, 0x2a1e2f, 0.45)
       .setDepth(80);
     const card = this.add
-      .rectangle(240, 150, 300, 150, 0xfff7ef, 1)
+      .rectangle(240, 160, 320, 196, 0xfff7ef, 1)
       .setDepth(81);
     card.setStrokeStyle(3, 0xc9a06a);
-    const title = uiText(this, 240, 96, '~ For Princess ~', {
+    const title = uiText(this, 240, 88, '~ For Princess ~', {
       fontFamily: 'monospace',
       fontSize: '13px',
       color: '#b05a6a',
@@ -560,19 +589,20 @@ export class HomeScene extends Phaser.Scene {
     const body = uiText(
       this,
       240,
-      152,
+      158,
       "A note which travels from digital to real\nJust like our love, endless and unbound\nEven in this place it's something I can feel\nI see nothing but you my love, radiant and all around.",
       {
         fontFamily: 'monospace',
-        fontSize: '10px',
+        fontSize: '9px',
         color: '#5a4032',
         align: 'center',
-        lineSpacing: 5,
+        lineSpacing: 4,
+        wordWrap: { width: 272 },
       }
     )
       .setOrigin(0.5)
       .setDepth(82);
-    const hint = uiText(this, 240, 212, '(tap anywhere to close)', {
+    const hint = uiText(this, 240, 240, '(tap anywhere to close)', {
       fontFamily: 'monospace',
       fontSize: '8px',
       color: '#b9a89a',
@@ -700,12 +730,12 @@ export class HomeScene extends Phaser.Scene {
       78,
       262,
       { hunger: 30 },
-      '🍖',
+      'icon_feed',
       () => sfx.eat(),
       0x8a5a30
     );
-    if (!wasBusy && this.tutStep === 1) {
-      this.tutStep = 2;
+    if (!wasBusy && this.tutStep === 2) {
+      this.tutStep = 3;
       this.showTutStep();
     }
   }
@@ -719,12 +749,12 @@ export class HomeScene extends Phaser.Scene {
       130,
       268,
       { thirst: 30 },
-      '💧',
+      'icon_water',
       () => sfx.drink(),
       0x9cc7ef
     );
-    if (!wasBusy && this.tutStep === 2) {
-      this.tutStep = 3;
+    if (!wasBusy && this.tutStep === 3) {
+      this.tutStep = 4;
       this.showTutStep();
     }
   }
@@ -735,9 +765,13 @@ export class HomeScene extends Phaser.Scene {
       // already sparkly — a quick polish instead of a whole scrub
       care(this.save, {}, 1);
       sfx.wash();
-      this.pet.sparkles(4, '✨');
+      this.pet.sparkles(4);
       this.pet.happy();
       this.refreshUI();
+      if (this.tutStep === 13) {
+        this.tutStep = 14;
+        this.showTutStep();
+      }
       return;
     }
     // scrub mode: hold the pointer on Crumpet and rub the dirt away
@@ -750,7 +784,7 @@ export class HomeScene extends Phaser.Scene {
       .setScale(3)
       .setDepth(30)
       .setVisible(false);
-    this.showToast('Hold on Crumpet and scrub-a-scrub! 🧽');
+    this.showToast(`Hold on ${this.save.name} and scrub-a-scrub!`);
     sfx.click();
   }
 
@@ -758,12 +792,17 @@ export class HomeScene extends Phaser.Scene {
     this.save.dirt = 0;
     care(this.save, {}, 1);
     sfx.wash();
-    this.pet.sparkles(8, '✨');
+    this.pet.sparkles(8);
     this.pet.hearts(2);
     this.pet.happy();
     this.endScrub();
-    this.showToast(`${this.save.name} is squeaky clean! ✨`);
+    this.showToast(`${this.save.name} is squeaky clean!`);
     this.refreshUI();
+    // intro step 14: a proper scrub was the task
+    if (this.tutStep === 13) {
+      this.tutStep = 14;
+      this.showTutStep();
+    }
   }
 
   private endScrub(): void {
@@ -879,13 +918,18 @@ export class HomeScene extends Phaser.Scene {
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
+    // intro step 7: a game of fetch-at-home was the task
+    if (this.tutStep === 6) {
+      this.tutStep = 7;
+      this.showTutStep();
+    }
   }
 
   private petTexKey!: string;
   private chest!: Phaser.GameObjects.Image;
   private frameImg!: Phaser.GameObjects.Image;
   private poemObjs: Phaser.GameObjects.GameObject[] = [];
-  /** The two-minute intro for new players (-1 = not running). */
+  /** The full intro tour (-1 = not running). */
   private tutStep = -1;
   private tutObjs: Phaser.GameObjects.GameObject[] = [];
   private tutHighlight: {
@@ -896,9 +940,16 @@ export class HomeScene extends Phaser.Scene {
 
   /* --------------------------- first-time intro --------------------------- */
 
-  /** The two-minute intro: feed, water, cuddle, done — forever. */
+  /** The full tour: every need, every action, the park and back home. */
   private startTutorial(): void {
     this.tutStep = this.save.tutStep;
+    // the tour can be interrupted mid-park-leg (reload, crash): pick the
+    // tour back up where it left off instead of stranding the player here
+    // with the Park button gated and no dialog to skip from
+    if (this.tutStep >= PARK_STEP_FROM && this.tutStep <= PARK_STEP_TO) {
+      this.scene.start('Transition', { to: 'Park' });
+      return;
+    }
     this.showTutStep();
   }
 
@@ -912,161 +963,77 @@ export class HomeScene extends Phaser.Scene {
 
   private finishTutorial(): void {
     this.save.tutorialDone = true;
-    this.save.tutStep = 5;
+    this.save.tutStep = TUT_STEPS.length;
     writeSave(this.save);
     this.tutStep = -1;
     this.clearTut();
+    this.applyTutGating();
+  }
+
+  /**
+   * While the tour runs, everything it hasn't reached yet stays dimmed and
+   * unclickable: no skipping ahead to the park before step 8, no washing
+   * before step 14. Mute and save stay live throughout.
+   */
+  private tutBlocked(what: 'wash' | 'play' | 'park' | 'bed' | 'side'): boolean {
+    if (this.save.tutorialDone || this.tutStep < 0) return false;
+    const s = this.tutStep;
+    switch (what) {
+      case 'wash':
+        return s < 13;
+      case 'play':
+        return s < 6;
+      case 'park':
+        return s < 7 || (s >= PARK_STEP_FROM && s <= PARK_STEP_TO);
+      case 'bed':
+        return s < 14;
+      case 'side':
+        return true;
+    }
+  }
+
+  private setGate(obj: Phaser.GameObjects.GameObject, blocked: boolean): void {
+    // every gated object is an Image or a makeButton Container: both carry
+    // the alpha and input components this needs
+    const g = obj as Phaser.GameObjects.GameObject & {
+      setAlpha(value: number): void;
+      disableInteractive(): void;
+      setInteractive(config?: Record<string, unknown>): void;
+    };
+    g.setAlpha(blocked ? 0.45 : 1);
+    if (blocked) g.disableInteractive();
+    else g.setInteractive({ useHandCursor: true });
+  }
+
+  private applyTutGating(): void {
+    this.setGate(this.washBtn, this.tutBlocked('wash'));
+    this.setGate(this.playBtn, this.tutBlocked('play'));
+    this.setGate(this.parkBtn, this.tutBlocked('park'));
+    this.setGate(this.bedImg, this.tutBlocked('bed'));
+    this.setGate(this.chest, this.tutBlocked('side'));
+    this.setGate(this.decorBtn, this.tutBlocked('side'));
   }
 
   private showTutStep(): void {
     this.clearTut();
     const step = this.tutStep;
-    if (step < 0 || step > 4) return;
+    if (step < 0 || step >= TUT_STEPS.length) return;
     this.save.tutStep = step;
-    const keep = (
-      o: Phaser.GameObjects.GameObject
-    ): Phaser.GameObjects.GameObject => {
-      this.tutObjs.push(o);
-      return o;
-    };
 
-    const lines: [string, string][] = [
-      [
-        'Welcome home!',
-        "Let's learn the basics on looking after your new friend.",
-      ],
-      [
-        '',
-        "At the top of the screen you can see your new friend's needs. From left to right; Hunger, Thirst, Sleep, Fun, Social, and of course Love!",
-      ],
-      [
-        '',
-        'First things first, your new friend is hungry. Click the food bowl.',
-      ],
-      [
-        '',
-        "Yum! Now let's wash it down with some water. Click the water bowl.",
-      ],
-      [
-        '',
-        'Now that your little friend is all full up, time for cuddles! Click your pet for a cuddle.',
-      ],
-      [
-        '',
-        "Notice the hearts filling up beneath your dog's name. This is your Bond level with your little friend. Doing actions such as the ones you just did will slowly increase your Bond. Higher Bond levels unlock more clothing items in the wardrobe!",
-      ],
-      [
-        '',
-        "Looks like they're excited to play! Click the Play button below to play with them.",
-      ],
-      [
-        '',
-        "Time for walkies! Let's go to the park and have some fun! Click the Park button to take your friend out to the park.",
-      ],
-      [
-        '',
-        "Fetch is a dog's favourite game! Click the Fetch button to play fetch with your friend.",
-      ],
-      [
-        '',
-        "Don't forget to pet them for being such a good doggy! Click your pet for a cuddle.",
-      ],
-      [
-        '',
-        'Looks like there are some friends in the park! Click the friend to go and say hi.',
-      ],
-      [
-        '',
-        'The other doggies want to play too! Click the other dogs to play with all of them.',
-      ],
-      ['', 'Time to head back home. Click the Home button to get back home.'],
-      [
-        '',
-        'Oh no! Looks like your little friend has gotten all mucky from the park! Click the Wash button and scrub them clean.',
-      ],
-      [
-        '',
-        "Aw they've gotten sleepy from all the fun. Click the bed to let them get some rest.",
-      ],
-      [
-        "You're a natural!",
-        "Keep looking after your new friend and watch them grow big & strong. Don't forget to check out the wardrobe for cool outfits to dress them up in too!",
-      ],
-    ];
-    const [title, body] = lines[step];
-
-    keep(
-      this.add
-        .rectangle(240, 84, 320, 64, 0xfff7ef, 0.97)
-        .setStrokeStyle(2, 0xc9a06a)
-        .setDepth(70)
-    );
-    if (title) {
-      keep(
-        uiText(this, 240, 66, title, {
-          fontFamily: 'monospace',
-          fontSize: '11px',
-          color: '#b05a6a',
-          fontStyle: 'bold',
-        })
-          .setOrigin(0.5)
-          .setDepth(71)
-      );
-    }
-    keep(
-      uiText(this, 240, title ? 84 : 76, body, {
-        fontFamily: 'monospace',
-        fontSize: '9px',
-        color: '#5a4032',
-        wordWrap: { width: 300 },
-      })
-        .setOrigin(0.5)
-        .setDepth(71)
-    );
-
-    if (step === 0 || step === 4) {
-      const label = step === 0 ? "Let's go!" : 'Got it!';
-      const bg = keep(
-        this.add
-          .rectangle(240, 101, 92, 18, 0x8a5a30, 1)
-          .setStrokeStyle(2, 0x5a4032)
-          .setDepth(71)
-          .setInteractive({ useHandCursor: true })
-      );
-      keep(
-        uiText(this, 240, 101, label, {
-          fontFamily: 'monospace',
-          fontSize: '9px',
-          color: '#fff7ef',
-        })
-          .setOrigin(0.5)
-          .setDepth(72)
-      );
-      bg.on('pointerdown', () => {
-        sfx.click();
-        if (step === 0) {
-          this.tutStep = 1;
-          this.showTutStep();
-        } else {
-          this.finishTutorial();
-        }
-      });
-    } else {
-      // a quiet way out, in case the intro ever feels long
-      const skip = keep(
-        uiText(this, 392, 60, 'skip', {
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          color: '#b9a89a',
-        })
-          .setOrigin(1, 0.5)
-          .setDepth(71)
-          .setInteractive({ useHandCursor: true })
-      );
-      skip.on('pointerdown', () => {
-        sfx.click();
-        this.finishTutorial();
-      });
+    // steps 8-12 are the park leg: the dialog lives in ParkScene instead
+    if (!(step >= PARK_STEP_FROM && step <= PARK_STEP_TO)) {
+      for (const o of drawTutDialog(this, step, this.save.name, {
+        onContinue: () => {
+          if (step + 1 >= TUT_STEPS.length) this.finishTutorial();
+          else {
+            this.tutStep = step + 1;
+            this.showTutStep();
+          }
+        },
+        onSkip: () => this.finishTutorial(),
+      })) {
+        this.tutObjs.push(o);
+      }
     }
 
     // a pulsing icon over whatever the step asks for
@@ -1074,23 +1041,18 @@ export class HomeScene extends Phaser.Scene {
       number,
       { tex: string; x: number; y: number; follow: boolean }
     > = {
-      1: { tex: 'icon_feed', x: 64, y: 230, follow: false },
-      2: { tex: 'icon_water', x: 116, y: 236, follow: false },
-      3: { tex: 'heart', x: 0, y: 0, follow: true },
+      2: { tex: 'icon_feed', x: 64, y: 230, follow: false },
+      3: { tex: 'icon_water', x: 116, y: 236, follow: false },
+      4: { tex: 'heart', x: 0, y: 0, follow: true },
+      6: { tex: 'ball', x: 240, y: 272, follow: false },
+      7: { tex: 'icon_tree', x: 305, y: 272, follow: false },
+      13: { tex: 'icon_wash', x: 175, y: 272, follow: false },
+      14: { tex: 'icon_sleep', x: 396, y: 204, follow: false },
     };
     const t = targets[step];
-    if (t) {
-      const img = this.add.image(t.x, t.y, t.tex).setScale(2).setDepth(60);
-      const tween = this.tweens.add({
-        targets: img,
-        scale: 2.5,
-        duration: 420,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
-      this.tutHighlight = { img, follow: t.follow, tween };
-    }
+    if (t) this.tutHighlight = addTutHighlight(this, t);
+
+    this.applyTutGating();
   }
 
   /**
@@ -1100,9 +1062,9 @@ export class HomeScene extends Phaser.Scene {
   private async cuddle(): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
-    // intro step 4: the cuddle was the last thing to learn
-    if (this.tutStep === 3) {
-      this.tutStep = 4;
+    // intro step 5: the cuddle was the task
+    if (this.tutStep === 4) {
+      this.tutStep = 5;
       this.showTutStep();
     }
     sfx.love();
@@ -1180,6 +1142,11 @@ export class HomeScene extends Phaser.Scene {
 
   private goPark(): void {
     if (this.busy || this.scrubMode) return;
+    // intro step 8: the park leg begins in ParkScene
+    if (this.tutStep === 7) {
+      this.save.tutStep = 8;
+      writeSave(this.save);
+    }
     writeSave(this.save);
     sfx.click();
     this.scene.start('Transition', { to: 'Park' });
