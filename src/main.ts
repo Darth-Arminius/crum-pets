@@ -88,8 +88,15 @@ shrinkCanvasCss();
 // Pixel-art favicon generated from the real dachshund sprite.
 setFavicon();
 
-// Browsers need a gesture before audio can start — then the lo-fi loop begins.
-window.addEventListener('pointerdown', () => sfx.userGestured(), { once: true });
+// Browsers need a gesture before audio can start — then the lo-fi loop
+// begins. Deliberately not once-only: on some phones the first gesture races
+// the buffer decode and the music never starts until something retries. Every
+// tap (and every tab-return) calls userGestured, which is idempotent: ensure
+// the context, resume it, keep decoding, begin the requested track if ready.
+window.addEventListener('pointerdown', () => sfx.userGestured());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') sfx.userGestured();
+});
 
 // Window resizes (and phone rotations): re-lay the div at device pixels and
 // make Phaser recompute before the canvas CSS box is shrunk back down.
@@ -126,6 +133,15 @@ window.addEventListener('orientationchange', () => {
 // on Firefox is the PWA: "Add to Home screen" installs Crum Pets chromeless
 // (see public/manifest.webmanifest + sw.js).
 if (window.matchMedia('(pointer: coarse)').matches) {
+  // Chrome/Edge fire this when a PWA install is available; stash it so the
+  // hint toast can offer a real Install button. Firefox never fires it — for
+  // Firefox the toast just explains the menu route.
+  let deferredInstall: { prompt: () => Promise<void> } | null = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e as unknown as { prompt: () => Promise<void> };
+  });
+
   window.addEventListener(
     'pointerdown',
     () => {
@@ -144,6 +160,65 @@ if (window.matchMedia('(pointer: coarse)').matches) {
     },
     { once: true },
   );
+
+  // If we're still not fullscreen after the first tap the browser refuses
+  // element fullscreen (Firefox for Android does) — point at the install
+  // route instead of leaving the bars unexplained. Once per session.
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      window.setTimeout(() => {
+        if (
+          document.fullscreenElement ||
+          sessionStorage.getItem('crum-pets-install-hint') === '1'
+        ) {
+          return;
+        }
+        sessionStorage.setItem('crum-pets-install-hint', '1');
+        showInstallToast(Boolean(deferredInstall), () => {
+          void deferredInstall?.prompt();
+        });
+      }, 1500);
+    },
+    { once: true },
+  );
+}
+
+/** Small dismissible pill at the bottom explaining the install/fullscreen route. */
+function showInstallToast(canInstall: boolean, onInstall: () => void): void {
+  const box = document.createElement('div');
+  box.style.cssText =
+    'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;' +
+    'display:flex;align-items:center;gap:10px;max-width:92vw;box-sizing:border-box;' +
+    'background:#2a1e2f;color:#fff7ef;border:1px solid #5a4a5f;border-radius:10px;' +
+    'padding:9px 12px;font:12px monospace;line-height:1.4;';
+  const msg = document.createElement('span');
+  msg.textContent = canInstall
+    ? 'Play fullscreen, without browser bars?'
+    : 'Fullscreen: open your browser menu and choose "Install" or "Add to Home screen".';
+  box.append(msg);
+  if (canInstall) {
+    const install = document.createElement('button');
+    install.type = 'button';
+    install.textContent = 'Install';
+    install.style.cssText =
+      'font:12px monospace;color:#2a1e2f;background:#e8a35c;border:none;' +
+      'border-radius:6px;padding:5px 10px;cursor:pointer;';
+    install.addEventListener('click', () => {
+      onInstall();
+      box.remove();
+    });
+    box.append(install);
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'dismiss');
+  close.style.cssText =
+    'font:14px monospace;color:#b9a89a;background:none;border:none;cursor:pointer;';
+  close.addEventListener('click', () => box.remove());
+  box.append(close);
+  document.body.append(box);
 }
 
 // Offline play: the game is fully client-side, so a tiny cache-first service

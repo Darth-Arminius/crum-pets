@@ -11,10 +11,11 @@
  *  - park.m4a — WSOS "Bossa Lamp Light", 84 BPM sunny bossa, same producer,
  *    so the two tracks feel like a pair: home is slow and cosy, park is
  *    quicker and upbeat.
- *  - bark/pant/lap .mp3 — real dog recordings from the Internet Archive
+ *  - bark/pant/pantfast .mp3 — real dog recordings from the Internet Archive
  *    "Red Library: Animals Dogs" collection (USC/Sunset film-library tapes).
- *    The tapes are quiet and long, so playback uses trimmed segments, a
- *    rumble/hiss filter and a gain boost to sit over the music.
+ *    The tapes are quiet and long, and some takes carry the handler's voice
+ *    before/after the dog noise, so every clip is a spectrogram-verified
+ *    dog-only segment, filtered and gain-boosted to sit over the music.
  *
  * Downloads start at page load (fetch needs no gesture); decoding waits for
  * the first user gesture, per browser autoplay rules.
@@ -24,7 +25,7 @@ import homeMusicUrl from '../assets/audio/home.m4a';
 import parkMusicUrl from '../assets/audio/park.m4a';
 import barkUrl from '../assets/audio/bark.mp3';
 import pantUrl from '../assets/audio/pant.mp3';
-import lapUrl from '../assets/audio/lap.mp3';
+import pantfastUrl from '../assets/audio/pantfast.mp3';
 
 type ToneOpts = { type?: OscillatorType; vol?: number; delay?: number; slide?: number };
 type MusicMode = 'home' | 'park';
@@ -34,25 +35,29 @@ type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
 
 class Sfx {
   /** bark.mp3 bursts repeat every ~5s; 25.9s is the loudest bark cluster. */
-  private static readonly CLIPS: Record<'bark' | 'yip' | 'pant' | 'lap', ClipSpec> = {
+  private static readonly CLIPS: Record<'bark' | 'yip' | 'pant' | 'cuddle', ClipSpec> = {
     bark: { from: 25.9, dur: 1.3, vol: 4.2 },
     // a short high-pitched slice of the same barking tape = squeaky yips
     yip: { from: 0.9, dur: 0.8, vol: 3.6, rate: 1.28 },
     pant: { from: 6.1, dur: 1.7, vol: 1.5 },
-    lap: { from: 23.5, dur: 1.5, vol: 2.1 },
+    // contented heavy pant for cuddles: the fast-panting take at a slower
+    // rate — a different tape and window from the fetch pant, so the two
+    // never sound like the same clip (lap.mp3 was retired: spectrograms
+    // showed only the handler's voice on that take, no clean lapping)
+    cuddle: { from: 8.0, dur: 1.6, vol: 3.6, rate: 0.8 },
   };
 
-  /** Music peak is ~0.8; sit it well under the SFX (feedback: too loud). */
-  private static readonly MUSIC_VOL = 0.28;
+  /** Music peak is ~0.8; keep it a quiet bed under the SFX. */
+  private static readonly MUSIC_VOL = 0.18;
 
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
 
-  private raw: Partial<Record<'home' | 'park' | 'bark' | 'pant' | 'lap', ArrayBuffer>> = {};
+  private raw: Partial<Record<'home' | 'park' | 'bark' | 'pant' | 'pantfast', ArrayBuffer>> = {};
   private fetches: Promise<void> | null = null;
   private decoding: Promise<void> | null = null;
   private musicBufs: Partial<Record<MusicMode, AudioBuffer>> = {};
-  private clipBufs: Partial<Record<'bark' | 'yip' | 'pant' | 'lap', AudioBuffer>> = {};
+  private clipBufs: Partial<Record<'bark' | 'yip' | 'pant' | 'cuddle', AudioBuffer>> = {};
 
   /** The track the scenes asked for, and the source actually playing it. */
   private musicMode: MusicMode | null = null;
@@ -62,7 +67,7 @@ class Sfx {
   constructor() {
     // Kick the downloads off immediately; they're harmless without a gesture.
     const grab = async (
-      key: 'home' | 'park' | 'bark' | 'pant' | 'lap',
+      key: 'home' | 'park' | 'bark' | 'pant' | 'pantfast',
       url: string,
     ): Promise<void> => {
       try {
@@ -77,7 +82,7 @@ class Sfx {
       grab('park', parkMusicUrl),
       grab('bark', barkUrl),
       grab('pant', pantUrl),
-      grab('lap', lapUrl),
+      grab('pantfast', pantfastUrl),
     ]).then(() => undefined);
   }
 
@@ -211,12 +216,12 @@ class Sfx {
         return null;
       }
     };
-    const [home, park, dog, pant, lap] = await Promise.all([
+    const [home, park, dog, pant, pantfast] = await Promise.all([
       decode(this.raw.home),
       decode(this.raw.park),
       decode(this.raw.bark),
       decode(this.raw.pant),
-      decode(this.raw.lap),
+      decode(this.raw.pantfast),
     ]);
     if (home) this.musicBufs.home = home;
     if (park) this.musicBufs.park = park;
@@ -225,13 +230,13 @@ class Sfx {
       this.clipBufs.yip = dog;
     }
     if (pant) this.clipBufs.pant = pant;
-    if (lap) this.clipBufs.lap = lap;
+    if (pantfast) this.clipBufs.cuddle = pantfast;
   }
 
   /* ---------------------------- dog sounds ---------------------------- */
 
   /** Play a trimmed segment of a real recording, boosted over the music. */
-  private playClip(key: 'bark' | 'yip' | 'pant' | 'lap', volMul = 1): void {
+  private playClip(key: 'bark' | 'yip' | 'pant' | 'cuddle', volMul = 1): void {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
     const spec = Sfx.CLIPS[key];
@@ -287,9 +292,9 @@ class Sfx {
     this.playClip('pant', 0.85 + Math.min(n, 6) * 0.03);
   }
 
-  /** A happy lick — the reallapping-of-the-water-bowl kind. */
-  lick(): void {
-    this.playClip('lap');
+  /** A slow, contented pant — the "ahh, don't stop" sound while being cuddled. */
+  cuddle(): void {
+    this.playClip('cuddle');
   }
 
   /* ------------------------- UI blip synth ------------------------- */

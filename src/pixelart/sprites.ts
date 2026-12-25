@@ -482,6 +482,15 @@ const ACC_CROWN: SpriteGrid = [
   'gggggggggggg',
 ];
 
+/** Straw sun hat: bright dome, coral ribbon, wide brim. 10x5 */
+const ACC_SUNHAT: SpriteGrid = [
+  '...yyyy...',
+  '..yyyyyy..',
+  '.yyyyyyyy.',
+  '.FFFFFFFF.',
+  'hhhhhhhhhh',
+];
+
 /** Red jumper: cosy with two cream stripes. 16x6 */
 const ACC_JUMPER_RED: SpriteGrid = [
   'FFFFFFFFFFFFFFFF',
@@ -824,6 +833,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   arm: ARM,
   dach_sleep: DACH_SLEEP,
   acc_santa: ACC_SANTA,
+  acc_sunhat: ACC_SUNHAT,
   acc_beanie: ACC_BEANIE,
   acc_party: ACC_PARTY,
   acc_crown: ACC_CROWN,

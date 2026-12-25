@@ -406,6 +406,7 @@ export class ParkScene extends Phaser.Scene {
     if (this.busy) return;
     care(this.save, { love: 25 });
     sfx.love();
+    sfx.cuddle(); // a slow contented pant under the blip
     this.pet.hearts(3);
     this.pet.happy();
     this.refreshUI();

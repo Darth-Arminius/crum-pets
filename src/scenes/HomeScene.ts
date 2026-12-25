@@ -950,11 +950,11 @@ export class HomeScene extends Phaser.Scene {
     await this.wait(430);
     this.pet.setWiggle(true);
     this.pet.hearts(2);
-    sfx.lick();
+    sfx.cuddle();
     await this.wait(1150);
     this.pet.hearts(2);
     sfx.love();
-    sfx.lick();
+    sfx.cuddle();
     await this.wait(1150);
 
     // let go — eyes open, sleeves withdraw
