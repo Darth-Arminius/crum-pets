@@ -129,8 +129,9 @@ export class DecorateScene extends Phaser.Scene {
 
     // bottom centre inside the swatch card, labelled Confirm (it saves):
     // card spans y 52..288; the rug row (with its Lv labels) ends at 238,
-    // and the button sits at 256..284 — clear padding above, 4px to spare below
-    makeButton(this, 240, 270, 84, 28, { texture: 'icon_save', scale: 2 }, 'Confirm', () => {
+    // and the button (28px tall) is centred at 263 so the gap above it
+    // (249..238) equals the gap below it (288..277): 11px each side.
+    makeButton(this, 240, 263, 84, 28, { texture: 'icon_save', scale: 2 }, 'Confirm', () => {
       writeSave(loadSave()!.save);
       sfx.click();
       this.scene.start('Home');

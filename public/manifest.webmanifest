@@ -1,0 +1,16 @@
+{
+  "name": "Crum Pets",
+  "short_name": "Crum Pets",
+  "description": "A cozy pixel-art pet-care game. Feed, wash and play with Crumpet the dachshund.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2a1e2f",
+  "theme_color": "#2a1e2f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
