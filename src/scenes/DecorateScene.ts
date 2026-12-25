@@ -50,13 +50,30 @@ export class DecorateScene extends Phaser.Scene {
     ensureHouseTextures(this);
 
     // --- the room, dressed with the current picks ---
-    this.wallTile = this.add.tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', save.house.wall)).setOrigin(0, 0);
-    this.floorTile = this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, houseTexture('floor', save.house.floor)).setOrigin(0, 0);
+    this.wallTile = this.add
+      .tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', save.house.wall))
+      .setOrigin(0, 0);
+    this.floorTile = this.add
+      .tileSprite(
+        0,
+        FLOOR_Y,
+        480,
+        320 - FLOOR_Y,
+        houseTexture('floor', save.house.floor)
+      )
+      .setOrigin(0, 0);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
-    this.rugImg = this.add.image(PET_HOME_X, 276, houseTexture('rug', save.house.rug)).setScale(4).setDepth(1);
+    this.rugImg = this.add
+      .image(PET_HOME_X, 276, houseTexture('rug', save.house.rug))
+      .setScale(4)
+      .setDepth(1);
     this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
-    this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add
+      .image(296 + 14, 268, 'plant')
+      .setOrigin(0.5, 1)
+      .setScale(4)
+      .setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
 
     uiText(this, 240, 14, 'Decorate', {
@@ -67,7 +84,7 @@ export class DecorateScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(60);
-    uiText(this, 240, 35, `all finishes are free — make it home`, {
+    uiText(this, 240, 35, `All finishes are free, make it your home`, {
       fontFamily: 'monospace',
       fontSize: '9px',
       color: '#8a6a52',
@@ -76,8 +93,12 @@ export class DecorateScene extends Phaser.Scene {
       .setDepth(60);
 
     // --- swatch card ---
-    const dim = this.add.rectangle(240, 160, 480, 320, 0x2a1e2f, 0.35).setDepth(50);
-    const card = this.add.rectangle(240, 170, 440, 236, 0xfff7ef, 1).setDepth(51);
+    const dim = this.add
+      .rectangle(240, 160, 480, 320, 0x2a1e2f, 0.35)
+      .setDepth(50);
+    const card = this.add
+      .rectangle(240, 170, 440, 236, 0xfff7ef, 1)
+      .setDepth(51);
     card.setStrokeStyle(3, 0xc9a06a);
 
     const rows: { slot: HouseSlot; label: string; y: number }[] = [
@@ -99,7 +120,14 @@ export class DecorateScene extends Phaser.Scene {
         const cx = 140 + i * 56;
         const unlocked = level >= preset.level;
         const bg = this.add
-          .rectangle(cx, row.y, 40, 40, Phaser.Display.Color.HexStringToColor(preset.swatch).color, 1)
+          .rectangle(
+            cx,
+            row.y,
+            40,
+            40,
+            Phaser.Display.Color.HexStringToColor(preset.swatch).color,
+            1
+          )
           .setStrokeStyle(2, 0xc9a06a)
           .setDepth(52)
           .setAlpha(unlocked ? 1 : 0.35)
@@ -117,11 +145,17 @@ export class DecorateScene extends Phaser.Scene {
             this.applyPicks();
             this.refreshSwatches();
           });
-        const lockText = uiText(this, cx, row.y + 26, unlocked ? '' : `Lv ${preset.level}`, {
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          color: '#5a4032',
-        })
+        const lockText = uiText(
+          this,
+          cx,
+          row.y + 26,
+          unlocked ? '' : `Lv ${preset.level}`,
+          {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color: '#5a4032',
+          }
+        )
           .setOrigin(0.5)
           .setDepth(53);
         this.swatches.push({ slot: row.slot, id: preset.id, bg, lockText });
@@ -132,11 +166,20 @@ export class DecorateScene extends Phaser.Scene {
     // card spans y 52..288; the rug row (with its Lv labels) ends at 238,
     // and the button (28px tall) is centred at 263 so the gap above it
     // (249..238) equals the gap below it (288..277): 11px each side.
-    makeButton(this, 240, 263, 84, 28, { texture: 'icon_save', scale: 2 }, 'Confirm', () => {
-      writeSave(loadSave()!.save);
-      sfx.click();
-      this.scene.start('Home');
-    }).setDepth(60);
+    makeButton(
+      this,
+      240,
+      263,
+      84,
+      28,
+      { texture: 'icon_save', scale: 2 },
+      'Confirm',
+      () => {
+        writeSave(loadSave()!.save);
+        sfx.click();
+        this.scene.start('Home');
+      }
+    ).setDepth(60);
 
     this.refreshSwatches();
     fitCamera(this);
