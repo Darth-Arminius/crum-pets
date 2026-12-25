@@ -2,7 +2,13 @@ import * as Phaser from 'phaser';
 import { COATS } from '../pixelart/sprites';
 import { sfx } from '../game/audio';
 import { loadSave, newSave, writeSave } from '../game/state';
-import { ensureAllTextures, ensurePetTexture, fitCamera, makeButton, uiText } from '../game/ui';
+import {
+  ensureAllTextures,
+  ensurePetTexture,
+  fitCamera,
+  makeButton,
+  uiText,
+} from '../game/ui';
 
 const INK = '#5a4032';
 
@@ -14,7 +20,11 @@ export class AdoptionScene extends Phaser.Scene {
   private selected = 'golden';
   private nameInput: HTMLInputElement | null = null;
   private ring!: Phaser.GameObjects.Rectangle;
-  private chips: { coat: string; img: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }[] = [];
+  private chips: {
+    coat: string;
+    img: Phaser.GameObjects.Image;
+    label: Phaser.GameObjects.Text;
+  }[] = [];
 
   constructor() {
     super('Adoption');
@@ -36,7 +46,7 @@ export class AdoptionScene extends Phaser.Scene {
       color: INK,
       fontStyle: 'bold',
     }).setOrigin(0.5);
-    uiText(this, 240, 50, 'pick a coat for your very own dachshund', {
+    uiText(this, 240, 50, 'Pick a coat for your very own Crum Pet', {
       fontFamily: 'monospace',
       fontSize: '11px',
       color: '#9a7b66',
@@ -64,7 +74,9 @@ export class AdoptionScene extends Phaser.Scene {
     });
 
     // selection ring behind the chosen chip
-    this.ring = this.add.rectangle(startX, 138, 76, 92).setStrokeStyle(3, 0xe8737c);
+    this.ring = this.add
+      .rectangle(startX, 138, 76, 92)
+      .setStrokeStyle(3, 0xe8737c);
     this.ring.setDepth(-1);
     this.refreshChips();
 
@@ -78,8 +90,15 @@ export class AdoptionScene extends Phaser.Scene {
     this.mountNameInput();
 
     // --- adopt! ---
-    makeButton(this, 240, 278, 150, 38, { texture: 'icon_house', scale: 2 }, 'Adopt!', () =>
-      this.adopt(),
+    makeButton(
+      this,
+      240,
+      278,
+      150,
+      38,
+      { texture: 'icon_house', scale: 2 },
+      'Adopt!',
+      () => this.adopt()
     );
 
     fitCamera(this);
@@ -160,7 +179,11 @@ export class AdoptionScene extends Phaser.Scene {
     // heart confetti, then home we go
     for (let i = 0; i < 10; i++) {
       const h = this.add
-        .image(Phaser.Math.Between(20, 460), Phaser.Math.Between(40, 280), 'heart')
+        .image(
+          Phaser.Math.Between(20, 460),
+          Phaser.Math.Between(40, 280),
+          'heart'
+        )
         .setScale(Phaser.Math.Between(2, 4))
         .setAlpha(0)
         .setDepth(60);

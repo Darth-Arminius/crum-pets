@@ -101,20 +101,50 @@ export class HomeScene extends Phaser.Scene {
     // --- room ---
     ensureHouseTextures(this);
     const hh = this.save.house;
-    this.add.tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', hh.wall)).setOrigin(0, 0);
-    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, houseTexture('floor', hh.floor)).setOrigin(0, 0);
+    this.add
+      .tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', hh.wall))
+      .setOrigin(0, 0);
+    this.add
+      .tileSprite(
+        0,
+        FLOOR_Y,
+        480,
+        320 - FLOOR_Y,
+        houseTexture('floor', hh.floor)
+      )
+      .setOrigin(0, 0);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
     // framed heart — well right of the bond hearts, and it has a secret…
-    this.frameImg = this.add.image(352, 48, 'frame').setOrigin(0, 0).setScale(3).setDepth(2);
+    this.frameImg = this.add
+      .image(352, 48, 'frame')
+      .setOrigin(0, 0)
+      .setScale(3)
+      .setDepth(2);
     this.frameImg.setInteractive({ useHandCursor: true });
     this.frameImg.on('pointerdown', () => this.showPoem());
-    this.add.image(296 + 14, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.bedImg = this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(PET_HOME_X, 276, houseTexture('rug', hh.rug)).setOrigin(0.5, 0.5).setScale(4).setDepth(1);
+    this.add
+      .image(296 + 14, 268, 'plant')
+      .setOrigin(0.5, 1)
+      .setScale(4)
+      .setDepth(2);
+    this.bedImg = this.add
+      .image(396, 272, 'bed')
+      .setOrigin(0.5, 1)
+      .setScale(4)
+      .setDepth(2);
+    this.add
+      .image(PET_HOME_X, 276, houseTexture('rug', hh.rug))
+      .setOrigin(0.5, 0.5)
+      .setScale(4)
+      .setDepth(1);
     // the chest of drawers — opens the wardrobe
     ensureWardrobeTextures(this);
-    this.chest = this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    this.chest = this.add
+      .image(262, 270, 'chest')
+      .setOrigin(0.5, 1)
+      .setScale(3)
+      .setDepth(3);
     this.chest.setInteractive({ useHandCursor: true });
     this.chest.on('pointerdown', () => {
       if (this.busy || this.scrubMode) return;
@@ -123,24 +153,57 @@ export class HomeScene extends Phaser.Scene {
       this.scene.start('Wardrobe');
     });
     // Bowls start empty; Feed/Water fill them and Crumpet comes over.
-    this.foodBowl = this.add.image(64, 262, 'bowl_food_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
-    this.waterBowl = this.add.image(116, 268, 'bowl_water_empty').setOrigin(0.5, 1).setScale(4).setDepth(6);
+    this.foodBowl = this.add
+      .image(64, 262, 'bowl_food_empty')
+      .setOrigin(0.5, 1)
+      .setScale(4)
+      .setDepth(6);
+    this.waterBowl = this.add
+      .image(116, 268, 'bowl_water_empty')
+      .setOrigin(0.5, 1)
+      .setScale(4)
+      .setDepth(6);
 
     // The room is the control panel: click the bowls, the bed, the dog.
-    this.foodBowl.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.feed());
-    this.waterBowl.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.water());
-    this.bedImg.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.sleep());
+    this.foodBowl
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.feed());
+    this.waterBowl
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.water());
+    this.bedImg
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.sleep());
 
     // The bowls carry no labels on purpose: the room is the control panel,
     // and the hover hints (plus Feed/Water memory) carry the meaning. Labeling
     // one prop would mean labeling every prop.
 
     // hover hints: a little icon pops over whatever you can poke
-    this.hintFood = this.add.image(64, 230, 'icon_feed').setScale(2).setDepth(30).setVisible(false);
-    this.hintWater = this.add.image(116, 236, 'icon_water').setScale(2).setDepth(30).setVisible(false);
-    this.hintBed = this.add.image(396, 204, 'icon_sleep').setScale(2).setDepth(30).setVisible(false);
-    this.hintPet = this.add.image(0, 0, 'heart').setScale(2).setDepth(30).setVisible(false);
-    const hover = (obj: Phaser.GameObjects.Image, hint: Phaser.GameObjects.Image) => {
+    this.hintFood = this.add
+      .image(64, 230, 'icon_feed')
+      .setScale(2)
+      .setDepth(30)
+      .setVisible(false);
+    this.hintWater = this.add
+      .image(116, 236, 'icon_water')
+      .setScale(2)
+      .setDepth(30)
+      .setVisible(false);
+    this.hintBed = this.add
+      .image(396, 204, 'icon_sleep')
+      .setScale(2)
+      .setDepth(30)
+      .setVisible(false);
+    this.hintPet = this.add
+      .image(0, 0, 'heart')
+      .setScale(2)
+      .setDepth(30)
+      .setVisible(false);
+    const hover = (
+      obj: Phaser.GameObjects.Image,
+      hint: Phaser.GameObjects.Image
+    ) => {
       obj.on('pointerover', () => hint.setVisible(true));
       obj.on('pointerout', () => hint.setVisible(false));
     };
@@ -149,7 +212,13 @@ export class HomeScene extends Phaser.Scene {
     hover(this.bedImg, this.hintBed);
 
     // --- Crumpet! ---
-    this.pet = new PetController(this, PET_HOME_X, PET_HOME_Y, petTex, 4 * growthScale(this.save));
+    this.pet = new PetController(
+      this,
+      PET_HOME_X,
+      PET_HOME_Y,
+      petTex,
+      4 * growthScale(this.save)
+    );
     this.pet.setOutfit(this.save.outfit);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => {
@@ -162,7 +231,8 @@ export class HomeScene extends Phaser.Scene {
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!this.scrubMode) return;
       const near =
-        Math.abs(p.worldX - this.pet.x) < 64 && Math.abs(p.worldY - (this.pet.y - 30)) < 64;
+        Math.abs(p.worldX - this.pet.x) < 64 &&
+        Math.abs(p.worldY - (this.pet.y - 30)) < 64;
       if (near) {
         this.scrubbing = true;
         this.lastPX = p.worldX;
@@ -172,7 +242,8 @@ export class HomeScene extends Phaser.Scene {
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (!this.scrubMode) return;
-      if (this.sponge && this.scrubbing) this.sponge.setPosition(p.worldX, p.worldY);
+      if (this.sponge && this.scrubbing)
+        this.sponge.setPosition(p.worldX, p.worldY);
       if (!this.scrubbing) return;
       const dx = p.worldX - (this.lastPX ?? p.worldX);
       const dy = p.worldY - (this.lastPY ?? p.worldY);
@@ -259,7 +330,11 @@ export class HomeScene extends Phaser.Scene {
     });
 
     // --- persistence ---
-    this.time.addEvent({ delay: 10_000, loop: true, callback: () => writeSave(this.save) });
+    this.time.addEvent({
+      delay: 10_000,
+      loop: true,
+      callback: () => writeSave(this.save),
+    });
     document.addEventListener('visibilitychange', this.onVis);
     this.events.once('shutdown', () => {
       document.removeEventListener('visibilitychange', this.onVis);
@@ -274,7 +349,8 @@ export class HomeScene extends Phaser.Scene {
 
     // welcome-back toast
     if (loaded.awayHours > 1) {
-      const hrs = loaded.awayHours < 48 ? `${Math.round(loaded.awayHours)}h` : 'a while';
+      const hrs =
+        loaded.awayHours < 48 ? `${Math.round(loaded.awayHours)}h` : 'a while';
       this.showToast(`${this.save.name} missed you! (gone ${hrs})`);
       this.pet.hearts(2);
     }
@@ -329,7 +405,9 @@ export class HomeScene extends Phaser.Scene {
       },
     });
 
-    const dream = uiText(this, BED_X + 34, BED_Y - 70, dreamIcons[0], { fontSize: '13px' })
+    const dream = uiText(this, BED_X + 34, BED_Y - 70, dreamIcons[0], {
+      fontSize: '13px',
+    })
       .setAlpha(0)
       .setDepth(30);
     const dreamTimer = this.time.addEvent({
@@ -337,8 +415,16 @@ export class HomeScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         dreamIdx = (dreamIdx + 1) % dreamIcons.length;
-        dream.setText(dreamIcons[dreamIdx]).setAlpha(0.95).setY(BED_Y - 70);
-        this.tweens.add({ targets: dream, alpha: 0, y: dream.y - 14, duration: 1500 });
+        dream
+          .setText(dreamIcons[dreamIdx])
+          .setAlpha(0.95)
+          .setY(BED_Y - 70);
+        this.tweens.add({
+          targets: dream,
+          alpha: 0,
+          y: dream.y - 14,
+          duration: 1500,
+        });
       },
     });
 
@@ -357,7 +443,10 @@ export class HomeScene extends Phaser.Scene {
       delay: 250,
       loop: true,
       callback: () => {
-        this.save.needs.sleep = Math.min(100, this.save.needs.sleep + gainPerTick);
+        this.save.needs.sleep = Math.min(
+          100,
+          this.save.needs.sleep + gainPerTick
+        );
         this.bars.update(this.save.needs);
       },
     });
@@ -411,7 +500,8 @@ export class HomeScene extends Phaser.Scene {
     if (this.tutHighlight?.follow) {
       this.tutHighlight.img.setPosition(bx + 52, this.pet.img.y - 64);
     }
-    if (this.fly) this.fly.setPosition(bx + 30, by + 14 + Math.sin(time / 90) * 3);
+    if (this.fly)
+      this.fly.setPosition(bx + 30, by + 14 + Math.sin(time / 90) * 3);
 
     this.uiAccum += delta;
     if (this.uiAccum > 500) {
@@ -452,10 +542,14 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     sfx.love();
-    const dim = this.add.rectangle(240, 160, 480, 320, 0x2a1e2f, 0.45).setDepth(80);
-    const card = this.add.rectangle(240, 150, 300, 150, 0xfff7ef, 1).setDepth(81);
+    const dim = this.add
+      .rectangle(240, 160, 480, 320, 0x2a1e2f, 0.45)
+      .setDepth(80);
+    const card = this.add
+      .rectangle(240, 150, 300, 150, 0xfff7ef, 1)
+      .setDepth(81);
     card.setStrokeStyle(3, 0xc9a06a);
-    const title = uiText(this, 240, 96, '~ for Crumpet ~', {
+    const title = uiText(this, 240, 96, '~ For Princess ~', {
       fontFamily: 'monospace',
       fontSize: '13px',
       color: '#b05a6a',
@@ -467,14 +561,14 @@ export class HomeScene extends Phaser.Scene {
       this,
       240,
       152,
-      'A little sausage, long and sweet,\nwith floppy ears and paws so small —\nyou’re my whole world, Crumpet-loo!\n\n(your real poem soon to come!)',
+      "A note which travels from digital to real\nJust like our love, endless and unbound\nEven in this place it's something I can feel\nI see nothing but you my love, radiant and all around.",
       {
         fontFamily: 'monospace',
         fontSize: '10px',
         color: '#5a4032',
         align: 'center',
         lineSpacing: 5,
-      },
+      }
     )
       .setOrigin(0.5)
       .setDepth(82);
@@ -490,7 +584,12 @@ export class HomeScene extends Phaser.Scene {
     const close = (): void => {
       this.input.off('pointerdown', close);
       for (const o of this.poemObjs) {
-        this.tweens.add({ targets: o, alpha: 0, duration: 180, onComplete: () => o.destroy() });
+        this.tweens.add({
+          targets: o,
+          alpha: 0,
+          duration: 180,
+          onComplete: () => o.destroy(),
+        });
       }
       this.poemObjs = [];
     };
@@ -544,7 +643,7 @@ export class HomeScene extends Phaser.Scene {
     changes: Partial<Needs>,
     sparkle: string,
     sound: () => void,
-    plopColor: number,
+    plopColor: number
   ): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
@@ -553,7 +652,12 @@ export class HomeScene extends Phaser.Scene {
     bowl.setTexture(fillTex);
     for (let i = 0; i < 5; i++) {
       const p = this.add
-        .circle(bowl.x + Phaser.Math.Between(-12, 12), bowl.y - 46, 2.5, plopColor)
+        .circle(
+          bowl.x + Phaser.Math.Between(-12, 12),
+          bowl.y - 46,
+          2.5,
+          plopColor
+        )
         .setDepth(7);
       this.tweens.add({
         targets: p,
@@ -598,7 +702,7 @@ export class HomeScene extends Phaser.Scene {
       { hunger: 30 },
       '🍖',
       () => sfx.eat(),
-      0x8a5a30,
+      0x8a5a30
     );
     if (!wasBusy && this.tutStep === 1) {
       this.tutStep = 2;
@@ -617,7 +721,7 @@ export class HomeScene extends Phaser.Scene {
       { thirst: 30 },
       '💧',
       () => sfx.drink(),
-      0x9cc7ef,
+      0x9cc7ef
     );
     if (!wasBusy && this.tutStep === 2) {
       this.tutStep = 3;
@@ -641,7 +745,11 @@ export class HomeScene extends Phaser.Scene {
     this.scrubMove = 0;
     this.scrubDirt0 = this.save.dirt;
     this.lastBubbleAt = 0;
-    this.sponge = this.add.image(-100, -100, 'sponge').setScale(3).setDepth(30).setVisible(false);
+    this.sponge = this.add
+      .image(-100, -100, 'sponge')
+      .setScale(3)
+      .setDepth(30)
+      .setVisible(false);
     this.showToast('Hold on Crumpet and scrub-a-scrub! 🧽');
     sfx.click();
   }
@@ -667,7 +775,13 @@ export class HomeScene extends Phaser.Scene {
 
   private bubbleAt(x: number, y: number): void {
     const b = this.add
-      .circle(x + Phaser.Math.Between(-9, 9), y + Phaser.Math.Between(-9, 9), Phaser.Math.Between(2, 5), 0xcfe8f9, 0.85)
+      .circle(
+        x + Phaser.Math.Between(-9, 9),
+        y + Phaser.Math.Between(-9, 9),
+        Phaser.Math.Between(2, 5),
+        0xcfe8f9,
+        0.85
+      )
       .setDepth(29);
     this.tweens.add({
       targets: b,
@@ -687,9 +801,20 @@ export class HomeScene extends Phaser.Scene {
 
     // flick the ball off toward a random spot…
     const dir = this.pet.x > 240 ? -1 : 1;
-    const landX = Phaser.Math.Clamp(this.pet.x + dir * Phaser.Math.Between(80, 140), 36, 444);
-    const landY = Phaser.Math.Clamp(PET_HOME_Y + Phaser.Math.Between(-4, 12), FLOOR_Y + 30, 290);
-    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(2.5).setDepth(6);
+    const landX = Phaser.Math.Clamp(
+      this.pet.x + dir * Phaser.Math.Between(80, 140),
+      36,
+      444
+    );
+    const landY = Phaser.Math.Clamp(
+      PET_HOME_Y + Phaser.Math.Between(-4, 12),
+      FLOOR_Y + 30,
+      290
+    );
+    const ball = this.add
+      .image(this.pet.x + dir * 12, this.pet.y - 34, 'ball')
+      .setScale(2.5)
+      .setDepth(6);
     const x0 = ball.x;
     const y0 = ball.y;
     const arc = 50 + Math.abs(landX - x0) * 0.22;
@@ -701,7 +826,8 @@ export class HomeScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
       onUpdate: () => {
         ball.x = Phaser.Math.Linear(x0, landX, t.v);
-        ball.y = Phaser.Math.Linear(y0, landY, t.v) - Math.sin(Math.PI * t.v) * arc;
+        ball.y =
+          Phaser.Math.Linear(y0, landY, t.v) - Math.sin(Math.PI * t.v) * arc;
         ball.setRotation(t.v * 7);
       },
       onComplete: () => {
@@ -718,7 +844,11 @@ export class HomeScene extends Phaser.Scene {
 
     // …and Crumpet gives it a moment, then fetches it back
     await this.wait(500);
-    await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 900);
+    await this.pet.walkTo(
+      Phaser.Math.Clamp(landX - 18, 30, 450),
+      landY + 4,
+      900
+    );
     sfx.yip();
     this.carriedBall = ball; // pinned to his mouth while he trots home
     this.pet.happy();
@@ -793,17 +923,75 @@ export class HomeScene extends Phaser.Scene {
     const step = this.tutStep;
     if (step < 0 || step > 4) return;
     this.save.tutStep = step;
-    const keep = (o: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject => {
+    const keep = (
+      o: Phaser.GameObjects.GameObject
+    ): Phaser.GameObjects.GameObject => {
       this.tutObjs.push(o);
       return o;
     };
 
     const lines: [string, string][] = [
-      ['Welcome home!', "Two minutes and you'll be a pro caretaker."],
-      ['', "Crumpet's tummy is rumbling — click the food bowl."],
-      ['', "He's thirsty too — now the water bowl."],
-      ['', 'Good dog! Click Crumpet for a cuddle.'],
-      ['You\'re a natural!', 'Wash, play and park wait on the buttons below.'],
+      [
+        'Welcome home!',
+        "Let's learn the basics on looking after your new friend.",
+      ],
+      [
+        '',
+        "At the top of the screen you can see your new friend's needs. From left to right; Hunger, Thirst, Sleep, Fun, Social, and of course Love!",
+      ],
+      [
+        '',
+        'First things first, your new friend is hungry. Click the food bowl.',
+      ],
+      [
+        '',
+        "Yum! Now let's wash it down with some water. Click the water bowl.",
+      ],
+      [
+        '',
+        'Now that your little friend is all full up, time for cuddles! Click your pet for a cuddle.',
+      ],
+      [
+        '',
+        "Notice the hearts filling up beneath your dog's name. This is your Bond level with your little friend. Doing actions such as the ones you just did will slowly increase your Bond. Higher Bond levels unlock more clothing items in the wardrobe!",
+      ],
+      [
+        '',
+        "Looks like they're excited to play! Click the Play button below to play with them.",
+      ],
+      [
+        '',
+        "Time for walkies! Let's go to the park and have some fun! Click the Park button to take your friend out to the park.",
+      ],
+      [
+        '',
+        "Fetch is a dog's favourite game! Click the Fetch button to play fetch with your friend.",
+      ],
+      [
+        '',
+        "Don't forget to pet them for being such a good doggy! Click your pet for a cuddle.",
+      ],
+      [
+        '',
+        'Looks like there are some friends in the park! Click the friend to go and say hi.',
+      ],
+      [
+        '',
+        'The other doggies want to play too! Click the other dogs to play with all of them.',
+      ],
+      ['', 'Time to head back home. Click the Home button to get back home.'],
+      [
+        '',
+        'Oh no! Looks like your little friend has gotten all mucky from the park! Click the Wash button and scrub them clean.',
+      ],
+      [
+        '',
+        "Aw they've gotten sleepy from all the fun. Click the bed to let them get some rest.",
+      ],
+      [
+        "You're a natural!",
+        "Keep looking after your new friend and watch them grow big & strong. Don't forget to check out the wardrobe for cool outfits to dress them up in too!",
+      ],
     ];
     const [title, body] = lines[step];
 
@@ -811,7 +999,7 @@ export class HomeScene extends Phaser.Scene {
       this.add
         .rectangle(240, 84, 320, 64, 0xfff7ef, 0.97)
         .setStrokeStyle(2, 0xc9a06a)
-        .setDepth(70),
+        .setDepth(70)
     );
     if (title) {
       keep(
@@ -822,7 +1010,7 @@ export class HomeScene extends Phaser.Scene {
           fontStyle: 'bold',
         })
           .setOrigin(0.5)
-          .setDepth(71),
+          .setDepth(71)
       );
     }
     keep(
@@ -833,7 +1021,7 @@ export class HomeScene extends Phaser.Scene {
         wordWrap: { width: 300 },
       })
         .setOrigin(0.5)
-        .setDepth(71),
+        .setDepth(71)
     );
 
     if (step === 0 || step === 4) {
@@ -843,7 +1031,7 @@ export class HomeScene extends Phaser.Scene {
           .rectangle(240, 101, 92, 18, 0x8a5a30, 1)
           .setStrokeStyle(2, 0x5a4032)
           .setDepth(71)
-          .setInteractive({ useHandCursor: true }),
+          .setInteractive({ useHandCursor: true })
       );
       keep(
         uiText(this, 240, 101, label, {
@@ -852,7 +1040,7 @@ export class HomeScene extends Phaser.Scene {
           color: '#fff7ef',
         })
           .setOrigin(0.5)
-          .setDepth(72),
+          .setDepth(72)
       );
       bg.on('pointerdown', () => {
         sfx.click();
@@ -873,7 +1061,7 @@ export class HomeScene extends Phaser.Scene {
         })
           .setOrigin(1, 0.5)
           .setDepth(71)
-          .setInteractive({ useHandCursor: true }),
+          .setInteractive({ useHandCursor: true })
       );
       skip.on('pointerdown', () => {
         sfx.click();
@@ -882,7 +1070,10 @@ export class HomeScene extends Phaser.Scene {
     }
 
     // a pulsing icon over whatever the step asks for
-    const targets: Record<number, { tex: string; x: number; y: number; follow: boolean }> = {
+    const targets: Record<
+      number,
+      { tex: string; x: number; y: number; follow: boolean }
+    > = {
       1: { tex: 'icon_feed', x: 64, y: 230, follow: false },
       2: { tex: 'icon_water', x: 116, y: 236, follow: false },
       3: { tex: 'heart', x: 0, y: 0, follow: true },
@@ -928,7 +1119,11 @@ export class HomeScene extends Phaser.Scene {
     this.pet.img.setTexture(ensurePetSleepTexture(this, this.save.coat));
 
     // sleeves slide in from off-screen and wrap around him
-    const armL = this.add.image(-40, armY, 'arm').setScale(armScale).setDepth(6).setAngle(-9);
+    const armL = this.add
+      .image(-40, armY, 'arm')
+      .setScale(armScale)
+      .setDepth(6)
+      .setAngle(-9);
     const armR = this.add
       .image(520, armY, 'arm')
       .setScale(-armScale, armScale)
@@ -960,7 +1155,12 @@ export class HomeScene extends Phaser.Scene {
     // let go — eyes open, sleeves withdraw
     this.pet.setWiggle(false);
     this.pet.img.setTexture(this.petTexKey);
-    this.tweens.add({ targets: armL, x: -50, duration: 320, ease: 'Sine.easeIn' });
+    this.tweens.add({
+      targets: armL,
+      x: -50,
+      duration: 320,
+      ease: 'Sine.easeIn',
+    });
     this.tweens.add({
       targets: armR,
       x: 530,

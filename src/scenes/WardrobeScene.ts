@@ -8,7 +8,13 @@ import {
   type Slot,
   type WardrobeItem,
 } from '../game/wardrobe';
-import { ensureAllTextures, ensurePetTexture, fitCamera, makeButton, uiText } from '../game/ui';
+import {
+  ensureAllTextures,
+  ensurePetTexture,
+  fitCamera,
+  makeButton,
+  uiText,
+} from '../game/ui';
 
 const FLOOR_Y = 208;
 const PREV_X = 110; // dog preview centre
@@ -49,7 +55,9 @@ export class WardrobeScene extends Phaser.Scene {
 
     // --- cosy backdrop ---
     this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
-    this.add.tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor').setOrigin(0, 0);
+    this.add
+      .tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor')
+      .setOrigin(0, 0);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
 
     uiText(this, 240, 14, 'Wardrobe', {
@@ -64,17 +72,30 @@ export class WardrobeScene extends Phaser.Scene {
     // --- the model: Crumpet, wearing whatever is equipped ---
     const save = loadSave()!.save;
     const lv = bondProgress(save.bondXp).level;
-    uiText(this, 240, 35, `bond level ${lv} — nicer things unlock as you grow closer`, {
-      fontFamily: 'monospace',
-      fontSize: '9px',
-      color: '#8a6a52',
-    })
+    uiText(
+      this,
+      240,
+      35,
+      `Bond level ${lv}. More things unlock as you grow closer`,
+      {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#8a6a52',
+      }
+    )
       .setOrigin(0.5, 0)
       .setDepth(40);
 
     const petTex = ensurePetTexture(this, save.coat);
-    this.add.image(PREV_X, PREV_Y + 2, 'rug').setScale(3).setDepth(1);
-    this.add.image(PREV_X, PREV_Y, petTex).setOrigin(0.5, 1).setScale(PREV_SCALE).setDepth(5);
+    this.add
+      .image(PREV_X, PREV_Y + 2, 'rug')
+      .setScale(3)
+      .setDepth(1);
+    this.add
+      .image(PREV_X, PREV_Y, petTex)
+      .setOrigin(0.5, 1)
+      .setScale(PREV_SCALE)
+      .setDepth(5);
 
     // --- slot tabs ---
     const slots: [Slot, string][] = [
@@ -105,11 +126,20 @@ export class WardrobeScene extends Phaser.Scene {
 
     this.gridLayer = this.add.layer().setDepth(40);
 
-    makeButton(this, 45, 300, 70, 30, { texture: 'icon_house', scale: 2 }, 'Back', () => {
-      writeSave(loadSave()!.save);
-      sfx.click();
-      this.scene.start('Home');
-    });
+    makeButton(
+      this,
+      45,
+      300,
+      70,
+      30,
+      { texture: 'icon_house', scale: 2 },
+      'Back',
+      () => {
+        writeSave(loadSave()!.save);
+        sfx.click();
+        this.scene.start('Home');
+      }
+    );
 
     this.refreshTabs();
     this.refreshCells();
@@ -158,7 +188,9 @@ export class WardrobeScene extends Phaser.Scene {
       this.gridLayer.add(bg);
 
       // accessory icon, scaled to fit the cell
-      const src = this.textures.get(item.id).getSourceImage() as HTMLCanvasElement;
+      const src = this.textures
+        .get(item.id)
+        .getSourceImage() as HTMLCanvasElement;
       const icon = this.add
         .image(cx, cy - 7, item.id)
         .setScale(Math.min(40 / src.width, 30 / src.height))
@@ -167,11 +199,17 @@ export class WardrobeScene extends Phaser.Scene {
 
       // uiText, not add.text: high-res zoom-matched rasterisation like the
       // rest of the UI (raw text at 8px went blurry on desktop)
-      const label = uiText(this, cx, cy + 22, unlocked ? item.label : `Lv ${item.level}`, {
-        fontFamily: 'monospace',
-        fontSize: '8px',
-        color: unlocked ? '#5a4032' : '#b9a89a',
-      }).setOrigin(0.5);
+      const label = uiText(
+        this,
+        cx,
+        cy + 22,
+        unlocked ? item.label : `Lv ${item.level}`,
+        {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color: unlocked ? '#5a4032' : '#b9a89a',
+        }
+      ).setOrigin(0.5);
       this.gridLayer.add(label);
     });
   }
@@ -205,7 +243,11 @@ export class WardrobeScene extends Phaser.Scene {
       if (!item) continue;
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
-        .image(PREV_X + item.anchor[0] * PREV_SCALE, PREV_Y + item.anchor[1] * PREV_SCALE, item.id)
+        .image(
+          PREV_X + item.anchor[0] * PREV_SCALE,
+          PREV_Y + item.anchor[1] * PREV_SCALE,
+          item.id
+        )
         .setOrigin(0.5, 1)
         .setScale(PREV_SCALE * (item.size ?? 1))
         .setDepth(5 + layer[slot]);

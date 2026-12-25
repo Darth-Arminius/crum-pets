@@ -29,18 +29,66 @@ export interface WardrobeItem {
 
 export const WARDROBE_ITEMS: WardrobeItem[] = [
   // --- hats: bond 2, 4, 6, 8, 10 ---
-  { id: 'acc_party', slot: 'hat', label: 'Party hat', level: 2, anchor: [0, -20], size: 1.25 },
-  { id: 'acc_beanie', slot: 'hat', label: 'Beanie', level: 4, anchor: [0, -20], size: 1.25 },
-  { id: 'acc_crown', slot: 'hat', label: 'Flower crown', level: 6, anchor: [0, -22], size: 1.2 },
-  { id: 'acc_sunhat', slot: 'hat', label: 'Sun hat', level: 8, anchor: [0, -20], size: 1.25 },
-  { id: 'acc_santa', slot: 'hat', label: 'Santa hat', level: 10, anchor: [0, -20], size: 1.25 },
+  {
+    id: 'acc_santa',
+    slot: 'hat',
+    label: 'Santa hat',
+    level: 2,
+    anchor: [0, -20],
+    size: 1.25,
+  },
+  {
+    id: 'acc_party',
+    slot: 'hat',
+    label: 'Party hat',
+    level: 4,
+    anchor: [0, -20],
+    size: 1.25,
+  },
+  {
+    id: 'acc_beanie',
+    slot: 'hat',
+    label: 'Beanie',
+    level: 6,
+    anchor: [0, -20],
+    size: 1.25,
+  },
+  {
+    id: 'acc_crown',
+    slot: 'hat',
+    label: 'Flower crown',
+    level: 8,
+    anchor: [0, -22],
+    size: 1.2,
+  },
+  {
+    id: 'acc_sunhat',
+    slot: 'hat',
+    label: 'Sun hat',
+    level: 10,
+    anchor: [0, -20],
+    size: 1.25,
+  },
   // --- jumpers: bond 2, 4, 6, 8, 10 ---
-  { id: 'acc_jumper_red', slot: 'jumper', label: 'Red jumper', level: 2, anchor: [0, -4] },
+  {
+    id: 'acc_jumper_xmas',
+    slot: 'jumper',
+    label: 'Xmas jumper',
+    level: 2,
+    anchor: [0, -4],
+  },
+  {
+    id: 'acc_jumper_red',
+    slot: 'jumper',
+    label: 'Red jumper',
+    level: 4,
+    anchor: [0, -4],
+  },
   {
     id: 'acc_jumper_blue',
     slot: 'jumper',
     label: 'Blue jumper',
-    level: 4,
+    level: 6,
     anchor: [0, -4],
     base: 'acc_jumper_red',
     palette: { F: '#5b8fd6', W: '#fff7ef' },
@@ -48,25 +96,36 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
   {
     id: 'acc_jumper_rose',
     slot: 'jumper',
-    label: 'Rose jumper',
-    level: 6,
+    label: 'Lilac jumper',
+    level: 8,
     anchor: [0, -4],
     base: 'acc_jumper_red',
-    palette: { F: '#e8737c', W: '#fff7ef' },
+    palette: { F: '#e073e8', W: '#fff7ef' },
   },
   {
     id: 'acc_jumper_butter',
     slot: 'jumper',
-    label: 'Butter jumper',
-    level: 8,
+    label: 'Cream jumper',
+    level: 10,
     anchor: [0, -4],
     base: 'acc_jumper_red',
     palette: { F: '#ffd76e', W: '#fff7ef' },
   },
-  { id: 'acc_jumper_xmas', slot: 'jumper', label: 'Xmas jumper', level: 10, anchor: [0, -4] },
   // --- collars: bond 2, 4, 6, 8, 10 ---
-  { id: 'acc_collar_red', slot: 'collar', label: 'Red collar', level: 2, anchor: [0, -7.5] },
-  { id: 'acc_collar_blue', slot: 'collar', label: 'Blue collar', level: 4, anchor: [0, -7.5] },
+  {
+    id: 'acc_collar_red',
+    slot: 'collar',
+    label: 'Red collar',
+    level: 2,
+    anchor: [0, -7.5],
+  },
+  {
+    id: 'acc_collar_blue',
+    slot: 'collar',
+    label: 'Blue collar',
+    level: 4,
+    anchor: [0, -7.5],
+  },
   {
     id: 'acc_collar_green',
     slot: 'collar',
@@ -76,7 +135,13 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     base: 'acc_collar_red',
     palette: { F: '#5aa843', y: '#ffd76e' },
   },
-  { id: 'acc_bowtie', slot: 'collar', label: 'Bow tie', level: 8, anchor: [0, -6] },
+  {
+    id: 'acc_bowtie',
+    slot: 'collar',
+    label: 'Bow tie',
+    level: 8,
+    anchor: [0, -6],
+  },
   {
     id: 'acc_bowtie_gold',
     slot: 'collar',
@@ -102,12 +167,10 @@ let texturesReady = false;
 export function ensureWardrobeTextures(scene: Phaser.Scene): void {
   if (texturesReady && scene.textures.exists('acc_santa')) return;
   for (const item of WARDROBE_ITEMS) {
-    addSprite(
-      scene,
-      item.id,
-      SPRITES[item.base ?? item.id],
-      { ...PALETTE, ...item.palette } as Palette,
-    );
+    addSprite(scene, item.id, SPRITES[item.base ?? item.id], {
+      ...PALETTE,
+      ...item.palette,
+    } as Palette);
   }
   texturesReady = true;
 }
