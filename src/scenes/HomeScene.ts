@@ -131,21 +131,9 @@ export class HomeScene extends Phaser.Scene {
     this.waterBowl.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.water());
     this.bedImg.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.sleep());
 
-    // persistent labels so the bowls read as Food / Water
-    uiText(this, 64, 268, 'Food', {
-      fontFamily: 'monospace',
-      fontSize: '8px',
-      color: '#7a5c49',
-    })
-      .setOrigin(0.5)
-      .setDepth(7);
-    uiText(this, 116, 274, 'Water', {
-      fontFamily: 'monospace',
-      fontSize: '8px',
-      color: '#7a5c49',
-    })
-      .setOrigin(0.5)
-      .setDepth(7);
+    // The bowls carry no labels on purpose: the room is the control panel,
+    // and the hover hints (plus Feed/Water memory) carry the meaning. Labeling
+    // one prop would mean labeling every prop.
 
     // hover hints: a little icon pops over whatever you can poke
     this.hintFood = this.add.image(64, 230, 'icon_feed').setScale(2).setDepth(30).setVisible(false);

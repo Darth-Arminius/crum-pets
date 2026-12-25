@@ -38,12 +38,12 @@ class Sfx {
     bark: { from: 25.9, dur: 1.3, vol: 4.2 },
     // a short high-pitched slice of the same barking tape = squeaky yips
     yip: { from: 0.9, dur: 0.8, vol: 3.6, rate: 1.28 },
-    pant: { from: 13.4, dur: 1.7, vol: 1.5 },
+    pant: { from: 6.1, dur: 1.7, vol: 1.5 },
     lap: { from: 23.5, dur: 1.5, vol: 2.1 },
   };
 
-  /** Music peak is ~0.8; sit it under the SFX. */
-  private static readonly MUSIC_VOL = 0.42;
+  /** Music peak is ~0.8; sit it well under the SFX (feedback: too loud). */
+  private static readonly MUSIC_VOL = 0.28;
 
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;

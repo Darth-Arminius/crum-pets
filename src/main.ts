@@ -45,8 +45,45 @@ declare global {
     game?: Phaser.Game;
   }
 }
+
+// --- device-pixel backing store on high-dpi screens -----------------------
+// Phaser's RESIZE mode sizes the canvas backing store from the parent's
+// on-screen size, i.e. CSS pixels — on a dpr-3 phone the whole game is then
+// upscaled by the browser and looks soft (UI text most of all). Instead we
+// lay the #game div out at device pixels (body overflow clips the excess),
+// let Phaser create a device-resolution backing store, and then shrink just
+// the canvas's CSS box back to viewport size. Phaser's input math stays
+// consistent because its displayScale (baseSize / canvas bounds) picks up
+// the same dpr ratio. Skipped entirely on dpr < 2, where desktops already
+// render 1:1.
+const DPR_CAP = 3;
+const gameDiv = document.getElementById('game') as HTMLElement;
+
+const currentDpr = (): number => Math.min(window.devicePixelRatio || 1, DPR_CAP);
+
+function applyDevicePixelLayout(): void {
+  const dpr = currentDpr();
+  if (dpr <= 1) {
+    gameDiv.style.width = '';
+    gameDiv.style.height = '';
+    return;
+  }
+  gameDiv.style.width = `${Math.round(window.innerWidth * dpr)}px`;
+  gameDiv.style.height = `${Math.round(window.innerHeight * dpr)}px`;
+}
+
+function shrinkCanvasCss(): void {
+  const dpr = currentDpr();
+  if (dpr <= 1 || !window.game?.canvas) return;
+  const canvas = window.game.canvas as HTMLCanvasElement;
+  canvas.style.width = `${window.innerWidth}px`;
+  canvas.style.height = `${window.innerHeight}px`;
+}
+
+applyDevicePixelLayout();
 const game = new Phaser.Game(config);
 window.game = game;
+shrinkCanvasCss();
 
 // Pixel-art favicon generated from the real dachshund sprite.
 setFavicon();
@@ -54,18 +91,68 @@ setFavicon();
 // Browsers need a gesture before audio can start — then the lo-fi loop begins.
 window.addEventListener('pointerdown', () => sfx.userGestured(), { once: true });
 
+// Window resizes (and phone rotations): re-lay the div at device pixels and
+// make Phaser recompute before the canvas CSS box is shrunk back down.
+const onViewportChange = (): void => {
+  applyDevicePixelLayout();
+  game.scale.refresh();
+};
+window.addEventListener('resize', onViewportChange);
+// Dragging the window between monitors of different density, or a browser
+// zoom change, swaps devicePixelRatio out from under us.
+const dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+dprQuery.addEventListener('change', onViewportChange);
+
 // Keep every scene's camera fitted to the 480x320 world on window resizes.
 const refitAll = (): void => {
   for (const scene of game.scene.getScenes(true)) fitCamera(scene);
 };
-game.scale.on(Phaser.Scale.Events.RESIZE, refitAll);
+game.scale.on(Phaser.Scale.Events.RESIZE, () => {
+  shrinkCanvasCss();
+  refitAll();
+});
 
 // Phone rotation: mobile browsers fire resize mid-animation and often settle
 // on different numbers afterwards, so refit again at each checkpoint — a
 // canvas left at the old size is the "rotation borked the whole display" bug.
 window.addEventListener('orientationchange', () => {
-  for (const delay of [80, 250, 600]) setTimeout(refitAll, delay);
+  for (const delay of [80, 250, 600]) setTimeout(onViewportChange, delay);
 });
+
+// --- touch devices: reclaim the screen -------------------------------------
+// On phones the browser's own bars eat a huge slice of a landscape screen.
+// Ask for fullscreen (and let the OS follow into landscape) on the first
+// tap; browsers that refuse simply keep their chrome. The reliable route
+// on Firefox is the PWA: "Add to Home screen" installs Crum Pets chromeless
+// (see public/manifest.webmanifest + sw.js).
+if (window.matchMedia('(pointer: coarse)').matches) {
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      const el = document.documentElement as HTMLElement & {
+        requestFullscreen?: (opts?: { navigationUI?: string }) => Promise<void>;
+      };
+      try {
+        void el.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => undefined);
+        const orient = screen.orientation as ScreenOrientation & {
+          lock?: (o: string) => Promise<void>;
+        };
+        void orient?.lock?.('landscape')?.catch?.(() => undefined);
+      } catch {
+        // fullscreen refused: the game just keeps the browser's bars
+      }
+    },
+    { once: true },
+  );
+}
+
+// Offline play: the game is fully client-side, so a tiny cache-first service
+// worker means one online visit is enough for the bus ride.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+  });
+}
 
 // --- portrait prompt -------------------------------------------------------
 // A 480x320 world on a portrait phone renders at ~0.8x — everything tiny.
