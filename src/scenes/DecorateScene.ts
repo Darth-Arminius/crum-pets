@@ -14,8 +14,9 @@ const FLOOR_Y = 208;
 const PET_HOME_X = 200;
 
 /**
- * Decorate: pick the walls, floor and rug. Presets are free but the nicer
- * ones unlock as the bond grows. Changes apply to the home immediately.
+ * Decorate: pick the walls, floor and rug. Every finish is free from the
+ * start — decorating the house is never gated behind bond. Changes apply
+ * to the home immediately.
  */
 export class DecorateScene extends Phaser.Scene {
   private wallTile!: Phaser.GameObjects.TileSprite;
@@ -66,7 +67,7 @@ export class DecorateScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(60);
-    uiText(this, 240, 35, `bond level ${level} — nicer finishes unlock as you grow closer`, {
+    uiText(this, 240, 35, `all finishes are free — make it home`, {
       fontFamily: 'monospace',
       fontSize: '9px',
       color: '#8a6a52',
