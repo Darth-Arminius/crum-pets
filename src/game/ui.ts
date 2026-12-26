@@ -3,6 +3,7 @@ import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
 import { itemById, ensureWardrobeTextures, type WardrobeItem } from './wardrobe';
 import { sfx } from './audio';
+import { DOG_BODIES, DOG_ORIGIN_Y } from '../v3/dogpack';
 import {
   MAX_LEVEL,
   NEED_META,
@@ -333,6 +334,13 @@ export function makeButton(
  * gentle walking between spots. Scale and position tweens use fixed base
  * values so spam-clicking can never compound into a giant dog.
  */
+export interface PetRigOpts {
+  /** Animated Ultimate-pack rig: sprite + motions instead of one static grid. */
+  animated?: boolean;
+  /** Breed dir for the animated rig (drives anim keys and body maths). */
+  breed?: string;
+}
+
 export class PetController {
   readonly img: Phaser.GameObjects.Image;
   private readonly scene: Phaser.Scene;
@@ -341,6 +349,9 @@ export class PetController {
   private shadow: Phaser.GameObjects.Ellipse;
   private baseX: number;
   private baseY: number;
+  private readonly animated: boolean;
+  private readonly breed: string;
+  private lastX: number;
   private hopping = false;
   private walking = false;
   private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
@@ -350,14 +361,71 @@ export class PetController {
   private outfit: Outfit = { hat: null, jumper: null, collar: null };
   private outfitImgs: Partial<Record<'hat' | 'jumper' | 'collar', Phaser.GameObjects.Image>> = {};
 
-  constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string, scale = 4) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    textureKey: string,
+    scale = 4,
+    opts: PetRigOpts = {},
+  ) {
     this.scene = scene;
     this.baseX = x;
     this.baseY = y;
     this.homeY = y;
     this.baseScale = scale;
-    this.shadow = scene.add.ellipse(x, y + 2, 30 * scale, 11, 0x000000, 0.12).setDepth(4);
-    this.img = scene.add.image(x, y, textureKey).setOrigin(0.5, 1).setScale(scale).setDepth(5);
+    this.lastX = x;
+    this.animated = !!opts.animated;
+    this.breed = opts.breed ?? '';
+    if (this.animated) {
+      // The pack art faces left with its feet on row 50 of a 56px frame, so
+      // the origin moves up off the bottom edge; the shadow is sized from
+      // the measured body box so it stays as wide as the old 34px dog.
+      const body = DOG_BODIES[this.breed];
+      this.shadow = scene.add
+        .ellipse(x, y + 2, ((30 / 34) * body.w * scale), 11, 0x000000, 0.12)
+        .setDepth(4);
+      this.img = scene.add
+        .sprite(x, y, textureKey)
+        .setOrigin(0.5, DOG_ORIGIN_Y)
+        .setScale(scale)
+        .setDepth(5);
+      (this.img as Phaser.GameObjects.Sprite).play(textureKey, true);
+    } else {
+      this.shadow = scene.add.ellipse(x, y + 2, 30 * scale, 11, 0x000000, 0.12).setDepth(4);
+      this.img = scene.add.image(x, y, textureKey).setOrigin(0.5, 1).setScale(scale).setDepth(5);
+    }
+  }
+
+  /** True when this pet is an animated Ultimate-pack sprite. */
+  get isAnimated(): boolean {
+    return this.animated;
+  }
+
+  /** Switch motion (animated rigs only); one-shots replay from frame 0. */
+  setMotion(motion: string): void {
+    if (!this.animated) return;
+    const key = `dog_${this.breed}_${motion}`;
+    const current = (this.img as Phaser.GameObjects.Sprite).anims.currentAnim?.key;
+    if (current !== key) (this.img as Phaser.GameObjects.Sprite).play(key, true);
+  }
+
+  /** Face a walking direction; the pack art faces left, so right flips it. */
+  setFacing(dir: number): void {
+    if (!this.animated) return;
+    this.img.setFlipX(dir > 0);
+  }
+
+  /** Current growth factor, for shared visuals like the cuddle sleeves. */
+  growth(): number {
+    if (!this.animated) return this.img.scaleX / 4;
+    return (this.img.scaleX * DOG_BODIES[this.breed].h) / (23 * 4);
+  }
+
+  /** On-screen half width of the body, for anything wrapping around him. */
+  halfWidth(): number {
+    const w = this.animated ? DOG_BODIES[this.breed].w : 34;
+    return (w * this.img.scaleX) / 2;
   }
 
   get x(): number {
@@ -473,15 +541,19 @@ export class PetController {
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
+    // Anchors are in old-dog pixels (34x23 body); the animated rig is a
+    // bigger frame at a smaller scale, so offsets and piece sizes scale by
+    // the body-height ratio to land in the same on-screen spot.
+    const rigK = this.animated ? DOG_BODIES[this.breed].h / 23 : 1;
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
-      const ox = item.anchor[0] * sx;
-      const oy = item.anchor[1] * sy;
+      const ox = item.anchor[0] * sx * rigK;
+      const oy = item.anchor[1] * sy * rigK;
       img
         .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
-        .setScale(sx * (item.size ?? 1), sy * (item.size ?? 1))
+        .setScale(sx * rigK * (item.size ?? 1), sy * rigK * (item.size ?? 1))
         .setAngle(this.img.angle)
         .setDepth(this.img.depth + layer[slot]);
     }
@@ -525,22 +597,44 @@ export class PetController {
       this.img.setAngle(this.eating * (12 + b * 10));
       this.shadow.x = this.img.x;
     } else if (this.walking) {
-      // a trot, not a glide: quick little hops, side-to-side sway, a
-      // waddle tilt and dust puffs so it reads as walking on tiny legs
-      this.img.x = this.baseX + Math.sin(time / 70) * 1.5;
-      this.img.y = this.baseY - Math.abs(Math.sin(time / 90)) * 3;
-      this.img.setAngle(Math.sin(time / 90) * 2.5);
-      this.shadow.x = this.img.x;
-      if (time - this.lastDust > 180) {
-        this.lastDust = time;
-        this.dust();
+      if (this.animated) {
+        // the walk cycle carries the motion now: just face the way he is
+        // heading and let the sprite do the trotting
+        const dx = this.baseX - this.lastX;
+        if (Math.abs(dx) > 0.01) this.setFacing(dx);
+        this.setMotion('walk');
+        this.img.x = this.baseX;
+        this.img.y = this.baseY;
+        this.img.setAngle(0);
+        this.shadow.x = this.img.x;
+        if (time - this.lastDust > 240) {
+          this.lastDust = time;
+          this.dust();
+        }
+      } else {
+        // a trot, not a glide: quick little hops, side-to-side sway, a
+        // waddle tilt and dust puffs so it reads as walking on tiny legs
+        this.img.x = this.baseX + Math.sin(time / 70) * 1.5;
+        this.img.y = this.baseY - Math.abs(Math.sin(time / 90)) * 3;
+        this.img.setAngle(Math.sin(time / 90) * 2.5);
+        this.shadow.x = this.img.x;
+        if (time - this.lastDust > 180) {
+          this.lastDust = time;
+          this.dust();
+        }
       }
     } else {
       this.img.setAngle(0);
       this.img.x = this.baseX;
-      this.img.y = this.baseY + Math.sin(time / 320) * 2;
+      this.img.y = this.baseY + (this.animated ? 0 : Math.sin(time / 320) * 2);
+      // never let the idle bob fight a held motion (sleep, play bow)
+      if (this.animated) {
+        const cur = (this.img as Phaser.GameObjects.Sprite).anims.currentAnim?.key;
+        if (cur === `dog_${this.breed}_walk`) this.setMotion('idle');
+      }
       this.shadow.x = this.img.x;
     }
+    this.lastX = this.baseX;
     this.positionOutfit();
   }
 
@@ -656,14 +750,17 @@ export async function cuddleVisuals(
 
   const px = pet.x;
   const py = pet.y;
-  const gs = pet.img.scaleX / 4; // growth factor: 0.55 puppy → 1 adult
-  const dogHalfW = (34 * pet.img.scaleX) / 2;
+  // growth factor: 0.55 puppy → 1 adult, read off whichever rig is live
+  const gs = pet.growth();
+  const dogHalfW = pet.halfWidth();
   const armScale = 4.2 * gs;
   const armW = 10 * armScale;
   const armY = py - 24 * gs;
 
-  // eyes snuggly shut
-  pet.img.setTexture(ensurePetSleepTexture(scene, coat));
+  // eyes snuggly shut (the animated rig swaps to a wag instead of a
+  // texture change, so the sprite never loses its frames)
+  if (pet.isAnimated) pet.setMotion('wag');
+  else pet.img.setTexture(ensurePetSleepTexture(scene, coat));
 
   // sleeves slide in from off-screen and wrap around him
   const armL = scene.add
@@ -701,7 +798,8 @@ export async function cuddleVisuals(
 
   // let go — eyes open, sleeves withdraw
   pet.setWiggle(false);
-  pet.img.setTexture(ensurePetTexture(scene, coat));
+  if (pet.isAnimated) pet.setMotion('idle');
+  else pet.img.setTexture(ensurePetTexture(scene, coat));
   scene.tweens.add({
     targets: armL,
     x: -50,

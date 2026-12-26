@@ -31,6 +31,18 @@ import {
   PARK_STEP_TO,
   TUT_STEPS,
 } from '../game/tutorial';
+import {
+  COAT_BREED,
+  DOG_ORIGIN_Y,
+  FRIEND_BREEDS,
+  dogAnimKey,
+  dogIdleKey,
+  dogPackEnabled,
+  dogScale,
+  ensureDogAnims,
+  packScaleFor,
+  preloadDogPack,
+} from '../v3/dogpack';
 
 const PET_X = 150;
 const PET_Y = 262;
@@ -52,6 +64,8 @@ export class ParkScene extends Phaser.Scene {
   private uiAccum = 0;
   private friends: {
     img: Phaser.GameObjects.Image;
+    /** Pack breed for animated rigs ('' on the hand-built rig). */
+    breed: string;
     phase: number;
     baseY: number;
     homeX: number;
@@ -75,6 +89,10 @@ export class ParkScene extends Phaser.Scene {
     super('Park');
   }
 
+  preload(): void {
+    if (dogPackEnabled()) preloadDogPack(this);
+  }
+
   create(): void {
     const loaded = loadSave();
     if (!loaded) {
@@ -92,7 +110,12 @@ export class ParkScene extends Phaser.Scene {
     sfx.startMusic('park');
 
     ensureAllTextures(this);
-    const petTex = ensurePetTexture(this, this.save.coat);
+    // #pack opts into the Ultimate Dog Pack rigs; plain launches keep the
+    // hand-built dog so the two styles stay comparable
+    const usePack = dogPackEnabled();
+    const breed = COAT_BREED[this.save.coat];
+    if (usePack) ensureDogAnims(this);
+    const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
 
     // --- park: sky, sun, clouds, field, path, horizon trees ---
     this.add.rectangle(0, 0, 480, 96, 0xaee1f9).setOrigin(0, 0);
@@ -116,13 +139,27 @@ export class ParkScene extends Phaser.Scene {
       [352, 156, 1.5],
     ];
     spots.forEach(([fx, fy, fs], i) => {
-      const key = ensurePetTexture(this, otherCoats[i % otherCoats.length]);
-      const img = this.add
-        .image(fx, fy, key)
-        .setOrigin(0.5, 1)
-        .setScale(fs)
-        .setDepth(1)
-        .setTint(0xe4e4e4);
+      let img: Phaser.GameObjects.Image;
+      if (usePack) {
+        // the neighbours are real pack breeds now, idling in place; the
+        // animation carries the bob, so no sine offset needed
+        const fb = FRIEND_BREEDS[i];
+        const sprite = this.add
+          .sprite(fx, fy, dogIdleKey(fb))
+          .setOrigin(0.5, DOG_ORIGIN_Y)
+          .setScale(dogScale(fb, fs / 4))
+          .setDepth(1);
+        sprite.play(dogIdleKey(fb), true);
+        img = sprite;
+      } else {
+        const key = ensurePetTexture(this, otherCoats[i % otherCoats.length]);
+        img = this.add
+          .image(fx, fy, key)
+          .setOrigin(0.5, 1)
+          .setScale(fs)
+          .setDepth(1)
+          .setTint(0xe4e4e4);
+      }
       // The neighbours are the controls now: the top-left dog is the one to
       // go visiting, the others up for a game of chase. (Home-style: the
       // room/park is the control panel, not a row of buttons.)
@@ -131,7 +168,14 @@ export class ParkScene extends Phaser.Scene {
         if (i === 0) void this.playFriends();
         else void this.play();
       });
-      this.friends.push({ img, phase: i * 2.1, baseY: fy, homeX: fx, homeY: fy });
+      this.friends.push({
+        img,
+        breed: usePack ? FRIEND_BREEDS[i] : '',
+        phase: i * 2.1,
+        baseY: fy,
+        homeX: fx,
+        homeY: fy,
+      });
     });
 
     // hover hints: a heart over the visiting dog, a bone over the playmates
@@ -148,7 +192,14 @@ export class ParkScene extends Phaser.Scene {
     hover(this.friends[2].img, this.hintPlay, 352, 114);
 
     // --- Crumpet! ---
-    this.pet = new PetController(this, PET_X, PET_Y, petTex, 4 * growthScale(this.save));
+    this.pet = new PetController(
+      this,
+      PET_X,
+      PET_Y,
+      petTex,
+      usePack ? dogScale(breed, growthScale(this.save)) : 4 * growthScale(this.save),
+      { animated: usePack, breed },
+    );
     this.pet.setOutfit(this.save.outfit);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
@@ -213,15 +264,27 @@ export class ParkScene extends Phaser.Scene {
     // the face at mouth height, and shrunk a little so it reads as held in
     // the jaws rather than balanced on the chest
     if (this.carriedBall) {
-      // the park rig is the 25-row dachshund: muzzle and nose sit ~12.5
-      // rows above the feet, so that is where the ball rides
-      const k = this.pet.img.scaleX / 4;
-      this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
+      if (this.pet.isAnimated) {
+        // the pack dog is side-on: the muzzle sits ahead of the frame
+        // centre and a little above the feet line, and it flips with him
+        const s = this.pet.img.scaleX;
+        const dir = this.pet.img.flipX ? 1 : -1;
+        this.carriedBall.setPosition(this.pet.img.x + dir * 15 * s, this.pet.y - 24 * s);
+      } else {
+        // the park rig is the 25-row dachshund: muzzle and nose sit ~12.5
+        // rows above the feet, so that is where the ball rides
+        const k = this.pet.img.scaleX / 4;
+        this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
+      }
     }
 
-    // neighbourhood friends idle-bob, just like Crumpet does
+    // neighbourhood friends idle-bob, just like Crumpet does; the pack
+    // sprites' idle animation carries the motion, so they only track
+    // their formation y (the chase tweens baseY, not the sprite)
     for (const f of this.friends) {
-      f.img.y = f.baseY + Math.sin(time / 320 + f.phase) * 1.5;
+      f.img.y = dogPackEnabled()
+        ? f.baseY
+        : f.baseY + Math.sin(time / 320 + f.phase) * 1.5;
     }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
@@ -397,6 +460,8 @@ export class ParkScene extends Phaser.Scene {
   private async play(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    const usePack = dogPackEnabled();
+    const breed = COAT_BREED[this.save.coat];
     this.save.dirt = Math.min(100, this.save.dirt + 6);
     sfx.bark(); // "hey!" — and off they go
 
@@ -410,7 +475,14 @@ export class ParkScene extends Phaser.Scene {
     // shrinking in place before the run begins
     const join = 700;
     void this.pet.walkTo(cx + rx, cy, join);
-    await this.pet.setScaleUniform(1.6, join);
+    await this.pet.setScaleUniform(usePack ? packScaleFor(breed, 1.6) : 1.6, join);
+    if (usePack) {
+      // off they go: everyone on the run animation for the laps
+      this.pet.setMotion('run');
+      for (const f of this.friends) {
+        (f.img as Phaser.GameObjects.Sprite).play(dogAnimKey(f.breed, 'run'), true);
+      }
+    }
     await Promise.all(
       this.friends.map((f, i) => {
         const a = -(i + 1) * (Math.PI / 2);
@@ -440,10 +512,15 @@ export class ParkScene extends Phaser.Scene {
       const y = cy + ry * Math.sin(a);
       const depth = 3 + Math.round((y - (cy - ry)) / 8);
       if (i === 0) {
+        // face the way the lap carries him (pack art faces left by default)
+        if (usePack && Math.abs(x - this.pet.img.x) > 0.01) {
+          this.pet.setFacing(x - this.pet.img.x);
+        }
         this.pet.setBase(x, y);
         this.pet.setDepth(depth); // keeps his shadow with him
       } else {
         const f = this.friends[i - 1];
+        if (usePack && Math.abs(x - f.img.x) > 0.01) f.img.setFlipX(x > f.img.x);
         f.img.setPosition(x, y);
         f.baseY = y;
         f.img.setDepth(depth);
@@ -464,6 +541,12 @@ export class ParkScene extends Phaser.Scene {
     // settle back to the spots they started from
     this.pet.setDepth(5);
     for (const f of this.friends) f.img.setDepth(1);
+    if (usePack) {
+      // the trot home: walk cycles until everyone is back at their spot
+      for (const f of this.friends) {
+        (f.img as Phaser.GameObjects.Sprite).play(dogAnimKey(f.breed, 'walk'), true);
+      }
+    }
     await Promise.all([
       // …and back to his own size while walking home
       (async () => {
@@ -479,6 +562,12 @@ export class ParkScene extends Phaser.Scene {
           }),
       ),
     ]);
+
+    if (usePack) {
+      for (const f of this.friends) {
+        (f.img as Phaser.GameObjects.Sprite).play(dogAnimKey(f.breed, 'idle'), true);
+      }
+    }
 
     care(this.save, { social: 25, play: 15 });
     this.pet.sparkles(4, 'icon_puff', 0xd8cfc4);

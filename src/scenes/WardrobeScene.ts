@@ -15,6 +15,15 @@ import {
   makeButton,
   uiText,
 } from '../game/ui';
+import {
+  COAT_BREED,
+  DOG_ORIGIN_Y,
+  dogIdleKey,
+  dogPackEnabled,
+  dogScale,
+  ensureDogAnims,
+  preloadDogPack,
+} from '../v3/dogpack';
 
 const FLOOR_Y = 208;
 const PREV_X = 110; // dog preview centre
@@ -34,6 +43,10 @@ export class WardrobeScene extends Phaser.Scene {
 
   constructor() {
     super('Wardrobe');
+  }
+
+  preload(): void {
+    if (dogPackEnabled()) preloadDogPack(this);
   }
 
   create(): void {
@@ -71,6 +84,9 @@ export class WardrobeScene extends Phaser.Scene {
 
     // --- the model: Crumpet, wearing whatever is equipped ---
     const save = loadSave()!.save;
+    const usePack = dogPackEnabled();
+    const breed = COAT_BREED[save.coat];
+    if (usePack) ensureDogAnims(this);
     const lv = bondProgress(save.bondXp).level;
     uiText(
       this,
@@ -86,16 +102,27 @@ export class WardrobeScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(40);
 
-    const petTex = ensurePetTexture(this, save.coat);
     this.add
       .image(PREV_X, PREV_Y + 2, 'rug')
       .setScale(3)
       .setDepth(1);
-    this.add
-      .image(PREV_X, PREV_Y, petTex)
-      .setOrigin(0.5, 1)
-      .setScale(PREV_SCALE)
-      .setDepth(5);
+    if (usePack) {
+      // the pack dog is a side-view sprite; same on-screen body height as
+      // the old rig at PREV_SCALE, so the clothing anchors still land
+      const sprite = this.add
+        .sprite(PREV_X, PREV_Y, dogIdleKey(breed))
+        .setOrigin(0.5, DOG_ORIGIN_Y)
+        .setScale(dogScale(breed, PREV_SCALE / 4))
+        .setDepth(5);
+      sprite.play(dogIdleKey(breed), true);
+    } else {
+      const petTex = ensurePetTexture(this, save.coat);
+      this.add
+        .image(PREV_X, PREV_Y, petTex)
+        .setOrigin(0.5, 1)
+        .setScale(PREV_SCALE)
+        .setDepth(5);
+    }
 
     // --- slot tabs ---
     const slots: [Slot, string][] = [

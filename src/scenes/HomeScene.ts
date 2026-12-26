@@ -36,6 +36,14 @@ import {
   PARK_STEP_TO,
   TUT_STEPS,
 } from '../game/tutorial';
+import {
+  COAT_BREED,
+  dogIdleKey,
+  dogPackEnabled,
+  dogScale,
+  ensureDogAnims,
+  preloadDogPack,
+} from '../v3/dogpack';
 
 const FLOOR_Y = 208;
 const PET_HOME_X = 200;
@@ -90,6 +98,10 @@ export class HomeScene extends Phaser.Scene {
     super('Home');
   }
 
+  preload(): void {
+    if (dogPackEnabled()) preloadDogPack(this);
+  }
+
   create(): void {
     const loaded = loadSave();
     if (!loaded) {
@@ -107,7 +119,12 @@ export class HomeScene extends Phaser.Scene {
     sfx.startMusic('home');
 
     ensureAllTextures(this);
-    const petTex = ensurePetTexture(this, this.save.coat);
+    // #pack opts into the Ultimate Dog Pack rigs; plain launches keep the
+    // hand-built dog so the two styles stay comparable
+    const usePack = dogPackEnabled();
+    const breed = COAT_BREED[this.save.coat];
+    if (usePack) ensureDogAnims(this);
+    const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
     this.petTexKey = petTex;
 
     // --- room ---
@@ -229,7 +246,8 @@ export class HomeScene extends Phaser.Scene {
       PET_HOME_X,
       PET_HOME_Y,
       petTex,
-      4 * growthScale(this.save)
+      usePack ? dogScale(breed, growthScale(this.save)) : 4 * growthScale(this.save),
+      { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save.outfit);
     this.pet.img.setInteractive({ useHandCursor: true });
@@ -388,9 +406,14 @@ export class HomeScene extends Phaser.Scene {
 
     // A dozing loaf: eyes snuggly shut and the body squashed down onto the
     // bed, so he reads as lying down instead of standing at attention.
-    this.pet.img.setTexture(ensurePetSleepTexture(this, this.save.coat));
-    const lieS = this.pet.img.scaleX;
-    this.pet.img.setScale(lieS, lieS * 0.72);
+    // The animated rig has a proper dozing motion, so it just plays that.
+    if (this.pet.isAnimated) {
+      this.pet.setMotion('sleep');
+    } else {
+      this.pet.img.setTexture(ensurePetSleepTexture(this, this.save.coat));
+      const lieS = this.pet.img.scaleX;
+      this.pet.img.setScale(lieS, lieS * 0.72);
+    }
 
     // A proper nap: the sleep bar refills while Zzz floats by and little
     // dream bubbles drift over the bed — long enough to matter, never
@@ -484,7 +507,11 @@ export class HomeScene extends Phaser.Scene {
     dream.destroy();
 
     // eyes open and the loaf unfolds back onto his legs
-    this.pet.img.setTexture(this.petTexKey);
+    if (this.pet.isAnimated) {
+      this.pet.setMotion('idle');
+    } else {
+      this.pet.img.setTexture(this.petTexKey);
+    }
     this.pet.img.setScale(s);
 
     // wake up with a stretch
@@ -517,8 +544,16 @@ export class HomeScene extends Phaser.Scene {
     // the face at mouth height, shrunk a little so it reads as held in
     // the jaws rather than balanced on the chest
     if (this.carriedBall) {
-      const k = this.pet.img.scaleX / 4;
-      this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
+      if (this.pet.isAnimated) {
+        // the pack dog is side-on: the muzzle sits ahead of the frame
+        // centre and a little above the feet line, and it flips with him
+        const s = this.pet.img.scaleX;
+        const dir = this.pet.img.flipX ? 1 : -1;
+        this.carriedBall.setPosition(this.pet.img.x + dir * 15 * s, this.pet.y - 24 * s);
+      } else {
+        const k = this.pet.img.scaleX / 4;
+        this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
+      }
     }
 
     // bubble + fly follow the pet

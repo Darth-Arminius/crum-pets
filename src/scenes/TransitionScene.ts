@@ -2,6 +2,14 @@ import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { growthScale, loadSave, writeSave } from '../game/state';
 import { ensurePetTexture, fitCamera, PetController, uiText } from '../game/ui';
+import {
+  COAT_BREED,
+  dogIdleKey,
+  dogPackEnabled,
+  dogScale,
+  ensureDogAnims,
+  preloadDogPack,
+} from '../v3/dogpack';
 
 /**
  * The cozy walk between scenes: Crumpet trots left→right off to the park,
@@ -17,6 +25,10 @@ export class TransitionScene extends Phaser.Scene {
 
   init(data: { to?: string }): void {
     this.dest = data.to === 'Home' ? 'Home' : 'Park';
+  }
+
+  preload(): void {
+    if (dogPackEnabled()) preloadDogPack(this);
   }
 
   create(): void {
@@ -54,8 +66,18 @@ export class TransitionScene extends Phaser.Scene {
     // --- Crumpet, mid-trot ---
     const goingRight = this.dest === 'Park';
     const y = 260;
-    const tex = ensurePetTexture(this, save.coat);
-    this.pet = new PetController(this, goingRight ? -30 : 510, y, tex, 4 * growthScale(save));
+    const usePack = dogPackEnabled();
+    const breed = COAT_BREED[save.coat];
+    if (usePack) ensureDogAnims(this);
+    const tex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, save.coat);
+    this.pet = new PetController(
+      this,
+      goingRight ? -30 : 510,
+      y,
+      tex,
+      usePack ? dogScale(breed, growthScale(save)) : 4 * growthScale(save),
+      { animated: usePack, breed },
+    );
     this.pet.setOutfit(save.outfit);
     sfx.bark();
     void this.pet.walkTo(goingRight ? 510 : -30, y, 1700).then(() => {

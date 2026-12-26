@@ -98,7 +98,8 @@ export class StyleV3Scene extends Phaser.Scene {
     });
 
     // --- hero: a dachshund trotting back and forth, flipping to face ---
-    this.hero = this.add.sprite(60, 56, 'u_dachshund-1_walk').setOrigin(0.5, 50 / 56).setScale(1.4).play('u_dachshund-1_walk');
+    this.hero = this.add.sprite(60, 56, 'u_dachshund-1_walk').setOrigin(0.5, 50 / 56).setScale(1.4);
+    this.playIfReady(this.hero, 'u_dachshund-1_walk');
     uiText(this, 472, 8, 'walking', {
       fontFamily: 'monospace',
       fontSize: '9px',
@@ -113,11 +114,10 @@ export class StyleV3Scene extends Phaser.Scene {
     });
     ULTIMATE_BREEDS.forEach((breed, i) => {
       const x = 52 + i * 76;
-      this.add
-        .sprite(x, 148, `u_${breed.dir}_idle`)
-        .setOrigin(0.5, 50 / 56)
-        .setScale(1.1)
-        .play(`u_${breed.dir}_idle`);
+      this.playIfReady(
+        this.add.sprite(x, 148, `u_${breed.dir}_idle`).setOrigin(0.5, 50 / 56).setScale(1.1),
+        `u_${breed.dir}_idle`,
+      );
       uiText(this, x, 152, breed.label, {
         fontFamily: 'monospace',
         fontSize: '8px',
@@ -135,7 +135,7 @@ export class StyleV3Scene extends Phaser.Scene {
       const x = 52 + i * 76;
       const walking = i % 2 === 1;
       const key = walking ? `pw_${dog.dir}` : `p_${dog.dir}`;
-      this.add.sprite(x, 240, key).setOrigin(0.5, 1).setScale(0.65).play(key);
+      this.playIfReady(this.add.sprite(x, 240, key).setOrigin(0.5, 1).setScale(0.65), key);
       uiText(this, x, 244, dog.label, {
         fontFamily: 'monospace',
         fontSize: '8px',
@@ -195,12 +195,25 @@ export class StyleV3Scene extends Phaser.Scene {
     return Math.max(1, Math.floor(source.width / cell));
   }
 
+  /**
+   * Play an animation only once its strip is known good: a spritesheet
+   * that fails to load yields an empty animation, and playing that crashes
+   * the whole scene. The gallery should degrade, not die.
+   */
+  private playIfReady(sprite: Phaser.GameObjects.Image, key: string): void {
+    const anim = this.anims.get(key);
+    if (this.textures.exists(sprite.texture.key) && anim && anim.frames.length > 0) {
+      (sprite as Phaser.GameObjects.Sprite).play(key);
+    }
+  }
+
   update(_time: number, delta: number): void {
     // the hero trots across the wall strip, turning around at the edges
     this.hero.x += this.heroDir * delta * 0.045;
     if (this.hero.x > 430) this.heroDir = -1;
     if (this.hero.x < 50) this.heroDir = 1;
-    // the pack faces left; flip when walking right
-    this.hero.setFlipX(this.heroDir < 0);
+    // the pack art faces left; flip it when walking right so the dog
+    // always walks the way it faces
+    this.hero.setFlipX(this.heroDir > 0);
   }
 }
