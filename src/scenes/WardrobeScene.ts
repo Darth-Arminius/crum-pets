@@ -211,6 +211,7 @@ export class WardrobeScene extends Phaser.Scene {
           fontSize: '8px',
           color: unlocked ? '#5a4032' : '#b9a89a',
           wordWrap: { width: 52 },
+          align: 'center',
         }
       ).setOrigin(0.5, 0);
       this.gridLayer.add(label);

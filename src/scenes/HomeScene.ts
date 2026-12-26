@@ -17,6 +17,7 @@ import {
 import {
   BondHearts,
   ButtonIcon,
+  cuddleVisuals,
   ensureAllTextures,
   ensurePetSleepTexture,
   ensurePetTexture,
@@ -1067,72 +1068,7 @@ export class HomeScene extends Phaser.Scene {
       this.tutStep = 5;
       this.showTutStep();
     }
-    sfx.love();
-
-    const px = this.pet.x;
-    const py = this.pet.y;
-    const gs = this.pet.img.scaleX / 4; // growth factor: 0.55 puppy → 1 adult
-    const dogHalfW = (34 * this.pet.img.scaleX) / 2;
-    const armScale = 4.2 * gs;
-    const armW = 10 * armScale;
-    const armY = py - 24 * gs;
-
-    // eyes snuggly shut
-    this.pet.img.setTexture(ensurePetSleepTexture(this, this.save.coat));
-
-    // sleeves slide in from off-screen and wrap around him
-    const armL = this.add
-      .image(-40, armY, 'arm')
-      .setScale(armScale)
-      .setDepth(6)
-      .setAngle(-9);
-    const armR = this.add
-      .image(520, armY, 'arm')
-      .setScale(-armScale, armScale)
-      .setDepth(6)
-      .setAngle(9);
-    this.tweens.add({
-      targets: armL,
-      x: px - dogHalfW - armW / 2 + 16 * gs,
-      duration: 380,
-      ease: 'Back.easeOut',
-    });
-    this.tweens.add({
-      targets: armR,
-      x: px + dogHalfW + armW / 2 - 16 * gs,
-      duration: 380,
-      ease: 'Back.easeOut',
-    });
-
-    await this.wait(430);
-    this.pet.setWiggle(true);
-    this.pet.hearts(2);
-    sfx.cuddle();
-    await this.wait(1150);
-    this.pet.hearts(2);
-    sfx.love();
-    sfx.cuddle();
-    await this.wait(1150);
-
-    // let go — eyes open, sleeves withdraw
-    this.pet.setWiggle(false);
-    this.pet.img.setTexture(this.petTexKey);
-    this.tweens.add({
-      targets: armL,
-      x: -50,
-      duration: 320,
-      ease: 'Sine.easeIn',
-    });
-    this.tweens.add({
-      targets: armR,
-      x: 530,
-      duration: 320,
-      ease: 'Sine.easeIn',
-      onComplete: () => {
-        armL.destroy();
-        armR.destroy();
-      },
-    });
+    await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
     care(this.save, { love: 25 });
     this.pet.happy();
     this.refreshUI();

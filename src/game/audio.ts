@@ -33,6 +33,39 @@ type MusicMode = 'home' | 'park';
 /** Trimmed segment of a tape recording: start (s), length (s), gain boost. */
 type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
 
+/**
+ * AAC encoders pad their streams with a few ms of silence at each end; on a
+ * looping music buffer that padding reads as a hitch at the seam. Trim it
+ * back so the wrap point is clean audio into clean audio.
+ */
+function trimEdges(buf: AudioBuffer, ctx: BaseAudioContext): AudioBuffer {
+  const thr = 0.0005;
+  const chans: Float32Array[] = [];
+  for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+  const loud = (i: number): boolean => chans.some((ch) => Math.abs(ch[i]) > thr);
+  let start = 0;
+  let end = buf.length - 1;
+  for (let i = 0; i < buf.length; i += 8) {
+    if (loud(i)) {
+      start = Math.max(0, i - 64);
+      break;
+    }
+  }
+  for (let i = buf.length - 1; i >= 0; i -= 8) {
+    if (loud(i)) {
+      end = Math.min(buf.length - 1, i + 64);
+      break;
+    }
+  }
+  const len = end - start + 1;
+  if (len >= buf.length * 0.9) return buf;
+  const out = ctx.createBuffer(buf.numberOfChannels, len, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    out.getChannelData(c).set(chans[c].subarray(start, start + len));
+  }
+  return out;
+}
+
 class Sfx {
   /** bark.mp3 bursts repeat every ~5s; 25.9s is the loudest bark cluster. */
   private static readonly CLIPS: Record<'bark' | 'yip' | 'pant' | 'cuddle', ClipSpec> = {
@@ -69,6 +102,8 @@ class Sfx {
   private musicMode: MusicMode | null = null;
   private musicPlaying: { mode: MusicMode; src: AudioBufferSourceNode; gain: GainNode } | null =
     null;
+  /** Pending crossfade step for the looping music chain. */
+  private musicTimer: number | null = null;
 
   constructor() {
     // Kick the downloads off immediately; they're harmless without a gesture.
@@ -116,7 +151,7 @@ class Sfx {
     }
     if (!m) {
       // unmuted: live context, buffers decoding, requested track playing
-      if (ctx && ctx.state === 'suspended') void ctx.resume();
+      if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
       void this.decodeAll();
       this.beginMusicIfPending();
     }
@@ -129,11 +164,19 @@ class Sfx {
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : 1;
         this.master.connect(this.ctx.destination);
+        // Mobile browsers, the installed PWA especially, can leave the
+        // context asleep past the first gesture. Whenever it wakes, finish
+        // whatever was waiting on it: decoding and the music bed.
+        this.ctx.onstatechange = () => {
+          if (this.ctx?.state !== 'running') return;
+          void this.decodeAll();
+          this.beginMusicIfPending();
+        };
       } catch {
         return null;
       }
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
     return this.ctx;
   }
 
@@ -156,7 +199,7 @@ class Sfx {
   userGestured(): void {
     const ctx = this.ensure();
     if (!ctx) return;
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
     void this.decodeAll();
     this.beginMusicIfPending();
   }
@@ -172,7 +215,7 @@ class Sfx {
     // buffers not decoded yet — the decode chain starts the track when ready
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.loop = true;
+    // no hard loop=true: the wrap is crossfaded by the chain below
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, ctx.currentTime);
     g.gain.linearRampToValueAtTime(Sfx.MUSIC_VOL, ctx.currentTime + 0.8);
@@ -183,9 +226,75 @@ class Sfx {
     src.onended = () => {
       if (this.musicPlaying?.src === src) this.musicPlaying = null;
     };
+    this.scheduleMusicLoop(mode, src, g);
+  }
+
+  private clearMusicTimer(): void {
+    if (this.musicTimer !== null) {
+      window.clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  /**
+   * A hard loop leaves a seam every time the track wraps: the tail of the
+   * recording meets its intro. Instead, chain overlapping copies with a
+   * short crossfade so the wrap blends into itself.
+   */
+  private scheduleMusicLoop(
+    mode: MusicMode,
+    src: AudioBufferSourceNode,
+    gain: GainNode,
+  ): void {
+    this.clearMusicTimer();
+    const ctx = this.ctx;
+    const buf = this.musicBufs[mode];
+    const master = this.master;
+    if (!ctx || !buf || !master) return;
+    const xfade = 1.6;
+    const waitMs = Math.max(0, (buf.duration - xfade) * 1000 - 60);
+    this.musicTimer = window.setTimeout(() => {
+      this.musicTimer = null;
+      const cur = this.musicPlaying;
+      if (!cur || cur.src !== src) return; // stopped or switched scene
+      if (ctx.state !== 'running') {
+        // asleep (locked phone, backgrounded tab): try again later, the
+        // chain resumes with the context
+        this.scheduleMusicLoop(mode, src, gain);
+        return;
+      }
+      const buf2 = this.musicBufs[mode];
+      if (!buf2) return;
+      const t = ctx.currentTime + 0.02;
+      const src2 = ctx.createBufferSource();
+      src2.buffer = buf2;
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(Sfx.MUSIC_VOL, t + xfade);
+      src2.connect(g2);
+      g2.connect(master);
+      src2.start(t);
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0.0001, t + xfade);
+      const oldSrc = src;
+      const oldGain = gain;
+      window.setTimeout(() => {
+        try {
+          oldSrc.stop();
+        } catch {
+          // already stopped
+        }
+        oldSrc.disconnect();
+        oldGain.disconnect();
+      }, (xfade + 0.4) * 1000);
+      this.musicPlaying = { mode, src: src2, gain: g2 };
+      this.scheduleMusicLoop(mode, src2, g2);
+    }, waitMs);
   }
 
   private stopMusicSource(): void {
+    this.clearMusicTimer();
     const cur = this.musicPlaying;
     const ctx = this.ctx;
     if (!cur || !ctx) return;
@@ -210,7 +319,12 @@ class Sfx {
     if (!ctx || !this.fetches || this.decoding) return;
     this.decoding = this.fetches
       .then(() => this.decodeEverything(ctx))
-      .then(() => this.beginMusicIfPending());
+      .then(() => {
+        // clear the in-flight flag so a later miss (a clip that decoded to
+        // null, a context that started asleep) can decode again
+        this.decoding = null;
+        this.beginMusicIfPending();
+      });
   }
 
   private async decodeEverything(ctx: AudioContext): Promise<void> {
@@ -229,8 +343,8 @@ class Sfx {
       decode(this.raw.pant),
       decode(this.raw.pantfast),
     ]);
-    if (home) this.musicBufs.home = home;
-    if (park) this.musicBufs.park = park;
+    if (home) this.musicBufs.home = trimEdges(home, ctx);
+    if (park) this.musicBufs.park = trimEdges(park, ctx);
     if (dog) {
       this.clipBufs.bark = dog;
       this.clipBufs.yip = dog;

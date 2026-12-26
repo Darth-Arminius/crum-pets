@@ -13,6 +13,7 @@ import {
 import {
   BondHearts,
   ButtonIcon,
+  cuddleVisuals,
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
@@ -447,19 +448,21 @@ export class ParkScene extends Phaser.Scene {
     }
   }
 
-  private cuddle(): void {
+  private async cuddle(): Promise<void> {
     if (this.busy) return;
-    care(this.save, { love: 25 });
-    sfx.love();
-    sfx.cuddle(); // a slow contented pant under the blip
-    this.pet.hearts(3);
-    this.pet.happy();
-    this.refreshUI();
+    this.busy = true;
     // intro step 10: the park cuddle was the task
     if (this.tutStep === 9) {
       this.tutStep = 10;
       this.showTutStep();
     }
+    // the same cosy-sleeve cuddle as home, not a lonely boop
+    await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
+    care(this.save, { love: 25 });
+    this.pet.happy();
+    this.refreshUI();
+    await this.wait(340);
+    this.busy = false;
   }
 
   private goHome(): void {

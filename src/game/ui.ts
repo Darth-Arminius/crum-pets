@@ -260,8 +260,9 @@ export class NeedBars extends Phaser.GameObjects.Container {
 export type ButtonIcon = string | { texture: string; scale: number };
 
 /**
- * The bond meter: ten little hearts. A heart fills from the bottom as XP
- * accumulates toward the next level; full hearts are earned levels.
+ * The bond meter: ten little hearts, and full hearts equal the bond level
+ * exactly. The next heart fills from the bottom as XP accumulates toward
+ * that level, so ten full hearts land precisely at Bond level 10.
  */
 export class BondHearts extends Phaser.GameObjects.Container {
   private fills: Phaser.GameObjects.Image[] = [];
@@ -283,9 +284,9 @@ export class BondHearts extends Phaser.GameObjects.Container {
     const bp = bondProgress(xp);
     this.fills.forEach((fill, i) => {
       const lvl = i + 1;
-      if (lvl < bp.level || (lvl === bp.level && bp.frac >= 1)) {
+      if (lvl <= bp.level) {
         fill.setVisible(true).setCrop(0, 0, 8, 6);
-      } else if (lvl === bp.level && bp.frac > 0) {
+      } else if (lvl === bp.level + 1 && bp.frac > 0) {
         const h = Math.max(1, Math.round(6 * bp.frac));
         fill.setVisible(true).setCrop(0, 6 - h, 8, h);
       } else {
@@ -636,4 +637,84 @@ export class PetController {
       });
     }
   }
+}
+
+/**
+ * The big cuddle: eyes snuggly shut, cosy sleeves slide in from both sides
+ * of the screen and wrap around the pet while his head wiggles. Shared by
+ * the home and park scenes so a cuddle feels exactly the same anywhere.
+ * The caller keeps its own busy flag and care maths; this is the show.
+ */
+export async function cuddleVisuals(
+  scene: Phaser.Scene,
+  pet: PetController,
+  coat: string,
+  wait: (ms: number) => Promise<void>,
+): Promise<void> {
+  sfx.love();
+
+  const px = pet.x;
+  const py = pet.y;
+  const gs = pet.img.scaleX / 4; // growth factor: 0.55 puppy → 1 adult
+  const dogHalfW = (34 * pet.img.scaleX) / 2;
+  const armScale = 4.2 * gs;
+  const armW = 10 * armScale;
+  const armY = py - 24 * gs;
+
+  // eyes snuggly shut
+  pet.img.setTexture(ensurePetSleepTexture(scene, coat));
+
+  // sleeves slide in from off-screen and wrap around him
+  const armL = scene.add
+    .image(-40, armY, 'arm')
+    .setScale(armScale)
+    .setDepth(6)
+    .setAngle(-9);
+  const armR = scene.add
+    .image(520, armY, 'arm')
+    .setScale(-armScale, armScale)
+    .setDepth(6)
+    .setAngle(9);
+  scene.tweens.add({
+    targets: armL,
+    x: px - dogHalfW - armW / 2 + 16 * gs,
+    duration: 380,
+    ease: 'Back.easeOut',
+  });
+  scene.tweens.add({
+    targets: armR,
+    x: px + dogHalfW + armW / 2 - 16 * gs,
+    duration: 380,
+    ease: 'Back.easeOut',
+  });
+
+  await wait(430);
+  pet.setWiggle(true);
+  pet.hearts(2);
+  sfx.cuddle();
+  await wait(1150);
+  pet.hearts(2);
+  sfx.love();
+  sfx.cuddle();
+  await wait(1150);
+
+  // let go — eyes open, sleeves withdraw
+  pet.setWiggle(false);
+  pet.img.setTexture(ensurePetTexture(scene, coat));
+  scene.tweens.add({
+    targets: armL,
+    x: -50,
+    duration: 320,
+    ease: 'Sine.easeIn',
+  });
+  scene.tweens.add({
+    targets: armR,
+    x: 530,
+    duration: 320,
+    ease: 'Sine.easeIn',
+    onComplete: () => {
+      armL.destroy();
+      armR.destroy();
+    },
+  });
 }

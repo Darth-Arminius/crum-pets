@@ -94,6 +94,11 @@ setFavicon();
 // tap (and every tab-return) calls userGestured, which is idempotent: ensure
 // the context, resume it, keep decoding, begin the requested track if ready.
 window.addEventListener('pointerdown', () => sfx.userGestured());
+// Some mobile shells (the installed PWA especially) can swallow the very
+// first pointerdown before the page is live; touchend and keys get the same
+// idempotent retry hook so there is always a second door in.
+window.addEventListener('touchend', () => sfx.userGestured());
+window.addEventListener('keydown', () => sfx.userGestured());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') sfx.userGestured();
 });

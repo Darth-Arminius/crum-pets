@@ -105,7 +105,7 @@ export interface BondProgress {
 
 export function bondProgress(xp: number): BondProgress {
   let rem = xp;
-  let level = 1;
+  let level = 0;
   while (level < MAX_LEVEL && rem >= xpForNext(level)) {
     rem -= xpForNext(level);
     level++;
