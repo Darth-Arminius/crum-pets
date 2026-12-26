@@ -6,6 +6,7 @@ import { TransitionScene } from './scenes/TransitionScene';
 import { StyleGalleryScene } from './scenes/StyleGalleryScene';
 import { StyleTestScene } from './scenes/StyleTestScene';
 import { StyleV2Scene } from './scenes/StyleV2Scene';
+import { StyleV3Scene } from './scenes/StyleV3Scene';
 import { WardrobeScene } from './scenes/WardrobeScene';
 import { DecorateScene } from './scenes/DecorateScene';
 import { setFavicon } from './game/favicon';
@@ -28,7 +29,7 @@ const config: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   // The game boots into Adoption (or straight Home if a save exists).
-  // #test / #gallery / #v2 open the earlier art mockups for reference.
+  // #test / #gallery / #v2 / #v3 open the earlier art mockups for reference.
   scene:
     window.location.hash === '#gallery'
       ? [StyleGalleryScene]
@@ -36,7 +37,9 @@ const config: Phaser.Types.Core.GameConfig = {
         ? [StyleTestScene]
         : window.location.hash === '#v2'
           ? [StyleV2Scene]
-          : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene],
+          : window.location.hash === '#v3'
+            ? [StyleV3Scene]
+            : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).
