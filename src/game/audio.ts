@@ -7,10 +7,12 @@
  * sound while muted, and unmuting restores whatever was already playing.
  *
  * Assets (all CC0 1.0 / public domain, no attribution required):
- *  - home.m4a — WSOS "Rainy Day Quartet", 70 BPM mellow jazz (wsos.app/music)
- *  - park.m4a — WSOS "Bossa Lamp Light", 84 BPM sunny bossa, same producer,
- *    so the two tracks feel like a pair: home is slow and cosy, park is
- *    quicker and upbeat.
+ *  - home.m4a/2/3 — WSOS jazz trio: "Rainy Day Quartet", "Brushes at Dusk",
+ *    "Dusty Piano Daydream" (wsos.app/music). The home playlist plays them in
+ *    order and wraps, with quick crossfades, so no seam and no repetition.
+ *  - park.m4a/2/3 — WSOS bossa pair plus companions: "Bossa Lamp Light",
+ *    "Sea Glass Bossa", "Lagoon Postcard", same producer, so the park set is
+ *    quicker and upbeat: home is slow and cosy, park is lighter on its feet.
  *  - bark/pant/pantfast .mp3 — real dog recordings from the Internet Archive
  *    "Red Library: Animals Dogs" collection (USC/Sunset film-library tapes).
  *    The tapes are quiet and long, and some takes carry the handler's voice
@@ -22,13 +24,28 @@
  */
 
 import homeMusicUrl from '../assets/audio/home.m4a';
+import home2MusicUrl from '../assets/audio/home2.m4a';
+import home3MusicUrl from '../assets/audio/home3.m4a';
 import parkMusicUrl from '../assets/audio/park.m4a';
+import park2MusicUrl from '../assets/audio/park2.m4a';
+import park3MusicUrl from '../assets/audio/park3.m4a';
 import barkUrl from '../assets/audio/bark.mp3';
 import pantUrl from '../assets/audio/pant.mp3';
 import pantfastUrl from '../assets/audio/pantfast.mp3';
 
 type ToneOpts = { type?: OscillatorType; vol?: number; delay?: number; slide?: number };
 type MusicMode = 'home' | 'park';
+/** Every downloadable sound: the music playlist and the dog tape clips. */
+type RawKey =
+  | 'home'
+  | 'home2'
+  | 'home3'
+  | 'park'
+  | 'park2'
+  | 'park3'
+  | 'bark'
+  | 'pant'
+  | 'pantfast';
 
 /** Trimmed segment of a tape recording: start (s), length (s), gain boost. */
 type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
@@ -92,25 +109,31 @@ class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
 
-  private raw: Partial<Record<'home' | 'park' | 'bark' | 'pant' | 'pantfast', ArrayBuffer>> = {};
+  private raw: Partial<Record<RawKey, ArrayBuffer>> = {};
   private fetches: Promise<void> | null = null;
   private decoding: Promise<void> | null = null;
-  private musicBufs: Partial<Record<MusicMode, AudioBuffer>> = {};
+  /** Keys already decoded, so a retry never duplicates playlist tracks. */
+  private decoded: Set<RawKey> = new Set();
+  /** Bounded resume retries: some shells drop the first resume() call. */
+  private resumeTries = 0;
+  /** Each scene's playlist: tracks play in order, then the set repeats. */
+  private musicBufs: Partial<Record<MusicMode, AudioBuffer[]>> = {};
   private clipBufs: Partial<Record<'bark' | 'yip' | 'pant' | 'cuddle', AudioBuffer>> = {};
 
   /** The track the scenes asked for, and the source actually playing it. */
   private musicMode: MusicMode | null = null;
-  private musicPlaying: { mode: MusicMode; src: AudioBufferSourceNode; gain: GainNode } | null =
-    null;
+  private musicPlaying: {
+    mode: MusicMode;
+    src: AudioBufferSourceNode;
+    gain: GainNode;
+    track: number;
+  } | null = null;
   /** Pending crossfade step for the looping music chain. */
   private musicTimer: number | null = null;
 
   constructor() {
     // Kick the downloads off immediately; they're harmless without a gesture.
-    const grab = async (
-      key: 'home' | 'park' | 'bark' | 'pant' | 'pantfast',
-      url: string,
-    ): Promise<void> => {
+    const grab = async (key: RawKey, url: string): Promise<void> => {
       try {
         const r = await fetch(url);
         if (r.ok) this.raw[key] = await r.arrayBuffer();
@@ -120,7 +143,11 @@ class Sfx {
     };
     this.fetches = Promise.all([
       grab('home', homeMusicUrl),
+      grab('home2', home2MusicUrl),
+      grab('home3', home3MusicUrl),
       grab('park', parkMusicUrl),
+      grab('park2', park2MusicUrl),
+      grab('park3', park3MusicUrl),
       grab('bark', barkUrl),
       grab('pant', pantUrl),
       grab('pantfast', pantfastUrl),
@@ -169,6 +196,7 @@ class Sfx {
         // whatever was waiting on it: decoding and the music bed.
         this.ctx.onstatechange = () => {
           if (this.ctx?.state !== 'running') return;
+          this.resumeTries = 0;
           void this.decodeAll();
           this.beginMusicIfPending();
         };
@@ -176,8 +204,27 @@ class Sfx {
         return null;
       }
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => undefined);
+      this.kickResume();
+    }
     return this.ctx;
+  }
+
+  /**
+   * Some mobile shells (the installed PWA especially) drop the first
+   * resume() call: the context stays asleep until something else pokes it,
+   * which on a fresh app launch can feel like "no audio at all". Retry a
+   * few times with a short gap; once the context is running the counter
+   * resets and this stops.
+   */
+  private kickResume(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === 'running') return;
+    if (this.resumeTries >= 6) return;
+    this.resumeTries++;
+    void ctx.resume().catch(() => undefined);
+    window.setTimeout(() => this.kickResume(), 300);
   }
 
   /* ------------------------------ music ------------------------------ */
@@ -210,23 +257,22 @@ class Sfx {
 
   private beginMusic(mode: MusicMode): void {
     const ctx = this.ctx;
-    const buf = this.musicBufs[mode];
-    if (!ctx || !buf || !this.master || this.musicPlaying) return;
+    const bufs = this.musicBufs[mode];
+    if (!ctx || !bufs || bufs.length === 0 || !this.master || this.musicPlaying) return;
     // buffers not decoded yet — the decode chain starts the track when ready
     const src = ctx.createBufferSource();
-    src.buffer = buf;
-    // no hard loop=true: the wrap is crossfaded by the chain below
+    src.buffer = bufs[0];
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, ctx.currentTime);
     g.gain.linearRampToValueAtTime(Sfx.MUSIC_VOL, ctx.currentTime + 0.8);
     src.connect(g);
     g.connect(this.master);
     src.start();
-    this.musicPlaying = { mode, src, gain: g };
+    this.musicPlaying = { mode, src, gain: g, track: 0 };
     src.onended = () => {
       if (this.musicPlaying?.src === src) this.musicPlaying = null;
     };
-    this.scheduleMusicLoop(mode, src, g);
+    this.scheduleNextTrack(mode, src, g, 0);
   }
 
   private clearMusicTimer(): void {
@@ -237,22 +283,24 @@ class Sfx {
   }
 
   /**
-   * A hard loop leaves a seam every time the track wraps: the tail of the
-   * recording meets its intro. Instead, chain overlapping copies with a
-   * short crossfade so the wrap blends into itself.
+   * The playlist chain: a track fades out into the next one just before it
+   * ends, and after the last song the set wraps back to the first. Between
+   * songs there is a short crossfade; nowhere is there a hard seam, and no
+   * song repeats while it is still playing.
    */
-  private scheduleMusicLoop(
+  private scheduleNextTrack(
     mode: MusicMode,
     src: AudioBufferSourceNode,
     gain: GainNode,
+    track: number,
   ): void {
     this.clearMusicTimer();
     const ctx = this.ctx;
-    const buf = this.musicBufs[mode];
+    const bufs = this.musicBufs[mode];
     const master = this.master;
-    if (!ctx || !buf || !master) return;
+    if (!ctx || !bufs || bufs.length === 0 || !master) return;
     const xfade = 1.6;
-    const waitMs = Math.max(0, (buf.duration - xfade) * 1000 - 60);
+    const waitMs = Math.max(0, (bufs[track].duration - xfade) * 1000 - 60);
     this.musicTimer = window.setTimeout(() => {
       this.musicTimer = null;
       const cur = this.musicPlaying;
@@ -260,14 +308,15 @@ class Sfx {
       if (ctx.state !== 'running') {
         // asleep (locked phone, backgrounded tab): try again later, the
         // chain resumes with the context
-        this.scheduleMusicLoop(mode, src, gain);
+        this.scheduleNextTrack(mode, src, gain, track);
         return;
       }
-      const buf2 = this.musicBufs[mode];
-      if (!buf2) return;
+      const nowBufs = this.musicBufs[mode];
+      if (!nowBufs || nowBufs.length === 0) return;
+      const nextTrack = (track + 1) % nowBufs.length;
       const t = ctx.currentTime + 0.02;
       const src2 = ctx.createBufferSource();
-      src2.buffer = buf2;
+      src2.buffer = nowBufs[nextTrack];
       const g2 = ctx.createGain();
       g2.gain.setValueAtTime(0.0001, t);
       g2.gain.linearRampToValueAtTime(Sfx.MUSIC_VOL, t + xfade);
@@ -288,8 +337,8 @@ class Sfx {
         oldSrc.disconnect();
         oldGain.disconnect();
       }, (xfade + 0.4) * 1000);
-      this.musicPlaying = { mode, src: src2, gain: g2 };
-      this.scheduleMusicLoop(mode, src2, g2);
+      this.musicPlaying = { mode, src: src2, gain: g2, track: nextTrack };
+      this.scheduleNextTrack(mode, src2, g2, nextTrack);
     }, waitMs);
   }
 
@@ -328,29 +377,53 @@ class Sfx {
   }
 
   private async decodeEverything(ctx: AudioContext): Promise<void> {
-    const decode = async (raw: ArrayBuffer | undefined): Promise<AudioBuffer | null> => {
-      if (!raw) return null;
+    const decode = async (key: RawKey): Promise<AudioBuffer | null> => {
+      const raw = this.raw[key];
+      if (!raw || this.decoded.has(key)) return null;
       try {
-        return await ctx.decodeAudioData(raw);
+        const buf = await ctx.decodeAudioData(raw);
+        this.decoded.add(key);
+        return buf;
       } catch {
         return null;
       }
     };
+    // wave one: the first track of each set plus the dog clips, so the bed
+    // and the sounds can start while the companions are still decoding
     const [home, park, dog, pant, pantfast] = await Promise.all([
-      decode(this.raw.home),
-      decode(this.raw.park),
-      decode(this.raw.bark),
-      decode(this.raw.pant),
-      decode(this.raw.pantfast),
+      decode('home'),
+      decode('park'),
+      decode('bark'),
+      decode('pant'),
+      decode('pantfast'),
     ]);
-    if (home) this.musicBufs.home = trimEdges(home, ctx);
-    if (park) this.musicBufs.park = trimEdges(park, ctx);
+    if (home) this.musicBufs.home = [trimEdges(home, ctx)];
+    if (park) this.musicBufs.park = [trimEdges(park, ctx)];
     if (dog) {
       this.clipBufs.bark = dog;
       this.clipBufs.yip = dog;
     }
     if (pant) this.clipBufs.pant = pant;
     if (pantfast) this.clipBufs.cuddle = pantfast;
+    this.beginMusicIfPending();
+    // wave two: the companions, appended to the playlists; the chain picks
+    // them up at the next wrap, so a slow decode never delays the first note
+    const [home2, home3, park2, park3] = await Promise.all([
+      decode('home2'),
+      decode('home3'),
+      decode('park2'),
+      decode('park3'),
+    ]);
+    const push = (mode: MusicMode, buf: AudioBuffer | null): void => {
+      if (!buf) return;
+      const list = this.musicBufs[mode] ?? [];
+      list.push(trimEdges(buf, ctx));
+      this.musicBufs[mode] = list;
+    };
+    push('home', home2);
+    push('home', home3);
+    push('park', park2);
+    push('park', park3);
   }
 
   /* ---------------------------- dog sounds ---------------------------- */

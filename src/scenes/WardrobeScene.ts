@@ -199,23 +199,43 @@ export class WardrobeScene extends Phaser.Scene {
 
       // uiText, not add.text: high-res zoom-matched rasterisation like the
       // rest of the UI (raw text at 8px went blurry on desktop). Long names
-      // wrap inside the cell so they never touch the frame; the label is
-      // top-anchored so one or two lines both sit inside the box.
-      const label = uiText(
-        this,
-        cx,
-        cy + 10,
-        unlocked ? item.label : `Lv ${item.level}`,
-        {
+      // wrap inside the cell so they never touch the frame. The wrap is done
+      // by hand and every line gets its own centred Text: Phaser's wordWrap
+      // align only centres lines within the longest line's width, which
+      // reads as left-aligned. One line, one origin-0.5 Text, always centred.
+      const color = unlocked ? '#5a4032' : '#b9a89a';
+      const lines = this.wrapLabel(unlocked ? item.label : `Lv ${item.level}`, 52);
+      lines.forEach((ln, i) => {
+        const label = uiText(this, cx, cy + 10 + i * 10, ln, {
           fontFamily: 'monospace',
           fontSize: '8px',
-          color: unlocked ? '#5a4032' : '#b9a89a',
-          wordWrap: { width: 52 },
-          align: 'center',
-        }
-      ).setOrigin(0.5, 0);
-      this.gridLayer.add(label);
+          color,
+        }).setOrigin(0.5, 0);
+        this.gridLayer.add(label);
+      });
     });
+  }
+
+  /** Word-wrap a label to at most maxW pixels, breaking between words. */
+  private wrapLabel(text: string, maxW: number): string[] {
+    const probe = uiText(this, -999, -999, '', {
+      fontFamily: 'monospace',
+      fontSize: '8px',
+    });
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && probe.setText(next).width > maxW) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push(line);
+    probe.destroy();
+    return lines;
   }
 
   private flashLock(level: number): void {
