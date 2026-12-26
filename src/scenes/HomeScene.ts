@@ -853,10 +853,12 @@ export class HomeScene extends Phaser.Scene {
       FLOOR_Y + 30,
       290
     );
+    // depth 9: above the pet (5) and every clothing layer (up to 8), so a
+    // collar or hat never paints over the ball mid-carry
     const ball = this.add
       .image(this.pet.x + dir * 12, this.pet.y - 34, 'ball')
       .setScale(2.5)
-      .setDepth(6);
+      .setDepth(9);
     const x0 = ball.x;
     const y0 = ball.y;
     const arc = 50 + Math.abs(landX - x0) * 0.22;

@@ -578,10 +578,11 @@ export class PetController {
     });
   }
 
-  hearts(n = 3): void {
+  /** Pixel hearts, in whichever colour suits the moment. */
+  hearts(n = 3, tex = 'heart'): void {
     for (let i = 0; i < n; i++) {
       const heart = this.scene.add
-        .image(this.baseX + Phaser.Math.Between(-26, 26), this.baseY - 60 - i * 10, 'heart')
+        .image(this.baseX + Phaser.Math.Between(-26, 26), this.baseY - 60 - i * 10, tex)
         .setScale(3)
         .setDepth(30)
         .setAlpha(0);

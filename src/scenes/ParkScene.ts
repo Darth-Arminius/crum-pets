@@ -261,7 +261,9 @@ export class ParkScene extends Phaser.Scene {
     const dir = this.pet.x > 240 ? -1 : 1;
     const landX = Phaser.Math.Clamp(this.pet.x + dir * Phaser.Math.Between(140, 210), 36, 444);
     const landY = Phaser.Math.Clamp(PET_Y + Phaser.Math.Between(-26, 14), 130, 290);
-    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(2.5).setDepth(6);
+    // depth 9: above the pet (5) and every clothing layer (up to 8), so a
+    // collar or hat never paints over the ball mid-carry
+    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(2.5).setDepth(9);
     const x0 = ball.x;
     const y0 = ball.y;
     const arc = 70 + Math.abs(landX - x0) * 0.25;
@@ -480,7 +482,8 @@ export class ParkScene extends Phaser.Scene {
 
     care(this.save, { social: 25, play: 15 });
     this.pet.sparkles(4, 'icon_puff', 0xd8cfc4);
-    this.pet.hearts(2);
+    // social fulfilment gets the yellow hearts, matching the bar's colour
+    this.pet.hearts(2, 'heart_yellow');
     this.pet.happy();
     this.refreshUI();
     this.busy = false;
