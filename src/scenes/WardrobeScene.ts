@@ -210,6 +210,10 @@ export class WardrobeScene extends Phaser.Scene {
           fontFamily: 'monospace',
           fontSize: '8px',
           color,
+          // breathing room under the glyphs: some browsers rasterise the
+          // monospace 'j' descender past Phaser's text metrics, and without
+          // this padding the bottom of the hook gets cropped
+          padding: { bottom: 2 },
         }).setOrigin(0.5, 0);
         this.gridLayer.add(label);
       });

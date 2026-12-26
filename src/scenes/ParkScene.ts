@@ -209,10 +209,14 @@ export class ParkScene extends Phaser.Scene {
     this.pet.update(time);
     decayOnline(this.save, delta);
 
-    // the ball rides along at Crumpet's mouth during a fetch
+    // the ball rides along at Crumpet's muzzle during a fetch: centred on
+    // the face at mouth height, and shrunk a little so it reads as held in
+    // the jaws rather than balanced on the chest
     if (this.carriedBall) {
-      const mouthY = this.pet.y - 22 * (this.pet.img.scaleX / 4);
-      this.carriedBall.setPosition(this.pet.img.x + 14, mouthY);
+      // the park rig is the 25-row dachshund: muzzle and nose sit ~12.5
+      // rows above the feet, so that is where the ball rides
+      const k = this.pet.img.scaleX / 4;
+      this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
     }
 
     // neighbourhood friends idle-bob, just like Crumpet does
@@ -280,6 +284,20 @@ export class ParkScene extends Phaser.Scene {
     await this.wait(650);
     await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 1200);
     sfx.yip();
+    // lift the ball from the grass up to his mouth first, so the pickup
+    // reads as jaws closing round it rather than a paw-carry teleport
+    const k = this.pet.img.scaleX / 4;
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: ball,
+        x: this.pet.img.x + 2 * k,
+        y: this.pet.y - 50 * k,
+        scale: 1.7,
+        duration: 180,
+        ease: 'Quad.easeOut',
+        onComplete: () => resolve(),
+      });
+    });
     this.carriedBall = ball;
     this.pet.happy();
     await this.pet.walkTo(PET_X, PET_Y, 1200);
@@ -291,6 +309,7 @@ export class ParkScene extends Phaser.Scene {
       x: ball.x + 16,
       y: ball.y + 6,
       angle: 120,
+      scale: 2.5,
       duration: 240,
       ease: 'Bounce.easeOut',
       onComplete: () => {
@@ -378,14 +397,38 @@ export class ParkScene extends Phaser.Scene {
     this.busy = true;
     this.save.dirt = Math.min(100, this.save.dirt + 6);
     sfx.bark(); // "hey!" — and off they go
-    // join the pack at pack size — the neighbours are little horizon dogs,
-    // he shouldn't loom over them like a mastiff
-    void this.pet.setScaleUniform(1.6, 450);
 
     const cx = 240;
     const cy = 196;
     const rx = 118;
     const ry = 26;
+    // join the pack on the move: trot to the head of the formation while
+    // shrinking to pack size, the neighbours trotting to their spots in the
+    // same window — the same trick as meeting a friend, so there is no giant
+    // shrinking in place before the run begins
+    const join = 700;
+    void this.pet.walkTo(cx + rx, cy, join);
+    await this.pet.setScaleUniform(1.6, join);
+    await Promise.all(
+      this.friends.map((f, i) => {
+        const a = -(i + 1) * (Math.PI / 2);
+        return new Promise<void>((resolve) => {
+          this.tweens.add({
+            targets: f.img,
+            x: cx + rx * Math.cos(a),
+            duration: join,
+            ease: 'Sine.easeInOut',
+          });
+          this.tweens.add({
+            targets: f,
+            baseY: cy + ry * Math.sin(a),
+            duration: join,
+            ease: 'Sine.easeInOut',
+            onComplete: () => resolve(),
+          });
+        });
+      }),
+    );
     const LAPS = 2.5;
     const t = { a: 0 };
     // i = 0 is Crumpet, then the friends trailing a quarter-turn behind

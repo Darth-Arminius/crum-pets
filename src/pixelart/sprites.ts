@@ -190,15 +190,19 @@ const BED: SpriteGrid = [
   '......bbbbbbbbbbbbbbbb......',
 ];
 
-/** Food bowl 12x4: stubby red dish with kibble heaped on top. */
+/**
+ * Food bowl 12x4: stubby red dish, kibble filled to the brim. The full and
+ * empty dishes share one silhouette (the kibble only recolours the top row)
+ * so the bowl never appears to change size between states.
+ */
 const BOWL_FOOD: SpriteGrid = [
-  '..KKKKKKKK..',
+  '.KKKKKKKKKK.',
   '.FFFFFFFFFF.',
   '.FFFFFFFFFF.',
   '..FFFFFFFF..',
 ];
 
-/** Same dish, freshly emptied — no kibble heap. */
+/** Same dish, freshly emptied — no kibble. */
 const BOWL_FOOD_EMPTY: SpriteGrid = [
   '.FFFFFFFFFF.',
   '.FFFFFFFFFF.',
@@ -206,9 +210,9 @@ const BOWL_FOOD_EMPTY: SpriteGrid = [
   '..FFFFFFFF..',
 ];
 
-/** Water bowl 12x4: stubby blue dish with water. */
+/** Water bowl 12x4: stubby blue dish, water filled to the brim. */
 const BOWL_WATER: SpriteGrid = [
-  '..qqqqqqqq..',
+  '.qqqqqqqqqq.',
   '.uuuuuuuuuu.',
   '.uuuuuuuuuu.',
   '..uuuuuuuu..',
