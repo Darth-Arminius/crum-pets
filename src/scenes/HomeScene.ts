@@ -513,10 +513,12 @@ export class HomeScene extends Phaser.Scene {
     this.pet.update(time);
     decayOnline(this.save, delta);
 
-    // the ball rides along at Crumpet's mouth during a fetch
+    // the ball rides along at Crumpet's mouth during a fetch: centred on
+    // the face at mouth height, shrunk a little so it reads as held in
+    // the jaws rather than balanced on the chest
     if (this.carriedBall) {
-      const mouthY = this.pet.y - 22 * (this.pet.img.scaleX / 4);
-      this.carriedBall.setPosition(this.pet.img.x + 14, mouthY);
+      const k = this.pet.img.scaleX / 4;
+      this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
     }
 
     // bubble + fly follow the pet
@@ -890,6 +892,20 @@ export class HomeScene extends Phaser.Scene {
       900
     );
     sfx.yip();
+    // lift the ball up to his mouth first, so the pickup reads as jaws
+    // closing round it rather than a paw-carry teleport
+    const k = this.pet.img.scaleX / 4;
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: ball,
+        x: this.pet.img.x + 2 * k,
+        y: this.pet.y - 50 * k,
+        scale: 1.7,
+        duration: 180,
+        ease: 'Quad.easeOut',
+        onComplete: () => resolve(),
+      });
+    });
     this.carriedBall = ball; // pinned to his mouth while he trots home
     this.pet.happy();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
@@ -902,6 +918,7 @@ export class HomeScene extends Phaser.Scene {
       x: ball.x + 16,
       y: ball.y + 6,
       angle: 120,
+      scale: 2.5,
       duration: 240,
       ease: 'Bounce.easeOut',
       onComplete: () => {
