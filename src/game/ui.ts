@@ -159,6 +159,10 @@ export function fitCamera(scene: Phaser.Scene): void {
 /** Register every base sprite texture (idempotent, global texture manager). */
 export function ensureAllTextures(scene: Phaser.Scene): void {
   for (const [key, grid] of Object.entries(SPRITES)) {
+    // The side-on (_pk) pieces are registered by ensureWardrobeTextures with
+    // the dog's outline and per-item palette. Skip them here so this raw pass
+    // does not win the idempotence race and flatten the outline away.
+    if (key.endsWith('_pk')) continue;
     addSprite(scene, key, grid, PALETTE);
   }
   // dimmed copy of the heart for empty bond pips
@@ -354,6 +358,19 @@ export interface PetRigOpts {
  */
 const MOTION_SHIFT: Record<string, Partial<Record<'hat' | 'jumper' | 'collar', number>>> = {
   sleep: { hat: 8.6, jumper: 2.9, collar: 3.6 },
+};
+
+/**
+ * Per-frame vertical bob, in pack-frame pixels, positive = body raised. The
+ * pack bakes a 1px rise into every other frame of the idle/walk cycle (and a
+ * bigger bounce into run), while the clothes are anchored to the feet, so the
+ * overlays have to rise and fall with the body or they lag a pixel behind.
+ * Index is the sprite's current animation frame (0-7).
+ */
+const BOB: Record<string, number[]> = {
+  idle: [0, 0, 1, 1, 0, 0, 1, 1],
+  walk: [0, 0, 1, 1, 0, 0, 1, 1],
+  run: [3, 2, 0, -1, 0, 0, 1, 3],
 };
 
 export class PetController {
@@ -583,7 +600,12 @@ export class PetController {
       // back), so the clothes slide down with him instead of floating
       const shift = this.animated ? (MOTION_SHIFT[this.motion]?.[slot] ?? 0) : 0;
       const ox = anchor[0] * flip * sx * rigK;
-      const oy = (anchor[1] + shift) * sy * rigK;
+      // the baked-in bob lifts the body a pixel every other frame; the clothes
+      // ride along (bob is in frame px, converted to the anchor's old-dog px)
+      const bob = this.animated
+        ? BOB[this.motion]?.[Number((this.img as Phaser.GameObjects.Sprite).frame.name)] ?? 0
+        : 0;
+      const oy = (anchor[1] + shift - bob / rigK) * sy * rigK;
       img
         .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
         .setScale(sx * rigK * size, sy * rigK * size)

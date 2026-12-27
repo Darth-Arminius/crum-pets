@@ -590,30 +590,26 @@ export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
   '...xxxxxxxxxx...',
 ];
 
-/** Side-on collar: a neck band seen edge-on, tag dangling under the throat. 3x9 */
+/**
+ * Side-on collar: a short band hugging the throat under the jaw with a small
+ * tag hanging off it. Kept wide-and-squat (not a long dangling strip) so it
+ * reads as a collar and never climbs up into the ears. 7x5
+ */
 export const ACC_COLLAR_RED_PK: SpriteGrid = [
-  'FFF',
-  'FFF',
-  'FFF',
-  'FFx',
-  'FFx',
-  'FFx',
-  'FFx',
-  '.y.',
-  '.y.',
+  '.FFFFF.',
+  'FFFFFFF',
+  'FFxxxFF',
+  '...y...',
+  '...y...',
 ];
 
-/** Side-on blue collar: same band, white bone tag. 3x9 */
+/** Side-on blue collar: same short band, white bone tag. 7x5 */
 export const ACC_COLLAR_BLUE_PK: SpriteGrid = [
-  'uuu',
-  'uuu',
-  'uuu',
-  'uux',
-  'uux',
-  'uux',
-  'uux',
-  '.W.',
-  '.W.',
+  '.uuuuu.',
+  'uuuuuuu',
+  'uuxxxuu',
+  '...W...',
+  '...W...',
 ];
 
 /** Side-on Santa hat: cone with shaded underside, trim and pompom. 10x5 */
