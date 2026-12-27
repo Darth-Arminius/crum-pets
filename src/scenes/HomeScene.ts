@@ -374,7 +374,7 @@ export class HomeScene extends Phaser.Scene {
     // himself); these three stay as buttons.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'icon_wash', scale: 2 }, 'Wash', () => this.wash()],
-      [{ texture: 'ball', scale: 2 }, 'Play', () => this.play()],
+      [{ texture: 'ball', scale: 1 }, 'Play', () => this.play()],
       [{ texture: 'icon_tree', scale: 2 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
@@ -485,7 +485,7 @@ export class HomeScene extends Phaser.Scene {
 
     const dream = this.add
       .image(BED_X + 34, BED_Y - 70, dreamTex[0])
-      .setScale(2)
+      .setScale(dreamTex[0] === 'ball' ? 1 : 2)
       .setAlpha(0)
       .setDepth(30);
     const dreamTimer = this.time.addEvent({
@@ -495,6 +495,7 @@ export class HomeScene extends Phaser.Scene {
         dreamIdx = (dreamIdx + 1) % dreamTex.length;
         dream
           .setTexture(dreamTex[dreamIdx])
+          .setScale(dreamTex[dreamIdx] === 'ball' ? 1 : 2)
           .setAlpha(0.95)
           .setY(BED_Y - 70);
         this.tweens.add({
@@ -614,7 +615,9 @@ export class HomeScene extends Phaser.Scene {
 
     const low = lowestNeed(this.save.needs);
     if (low) {
-      this.bubble.setTexture(NEED_ICONS[low.key]).setVisible(true);
+      const tex = NEED_ICONS[low.key];
+      // the ball is a 16x16 grid: it halved so it sits with the 8x8 icons
+      this.bubble.setTexture(tex).setScale(tex === 'ball' ? 1 : 2).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
@@ -956,7 +959,7 @@ export class HomeScene extends Phaser.Scene {
     // collar or hat never paints over the ball mid-carry
     const ball = this.add
       .image(this.pet.x + dir * 12, this.pet.y - 34, 'ball')
-      .setScale(2.5)
+      .setScale(1)
       .setDepth(9);
     const x0 = ball.x;
     const y0 = ball.y;
@@ -1097,10 +1100,16 @@ export class HomeScene extends Phaser.Scene {
    * unclickable: no skipping ahead to the park before step 8, no washing
    * before step 14. Mute and save stay live throughout.
    */
-  private tutBlocked(what: 'wash' | 'play' | 'park' | 'bed' | 'side'): boolean {
+  private tutBlocked(
+    what: 'feed' | 'water' | 'wash' | 'play' | 'park' | 'bed' | 'side',
+  ): boolean {
     if (this.save.tutorialDone || this.tutStep < 0) return false;
     const s = this.tutStep;
     switch (what) {
+      case 'feed':
+        return s < 2;
+      case 'water':
+        return s < 3;
       case 'wash':
         return s < 13;
       case 'play':
@@ -1159,6 +1168,10 @@ export class HomeScene extends Phaser.Scene {
     this.setGate(this.bedImg, this.tutBlocked('bed'));
     this.setGate(this.chest, this.tutBlocked('side'));
     this.setGate(this.decorBtn, this.tutBlocked('side'));
+    // the bowls follow the tour too: the food bowl wakes at its step, the
+    // water bowl only when the tour asks for water
+    this.setGate(this.foodBowl, this.tutBlocked('feed'));
+    this.setGate(this.waterBowl, this.tutBlocked('water'));
   }
 
   private showTutStep(): void {
@@ -1194,12 +1207,12 @@ export class HomeScene extends Phaser.Scene {
     // a pulsing icon over whatever the step asks for
     const targets: Record<
       number,
-      { tex: string; x: number; y: number; follow: boolean }
+      { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
       2: { tex: 'icon_feed', x: 64, y: 230, follow: false },
       3: { tex: 'icon_water', x: 116, y: 236, follow: false },
       4: { tex: 'heart', x: 0, y: 0, follow: true },
-      6: { tex: 'ball', x: 240, y: 272, follow: false },
+      6: { tex: 'ball', x: 240, y: 272, follow: false, scale: 1 },
       7: { tex: 'icon_tree', x: 305, y: 272, follow: false },
       13: { tex: 'icon_wash', x: 175, y: 272, follow: false },
       14: { tex: 'icon_sleep', x: 396, y: 204, follow: false },

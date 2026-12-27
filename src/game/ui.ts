@@ -263,7 +263,11 @@ export class NeedBars extends Phaser.GameObjects.Container {
     NEED_ORDER.forEach((k, i) => {
       const meta = NEED_META[k];
       const bx = i * SLOT_W;
-      const icon = scene.add.image(bx + 6, 4, NEED_ICONS[k]).setOrigin(0.5);
+      const icon = scene.add
+        .image(bx + 6, 4, NEED_ICONS[k])
+        .setOrigin(0.5)
+        // the ball is a 16x16 grid: halved so it matches the 8x8 icons
+        .setScale(NEED_ICONS[k] === 'ball' ? 0.5 : 1);
       const bg = scene.add
         .rectangle(bx + 15, 1, BAR_W, BAR_H, 0x000000, 0.18)
         .setOrigin(0, 0)

@@ -247,7 +247,7 @@ export class ParkScene extends Phaser.Scene {
     // shows a heart or a bone). Fetch and Home stay as buttons — two of
     // them, centred on 240.
     const actions: [ButtonIcon, string, () => void][] = [
-      [{ texture: 'ball', scale: 2 }, 'Fetch', () => this.fetch()],
+      [{ texture: 'ball', scale: 1 }, 'Fetch', () => this.fetch()],
       [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
@@ -333,7 +333,9 @@ export class ParkScene extends Phaser.Scene {
     this.hearts.update(this.save.bondXp);
     const low = lowestNeed(this.save.needs);
     if (low) {
-      this.bubble.setTexture(NEED_ICONS[low.key]).setVisible(true);
+      const tex = NEED_ICONS[low.key];
+      // the ball is a 16x16 grid: it halved so it sits with the 8x8 icons
+      this.bubble.setTexture(tex).setScale(tex === 'ball' ? 1 : 2).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
@@ -353,7 +355,7 @@ export class ParkScene extends Phaser.Scene {
     const landY = Phaser.Math.Clamp(PET_Y + Phaser.Math.Between(-26, 14), 130, 290);
     // depth 9: above the pet (5) and every clothing layer (up to 8), so a
     // collar or hat never paints over the ball mid-carry
-    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(2.5).setDepth(9);
+    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(1).setDepth(9);
     const x0 = ball.x;
     const y0 = ball.y;
     const arc = 70 + Math.abs(landX - x0) * 0.25;
@@ -699,9 +701,9 @@ export class ParkScene extends Phaser.Scene {
 
     const targets: Record<
       number,
-      { tex: string; x: number; y: number; follow: boolean }
+      { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
-      8: { tex: 'ball', x: 201, y: 272, follow: false },
+      8: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
       9: { tex: 'heart', x: 0, y: 0, follow: true },
       10: { tex: 'heart_yellow', x: 188, y: 116, follow: false },
       11: { tex: 'icon_bone', x: 262, y: 128, follow: false },

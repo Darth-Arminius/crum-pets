@@ -234,16 +234,19 @@ export function drawTutDialog(
 /** The pulsing icon that points at whatever the current step asks for. */
 export function addTutHighlight(
   scene: Phaser.Scene,
-  target: { tex: string; x: number; y: number; follow: boolean },
+  target: { tex: string; x: number; y: number; follow: boolean; scale?: number },
 ): {
   img: Phaser.GameObjects.Image;
   follow: boolean;
   tween: Phaser.Tweens.Tween;
 } {
-  const img = scene.add.image(target.x, target.y, target.tex).setScale(2).setDepth(60);
+  // textures are mostly 8x8, so 2x is the house size; the 16x16 ball asks
+  // for 1x to land at the same footprint
+  const s = target.scale ?? 2;
+  const img = scene.add.image(target.x, target.y, target.tex).setScale(s).setDepth(60);
   const tween = scene.tweens.add({
     targets: img,
-    scale: 2.5,
+    scale: s * 1.25,
     duration: 420,
     yoyo: true,
     repeat: -1,

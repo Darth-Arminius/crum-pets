@@ -535,14 +535,27 @@ const FLOWER: SpriteGrid = [
 ];
 
 /** Ball 8x8 for fetch play. */
+/**
+ * Ball 16x16 for fetch play: a shaded rubber toy with a specular
+ * highlight, a light-coral seam and a shadowed lower-right rim.
+ */
 const BALL: SpriteGrid = [
-  '..FFFF..',
-  '.FWWFFF.',
-  '.FWWFFF.',
-  '.FFFFFF.',
-  '.FFFFFF.',
-  '.FWWFFF.',
-  '..FFFF..',
+  '.......FF.......',
+  '....FFFFFFFF....',
+  '...FHHFFFFFFF...',
+  '..FHHWHFFFXFFF..',
+  '.FFHWWWHFFXFFFF.',
+  '.FFHWWHHFFFXFFF.',
+  '.FFHHHHFFFFXFFZ.',
+  'FFFFFFFFFFFXFFZZ',
+  'FFFFFFFFFFFXFFZx',
+  '.FFFFFFFFFFXFFZ.',
+  '.FFFFFFFFFFXFFx.',
+  '.FFFFFFFFFXFFZx.',
+  '..FFFFFFFFXFZx..',
+  '...FFFFFFFFZx...',
+  '....FFZZZZxx....',
+  '.......Zx.......',
 ];
 
 /** Wash sponge 8x6: sunny yellow with squeeze holes and a sudsy base. */
