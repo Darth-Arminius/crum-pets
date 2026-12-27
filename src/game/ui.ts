@@ -263,8 +263,12 @@ export class NeedBars extends Phaser.GameObjects.Container {
     NEED_ORDER.forEach((k, i) => {
       const meta = NEED_META[k];
       const bx = i * SLOT_W;
+      // the heart grids carry a few blank rows under the tip, so they sit a
+      // pixel lower than the other icons to line up with the bar's centre
+      const iconY =
+        NEED_ICONS[k] === 'heart' || NEED_ICONS[k] === 'heart_yellow' ? 5 : 4;
       const icon = scene.add
-        .image(bx + 6, 4, NEED_ICONS[k])
+        .image(bx + 6, iconY, NEED_ICONS[k])
         .setOrigin(0.5)
         // every need icon is a 16x16 grid now, halved to keep the old
         // 8x8-at-2x footprint
