@@ -9,7 +9,7 @@ import {
 } from './wardrobe';
 import { outfitPlacement } from './outfit';
 import { sfx } from './audio';
-import { DOG_BODIES, DOG_ORIGIN_Y } from '../v3/dogpack';
+import { DOG_BODIES, DOG_FRAME, DOG_ORIGIN_Y } from '../v3/dogpack';
 import { fxBurst, packFxAnimKey } from '../v3/packfx';
 import {
   MAX_LEVEL,
@@ -541,6 +541,34 @@ export class PetController {
   /** True when this pet is an animated Ultimate-pack sprite. */
   get isAnimated(): boolean {
     return this.animated;
+  }
+
+  /**
+   * Make him clickable with a hit box that hugs the body. The 56px pack
+   * frame is mostly transparent margin, so a full-frame hit box steals
+   * clicks meant for whatever rests nearby, the fetch ball in particular.
+   */
+  setBodyInteractive(): void {
+    if (!this.animated) {
+      this.img.setInteractive({ useHandCursor: true });
+      return;
+    }
+    // hit areas are frame-local: the 56x56 frame runs 0..56 both ways, his
+    // feet sit on row 50 and the measured body box is centred on it, so
+    // the body spans (56-w)/2..(56+w)/2 across and 50-h..50 down. A few
+    // pixels of slack keep him easy to boop.
+    const body = DOG_BODIES[this.breed];
+    const pad = 4;
+    this.img.setInteractive({
+      useHandCursor: true,
+      hitArea: new Phaser.Geom.Rectangle(
+        (DOG_FRAME - body.w) / 2 - pad,
+        50 - body.h - pad,
+        body.w + pad * 2,
+        body.h + pad * 2,
+      ),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    });
   }
 
   /** Switch motion (animated rigs only); one-shots replay from frame 0. */

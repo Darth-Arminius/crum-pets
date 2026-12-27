@@ -387,7 +387,7 @@ export class HomeScene extends Phaser.Scene {
           this.busy = false;
         });
     }
-    this.pet.img.setInteractive({ useHandCursor: true });
+    this.pet.setBodyInteractive();
     this.pet.img.on('pointerdown', () => {
       this.cuddle();
     });

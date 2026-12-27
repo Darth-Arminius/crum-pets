@@ -56,9 +56,10 @@ const PET_Y = 262;
 // points the way home and doubles as the Home button
 const SIGN_X = 30;
 const SIGN_Y = 206;
-// the fetch ball lives in the world too: it rests on the grass a little to
-// the right of his usual spot, and clicking it starts a game
-const BALL_X = 200;
+// the fetch ball lives in the world too: it rests on the grass clear of his
+// usual spot, and clicking it starts a game. Far enough right that even the
+// big dogs' tails never overlap it
+const BALL_X = 222;
 const BALL_Y = PET_Y - 8;
 
 /**
@@ -77,6 +78,7 @@ export class ParkScene extends Phaser.Scene {
   private hintFriend!: Phaser.GameObjects.Image;
   private hintPlay!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
+  private hintBall!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
   private friends: {
@@ -283,8 +285,18 @@ export class ParkScene extends Phaser.Scene {
     // usual spot, clickable to start a game. At the end of a fetch it comes
     // back to rest here again, ready for the next round.
     this.ball = this.add.image(BALL_X, BALL_Y, 'ball').setScale(1).setDepth(4);
-    this.ball.setInteractive({ useHandCursor: true });
+    // a padded frame-local hit box: the ball is only 16px, and a target a
+    // touch bigger than it reads far better, on mouse and on glass
+    this.ball.setInteractive({
+      useHandCursor: true,
+      hitArea: new Phaser.Geom.Rectangle(-10, -10, 36, 36),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+    });
     this.ball.on('pointerdown', () => void this.fetch());
+    // the same hover promise as everywhere else: a little ball bobbing over
+    // it while the pointer rests on it, a touch smaller than the ball itself
+    this.hintBall = this.add.image(0, 0, 'ball').setScale(0.65).setDepth(30).setVisible(false);
+    hover(this.ball, this.hintBall, BALL_X, BALL_Y - 22);
 
     // --- Crumpet! ---
     // arriving at the park: he starts just off the left edge and trots in to
@@ -302,7 +314,7 @@ export class ParkScene extends Phaser.Scene {
     // to his right, so he faces the field, not the fence
     if (usePack) this.pet.setFacing(1);
     void this.pet.walkTo(PET_X, PET_Y, 1300);
-    this.pet.img.setInteractive({ useHandCursor: true });
+    this.pet.setBodyInteractive();
     this.pet.img.on('pointerdown', () => this.cuddle());
     // same cue as home: a heart pops over him while the pointer rests on him
     this.pet.img.on('pointerover', () => this.hintPet.setVisible(true));
