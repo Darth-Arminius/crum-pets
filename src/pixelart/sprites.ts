@@ -66,8 +66,10 @@ export const PALETTE: Palette = {
   Z: '#b04a4a', // coral shade (empty food bowl interior)
   U: '#a7cdf2', // light blue (water bowl rim highlight)
   J: '#3e639e', // blue shade (empty water bowl interior)
-  r: '#b05a6a', // rose (fern pot)
-  Q: '#8a4150', // rose shade (fern pot)
+  r: '#b05a6a', // rose (fern pot, t-shirt icon)
+  Q: '#8a4150', // rose shade (fern pot, t-shirt icon)
+  M: '#c1841c', // deep gold (moon and sparkle icon shading)
+  e: '#6b4226', // dark brown (icon shading: tree trunk, fly body)
 };
 
 /**
@@ -833,167 +835,340 @@ const ZZZ: SpriteGrid = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Chunky 8x8 action icons — one uniform icon language for all the    */
-/* buttons, crisp at 2x instead of clipped emoji glyphs.              */
+/* Chunky 16x16 action icons — one uniform icon language for all the    */
+/* buttons, drawn with the same highlights and shadows as the rest of   */
+/* the art, then halved on screen to keep the old 8x8-at-2x footprint.  */
 /* ------------------------------------------------------------------ */
 
-/** Feed: kibble heaped in a red dish. */
+/**
+ * Feed 16x16: a shaded red bowl (light rim, shadowed lower-right, like the
+ * room's own bowls) with kibble mounded over the rim and a few pieces
+ * still falling in.
+ */
 const ICON_FEED: SpriteGrid = [
-  '........',
-  '..KKKK..',
-  '.KKKKKK.',
-  'FFFFFFFF',
-  '.FFFFFF.',
-  '..FFFF..',
-  '...FF...',
-  '........',
+  '................',
+  '................',
+  '................',
+  '....KK....KK....',
+  '....KK....KK....',
+  '.....KK..KK.....',
+  '................',
+  '..KKDKKKKKKDKK..',
+  '.XXXXXXXXXXXXXX.',
+  '.XFFFFFFFFFFFFZ.',
+  '..XFFFFFFFFFFFZ.',
+  '...XFFFFFFFFZ...',
+  '....XFFFFFFZ....',
+  '....ZZZZZZZZ....',
+  '................',
+  '................',
 ];
 
-/** Water: a droplet with a shine pixel. */
+/**
+ * Water 16x16: a fat droplet with a pale shine streak down the left,
+ * a white glint and a deep-blue shadowed right rim.
+ */
 const ICON_WATER: SpriteGrid = [
-  '...uu...',
-  '..uuuu..',
-  '..uuuu..',
-  '.uWuuuu.',
-  '.uuuuuu.',
-  '.uuuuuu.',
-  '..uuuu..',
-  '........',
+  '................',
+  '.......uu.......',
+  '.......uu.......',
+  '......uUuu......',
+  '......uUuu......',
+  '.....uWUuuu.....',
+  '....uUUuuuuu....',
+  '....uUUuuuuuJ...',
+  '...uUUuuuuuuJ...',
+  '...uUUuuuuuuuJ..',
+  '...uUUuuuuuuuJ..',
+  '...uUUuuuuuuJJ..',
+  '....uuuuuuuJJJ..',
+  '.....uuuuuJJJ...',
+  '......uuuJJ.....',
+  '................',
 ];
 
-/** Wash: two soap bubbles. */
+/**
+ * Wash 16x16: three soap bubbles of different sizes, each with a white
+ * glint and a shadowed underside, drifting up and to the right.
+ */
 const ICON_WASH: SpriteGrid = [
-  '..qq....',
-  '.qWWq...',
-  '.qWWq...',
-  '..qq....',
-  '.....q..',
-  '....qWq.',
-  '....qWq.',
-  '.....q..',
+  '................',
+  '................',
+  '................',
+  '...........qqq..',
+  '..........qqqqq.',
+  '..........qWqqq.',
+  '....qqq...qqqqJ.',
+  '...qqqqq...qqq..',
+  '..qWWqqqq.......',
+  '..qWqqqqq.......',
+  '.qqqqqqqqq......',
+  '..qqqqqqJ.q.....',
+  '..qqqqqJJqqq....',
+  '...qqqqJ..q.....',
+  '....qqq.........',
+  '................',
 ];
 
-/** Sleep: a crescent moon. */
+/**
+ * Sleep 16x16: a fat crescent moon, gold with a pale shine on the upper
+ * left, a deep-gold shadow curling under the right, and two tiny stars.
+ */
 const ICON_SLEEP: SpriteGrid = [
-  '..YYY...',
-  '.YY.....',
-  'YY......',
-  'YY......',
-  'YY......',
-  '.YY.....',
-  '..YYY...',
-  '........',
+  '................',
+  '................',
+  '......YYYY......',
+  '....YYYYYY..W...',
+  '...yYYYY..W.W...',
+  '..yYYYY...W.....',
+  '..yYYY..........',
+  '.yYYY...........',
+  '.YYYYY..........',
+  '.YYYY...........',
+  '..YYYM.....W....',
+  '..YYYMM..W.W....',
+  '...YYYMM...W....',
+  '....YYYYMM......',
+  '......YYYY......',
+  '................',
 ];
 
-/** Park: a little deep-green tree. */
+/**
+ * Park 16x16: a round little tree, deep-green canopy with a leaf-green
+ * shine on the upper left and a shaded lower-right, on a dark-brown
+ * trunk with splayed roots.
+ */
 const ICON_TREE: SpriteGrid = [
-  '..vvvv..',
-  '.vvVVvv.',
-  'vvvvvvvv',
-  'vvVvvvvv',
-  '.vvvvvv.',
-  '...tt...',
-  '...tt...',
-  '..tttt..',
+  '................',
+  '.....vvvvvv.....',
+  '...vggvvvvvvv...',
+  '..vggvvvvvvvvv..',
+  '..vggvvvvvvvvv..',
+  '..vvvvvvvvvvvV..',
+  '..vvvvvvvvvvVV..',
+  '...vvvvvvvvVV...',
+  '....vvvvvvVV....',
+  '.....vvvvvv.....',
+  '.......tt.......',
+  '.......tt.......',
+  '.......te.......',
+  '.......te.......',
+  '......tttt......',
+  '................',
 ];
 
-/** Adopt / home: a little house with a red door. */
+/**
+ * Adopt / home 16x16: a little house, red roof with a pale shine on the
+ * left slope and a shadowed right, tan walls, a red door with a white
+ * knob, standing on a soft ground shadow.
+ */
 const ICON_HOUSE: SpriteGrid = [
-  '...FF...',
-  '..FFFF..',
-  '.FFFFFF.',
-  'FFFFFFFF',
-  '.LLLLLL.',
-  '.LLFFLL.',
-  '.LLFFLL.',
-  '.LLLLLL.',
+  '................',
+  '.......FF.......',
+  '......FFFF......',
+  '.....XFFFFF.....',
+  '....XXFFFFFF....',
+  '...XXFFFFFFFZ...',
+  '..XXFFFFFFFFZZ..',
+  '...LLLLLLLLSS...',
+  '...LLLLLLLLSS...',
+  '...LLLFFFFLSS...',
+  '...LLLFFFWLSS...',
+  '...LLLFFFFLSS...',
+  '...LLLFFFFLSS...',
+  '...LLLFFFFLSS...',
+  '..SSSSSSSSSSSS..',
+  '................',
 ];
 
-/** Save: a floppy disk (notch top-right, shutter, white label). */
+/**
+ * Save 16x16: a floppy disk, blue body with a pale left edge and a shaded
+ * right, the notched top-right corner, a dark shutter up top and a white
+ * label with two lines of writing.
+ */
 const ICON_SAVE: SpriteGrid = [
-  'uuuuuu.u',
-  'uEEEEEEu',
-  'uEuuuuEu',
-  'uEEEEEEu',
-  'uuuuuuuu',
-  'uWWWWWWu',
-  'uWWWWWWu',
-  'uuuuuuuu',
+  '................',
+  '.uuuEEEEEEEu....',
+  '.uuuEEEEEEuuu...',
+  '.uuuEEEEEEuuuuu.',
+  '.UuuuuuuuuuuuuJ.',
+  '.UuuuuuuuuuuuuJ.',
+  '.UuuuuuuuuuuuuJ.',
+  '.UuuuuuuuuuuuuJ.',
+  '.UuuWWWWWWWWuuJ.',
+  '.UuuWWWWWWWWuuJ.',
+  '.UuuWSSSSSSWuuJ.',
+  '.UuuWWWWWWWWuuJ.',
+  '.UuuWSSSSSSWuuJ.',
+  '.UuuWWWWWWWWuuJ.',
+  '.UuuuuuuuuuuuuJ.',
+  '................',
 ];
 
-/** Decorate: an artist's palette with paint dots and a thumb hole. */
+/**
+ * Decorate 16x16: an artist's palette, warm tan with a pale shine on the
+ * left and a shaded right, four paint blobs and a thumb hole.
+ */
 const ICON_PALETTE: SpriteGrid = [
-  '..nnnn..',
-  '.nFYgun.',
-  'nnnnnnnn',
-  'nnnnnnnn',
-  'nnn..nnn',
-  '.nnnnnn.',
-  '..nnnn..',
-  '........',
+  '................',
+  '................',
+  '...nnnnnnnnnn...',
+  '..nnnnnnnnnnnn..',
+  '.nnnFFnuunggnn..',
+  '.nnnFFnuunggnn..',
+  '.nnnnnnnnnnnnnn.',
+  '.nhnnnnnnnnnnnn.',
+  '.nhnnnnnnnnnnSS.',
+  '.nhnnn....nnnSS.',
+  '.nhnnn....nnSS..',
+  '.nnnnn....nnSS..',
+  '..nnnnnnnnnSS...',
+  '...nnnnnnnSS....',
+  '................',
+  '................',
 ];
 
-/** Play: a dog bone, dark tan so it reads on the cream buttons. */
+/**
+ * Play 16x16: a dog bone, warm tan with a bright specular top edge and a
+ * shaded underside, so it reads on the cream buttons.
+ */
 const ICON_BONE: SpriteGrid = [
-  '........',
-  '.DD..DD.',
-  'DDDDDDDD',
-  'DDDDDDDD',
-  '.DD..DD.',
-  '........',
-  '........',
-  '........',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '.BBB........BBB.',
+  '.BBBBBBBBBBBBBB.',
+  '...DDDDDDDDDD...',
+  '...DDDDDDDDDD...',
+  '.DDDDDDDDDDDDDD.',
+  '.ttt........ttt.',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
 ];
 
-/** Sound on: a little speaker with one sound-wave arc. */
+/**
+ * Sound on 16x16: a little near-black speaker with a warm highlight on its
+ * box, sending out two pale-blue sound-wave arcs.
+ */
 const ICON_SOUND_ON: SpriteGrid = [
-  '...E....',
-  '..EE....',
-  '.EEE.W..',
-  'EEEE..W.',
-  'EEEE..W.',
-  '.EEE.W..',
-  '..EE....',
-  '...E....',
+  '................',
+  '................',
+  '................',
+  '.......EE.......',
+  '......EEE.......',
+  '.....EEEE...u...',
+  '..jEEEEEE.u..u..',
+  '..jEEEEEE..u.u..',
+  '..jEEEEEE..u.u..',
+  '..jEEEEEE.u..u..',
+  '.....EEEE...u...',
+  '......EEE.......',
+  '.......EE.......',
+  '................',
+  '................',
+  '................',
 ];
 
-/** Sound off: the same speaker crossed out with an X. */
+/** Sound off: the same speaker, waves crossed out with a red X. */
 const ICON_SOUND_OFF: SpriteGrid = [
-  '...E....',
-  '..EE....',
-  '.EEEW..W',
-  'EEEE.WW.',
-  'EEEE.WW.',
-  '.EEEW..W',
-  '..EE....',
-  '...E....',
+  '................',
+  '................',
+  '................',
+  '.......EE.......',
+  '......EEE.......',
+  '.....EEEE..F..F.',
+  '..jEEEEEE.F.F...',
+  '..jEEEEEE...F...',
+  '..jEEEEEE...F...',
+  '..jEEEEEE.F.F...',
+  '.....EEEE..F..F.',
+  '......EEE.......',
+  '.......EE.......',
+  '................',
+  '................',
+  '................',
 ];
 
-/** Four-point sparkle: clean, happy, freshly washed. 7x7 */
+/**
+ * Four-point sparkle 16x16: clean, happy, freshly washed. Sunny-gold arms
+ * with a white core, a deep-gold shadow under the lower-right arm, plus a
+ * couple of stray glints.
+ */
 const ICON_SPARKLE: SpriteGrid = [
-  '...y...',
-  '...y...',
-  '..yyy..',
-  'yyyWyyy',
-  '..yyy..',
-  '...y...',
-  '...y...',
+  '................',
+  '.......yy.......',
+  '..y....yy.......',
+  '......yyyy......',
+  '......yyyy......',
+  '.....yyWWyy.....',
+  '....yyWWWWyy....',
+  '.yyWWWWWWWWWWyy.',
+  '.yyWWWWWWWWWWyy.',
+  '....yyWWWWMM....',
+  '.....yyWWMM.....',
+  '......yyyy......',
+  '......yyyy..W...',
+  '.......yy.......',
+  '.......yy.......',
+  '................',
 ];
 
-/** A tiny fly: the dirt reminder. 5x4 */
+/**
+ * A tiny fly 10x8: the dirt reminder. White wings up, kibble-brown body
+ * with a dark-brown underside.
+ */
 const ICON_FLY: SpriteGrid = [
-  'W...W',
-  '.KKK.',
-  'WKKKW',
-  '..K..',
+  '.W......W.',
+  '.WW....WW.',
+  '...KKKK...',
+  '..KKKKKK..',
+  '..KKeeKK..',
+  '...eeee...',
+  '..........',
+  '..........',
 ];
 
-/** Dust puff: kicked up by trotting paws. Tinted at the call site. 6x4 */
+/**
+ * Dust puff 12x8: kicked up by trotting paws. Cream-tinged at the call
+ * site, with a slightly deeper belly so the puff keeps its volume.
+ */
 const ICON_PUFF: SpriteGrid = [
-  '.WW...',
-  'WWWW.W',
-  'WWWWWW',
-  '.WWWW.',
+  '...WW.WW....',
+  '..WWWWWWWW..',
+  '.WWWWWWWWWW.',
+  'WWWWWWWWWWWW',
+  'WWWWWWWWWWWW',
+  '.WWmmmmmmWW.',
+  '..mmmmmmmm..',
+  '............',
+];
+
+/**
+ * Wardrobe 16x16: a rose t-shirt, the hover hint over the chest of
+ * drawers — pale shine on the left, shaded right and hem, tiny collar.
+ */
+const ICON_SHIRT: SpriteGrid = [
+  '................',
+  '....rrrQQrrr....',
+  '..rrrrrrrrrrrr..',
+  '.rrrrrrrrrrrrrr.',
+  '.rrQQrrrrrrrrQQ.',
+  '....PrrrrrrQ....',
+  '....PrrrrrrQ....',
+  '....PrrrrrrQ....',
+  '....PrrrrrrQ....',
+  '....PrrrrrrQ....',
+  '....PrrrrrrQ....',
+  '....PrrrrrQQ....',
+  '....QQQQQQQQ....',
+  '................',
+  '................',
+  '................',
 ];
 
 /**
@@ -1153,6 +1328,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_sparkle: ICON_SPARKLE,
   icon_fly: ICON_FLY,
   icon_puff: ICON_PUFF,
+  icon_shirt: ICON_SHIRT,
   dirt: DIRT,
   zzz: ZZZ,
   dog_idle: DOG_IDLE,

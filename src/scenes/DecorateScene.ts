@@ -165,7 +165,7 @@ export class DecorateScene extends Phaser.Scene {
       263,
       84,
       28,
-      { texture: 'icon_save', scale: 2 },
+      { texture: 'icon_save', scale: 1 },
       'Confirm',
       () => {
         writeSave(loadSave()!.save);

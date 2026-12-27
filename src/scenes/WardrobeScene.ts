@@ -194,7 +194,7 @@ export class WardrobeScene extends Phaser.Scene {
       300,
       70,
       30,
-      { texture: 'icon_house', scale: 2 },
+      { texture: 'icon_house', scale: 1 },
       'Back',
       () => {
         writeSave(loadSave()!.save);

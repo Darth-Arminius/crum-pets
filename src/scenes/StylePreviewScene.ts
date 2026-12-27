@@ -180,14 +180,14 @@ export class StylePreviewScene extends Phaser.Scene {
 
   private buildUi(): Phaser.GameObjects.Container {
     const c = this.add.container(0, 0);
-    // Left: what the game draws today, chunky rects and 8x8 icons.
+    // Left: what the game draws today, chunky rects and 16x16 icons.
     c.add(this.caption(10, 30, 'Today:', ROSE));
     const bg = this.add.rectangle(75, 66, 62, 32, 0xfffaf2, 0.95).setStrokeStyle(2, 0x7a5c49);
     c.add(bg);
-    c.add(this.add.image(75, 60, 'icon_house').setScale(2));
+    c.add(this.add.image(75, 60, 'icon_house').setScale(1));
     c.add(this.caption(75, 76, 'Home').setOrigin(0.5, 0.5));
     // A need bar, approximate but same shapes as NeedBars in game/ui.ts.
-    c.add(this.add.image(24, 108, 'icon_feed').setScale(2));
+    c.add(this.add.image(24, 108, 'icon_feed').setScale(1));
     c.add(this.add.rectangle(70, 108, 44, 8, 0xe8ddd0).setStrokeStyle(1, 0x7a5c49));
     c.add(this.add.rectangle(50, 108, 28, 6, 0xb05a6a).setOrigin(0, 0.5));
     // Bond hearts, same textures as BondHearts.
@@ -196,7 +196,7 @@ export class StylePreviewScene extends Phaser.Scene {
       if (i < 3) c.add(this.add.image(24 + i * 16, 136, 'heart').setScale(1.5));
     }
     c.add(this.caption(10, 156, 'Rect buttons, drawn bars,'));
-    c.add(this.caption(10, 166, '8x8 pixel icons.'));
+    c.add(this.caption(10, 166, '16x16 pixel icons.'));
     // Right: the pack's UI pieces at native size, two palettes.
     UI_PALETTES.forEach((p, row) => {
       const y0 = 30 + row * 138;
@@ -227,9 +227,9 @@ export class StylePreviewScene extends Phaser.Scene {
 
   private buildIcons(): Phaser.GameObjects.Container {
     const c = this.add.container(0, 0);
-    c.add(this.caption(10, 30, 'Today: 8x8 chunky, drawn in code (3x):', ROSE));
+    c.add(this.caption(10, 30, 'Today: 16x16, shaded (2x):', ROSE));
     CURRENT_ICONS.forEach((tex, i) => {
-      c.add(this.add.image(20 + i * 38, 52, tex).setScale(3));
+      c.add(this.add.image(20 + i * 38, 52, tex).setScale(2));
     });
     c.add(this.caption(10, 84, 'Pack: 24x24, honey-kennel (1x):', ROSE));
     PACK_ICONS.forEach((icon, i) => {
@@ -242,7 +242,7 @@ export class StylePreviewScene extends Phaser.Scene {
     });
     c.add(this.caption(10, 216, 'The pack has no water, tree, save, palette or sound icon,'));
     c.add(this.caption(10, 226, 'so a swap means redrawing those in its style, or keeping'));
-    c.add(this.caption(10, 236, 'our 8x8 set and borrowing only where it overlaps.'));
+    c.add(this.caption(10, 236, 'our 16x16 set and borrowing only where it overlaps.'));
     c.add(this.caption(10, 252, 'Overlap today: house, sleep, bone, spark(sparkle),', ROSE));
     c.add(this.caption(10, 262, 'wash(brush), feed(bowl/treat).', ROSE));
     return c;
@@ -276,7 +276,7 @@ export class StylePreviewScene extends Phaser.Scene {
     c.add(this.caption(10, 126, 'Mint palette, and what we draw today (heart, sparkle):', ROSE));
     playFx('pk_fx_mint_heart_hop', 30, 162);
     playFx('pk_fx_mint_sparkle', 108, 162);
-    c.add(this.add.image(180, 162, 'icon_sparkle').setScale(3));
+    c.add(this.add.image(180, 162, 'icon_sparkle').setScale(2));
     c.add(this.add.image(216, 162, 'heart').setScale(2));
     c.add(this.caption(168, 186, 'sparkle'));
     c.add(this.caption(208, 186, 'heart'));

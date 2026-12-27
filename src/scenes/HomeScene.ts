@@ -78,6 +78,7 @@ export class HomeScene extends Phaser.Scene {
   private hintFood!: Phaser.GameObjects.Image;
   private hintWater!: Phaser.GameObjects.Image;
   private hintBed!: Phaser.GameObjects.Image;
+  private hintShirt!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Image | null = null;
   private saveBtn!: Phaser.GameObjects.Image;
@@ -227,17 +228,24 @@ export class HomeScene extends Phaser.Scene {
     // hover hints: a little icon pops over whatever you can poke
     this.hintFood = this.add
       .image(64, 230, 'icon_feed')
-      .setScale(2)
+      .setScale(1)
       .setDepth(30)
       .setVisible(false);
     this.hintWater = this.add
       .image(116, 236, 'icon_water')
-      .setScale(2)
+      .setScale(1)
       .setDepth(30)
       .setVisible(false);
     this.hintBed = this.add
       .image(396, 204, 'icon_sleep')
-      .setScale(2)
+      .setScale(1)
+      .setDepth(30)
+      .setVisible(false);
+    // the chest opens the wardrobe: a rose t-shirt pops over it on hover,
+    // tucked beside the chest so the fern on top never blocks it
+    this.hintShirt = this.add
+      .image(112, 194, 'icon_shirt')
+      .setScale(1)
       .setDepth(30)
       .setVisible(false);
     this.hintPet = this.add
@@ -255,6 +263,7 @@ export class HomeScene extends Phaser.Scene {
     hover(this.foodBowl, this.hintFood);
     hover(this.waterBowl, this.hintWater);
     hover(this.bedImg, this.hintBed);
+    hover(this.chest, this.hintShirt);
 
     // --- Crumpet! ---
     this.pet = new PetController(
@@ -334,13 +343,13 @@ export class HomeScene extends Phaser.Scene {
     const decorY = touch ? 77 : 55;
 
     // mute toggle: right end of the need-bar row, vertically centred on it
-    new MuteToggle(this, 477, muteY, uiScale);
+    new MuteToggle(this, 477, muteY, uiScale / 2);
 
     // save-code transfer panel (copy/paste, fully static). Pixel icon, not
     // emoji: Windows emoji glyphs overflow the text canvas and crop at high uiRes.
     this.saveBtn = this.add
       .image(477, saveY, 'icon_save')
-      .setScale(uiScale)
+      .setScale(uiScale / 2)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
@@ -352,7 +361,7 @@ export class HomeScene extends Phaser.Scene {
     // decorate: walls, floors and rugs (pixel icon, see saveBtn note)
     this.decorBtn = this.add
       .image(477, decorY, 'icon_palette')
-      .setScale(uiScale)
+      .setScale(uiScale / 2)
       .setOrigin(1, 0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
@@ -375,9 +384,9 @@ export class HomeScene extends Phaser.Scene {
     // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
     // himself); these three stay as buttons.
     const actions: [ButtonIcon, string, () => void][] = [
-      [{ texture: 'icon_wash', scale: 2 }, 'Wash', () => this.wash()],
+      [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
       [{ texture: 'ball', scale: 1 }, 'Play', () => this.play()],
-      [{ texture: 'icon_tree', scale: 2 }, 'Park', () => this.goPark()],
+      [{ texture: 'icon_tree', scale: 1 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
       const btn = makeButton(this, 175 + i * 65, 300, 62, 32, icon, label, fn);
@@ -487,7 +496,9 @@ export class HomeScene extends Phaser.Scene {
 
     const dream = this.add
       .image(BED_X + 34, BED_Y - 70, dreamTex[0])
-      .setScale(dreamTex[0] === 'ball' ? 1 : 2)
+      // the 16x16 icons sit at native scale; the little hearts and the
+      // flower still wear their 2x
+      .setScale(dreamTex[0] === 'heart' || dreamTex[0] === 'flower' ? 2 : 1)
       .setAlpha(0)
       .setDepth(30);
     const dreamTimer = this.time.addEvent({
@@ -497,7 +508,11 @@ export class HomeScene extends Phaser.Scene {
         dreamIdx = (dreamIdx + 1) % dreamTex.length;
         dream
           .setTexture(dreamTex[dreamIdx])
-          .setScale(dreamTex[dreamIdx] === 'ball' ? 1 : 2)
+          .setScale(
+            dreamTex[dreamIdx] === 'heart' || dreamTex[dreamIdx] === 'flower'
+              ? 2
+              : 1,
+          )
           .setAlpha(0.95)
           .setY(BED_Y - 70);
         this.tweens.add({
@@ -618,15 +633,19 @@ export class HomeScene extends Phaser.Scene {
     const low = lowestNeed(this.save.needs);
     if (low) {
       const tex = NEED_ICONS[low.key];
-      // the ball is a 16x16 grid: it halved so it sits with the 8x8 icons
-      this.bubble.setTexture(tex).setScale(tex === 'ball' ? 1 : 2).setVisible(true);
+      // the 16x16 icons and the ball sit at 1x; the little hearts keep 2x
+      this.bubble
+        .setTexture(tex)
+        .setScale(tex === 'heart' || tex === 'heart_yellow' ? 2 : 1)
+        .setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
 
     const dirty = this.save.dirt > DIRT_VISIBLE;
     if (dirty && !this.fly) {
-      this.fly = this.add.image(0, 0, 'icon_fly').setScale(3).setDepth(30);
+      // the fly is a 10x8 grid now: 1.5x keeps its old on-screen size
+      this.fly = this.add.image(0, 0, 'icon_fly').setScale(1.5).setDepth(30);
     } else if (!dirty && this.fly) {
       this.fly.destroy();
       this.fly = null;
@@ -1219,13 +1238,13 @@ export class HomeScene extends Phaser.Scene {
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
-      2: { tex: 'icon_feed', x: 64, y: 230, follow: false },
-      3: { tex: 'icon_water', x: 116, y: 236, follow: false },
+      2: { tex: 'icon_feed', x: 64, y: 230, follow: false, scale: 1 },
+      3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true },
       6: { tex: 'ball', x: 240, y: 272, follow: false, scale: 1 },
-      7: { tex: 'icon_tree', x: 305, y: 272, follow: false },
-      13: { tex: 'icon_wash', x: 175, y: 272, follow: false },
-      14: { tex: 'icon_sleep', x: 396, y: 204, follow: false },
+      7: { tex: 'icon_tree', x: 305, y: 272, follow: false, scale: 1 },
+      13: { tex: 'icon_wash', x: 175, y: 272, follow: false, scale: 1 },
+      14: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);

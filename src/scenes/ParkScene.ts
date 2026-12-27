@@ -194,7 +194,7 @@ export class ParkScene extends Phaser.Scene {
 
     // hover hints: a heart over the visiting dog, a bone over the playmates
     this.hintFriend = this.add.image(188, 116, 'heart_yellow').setScale(2).setDepth(30).setVisible(false);
-    this.hintPlay = this.add.image(0, 0, 'icon_bone').setScale(2).setDepth(30).setVisible(false);
+    this.hintPlay = this.add.image(0, 0, 'icon_bone').setScale(1).setDepth(30).setVisible(false);
     const hover = (img: Phaser.GameObjects.Image, hint: Phaser.GameObjects.Image, hx: number, hy: number) => {
       img.on('pointerover', () => {
         hint.setPosition(hx, hy).setVisible(true);
@@ -248,7 +248,7 @@ export class ParkScene extends Phaser.Scene {
     // them, centred on 240.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'ball', scale: 1 }, 'Fetch', () => this.fetch()],
-      [{ texture: 'icon_house', scale: 2 }, 'Home', () => this.goHome()],
+      [{ texture: 'icon_house', scale: 1 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
       const btn = makeButton(this, 201 + i * 78, 300, 70, 32, icon, label, fn);
@@ -710,8 +710,8 @@ export class ParkScene extends Phaser.Scene {
       8: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
       9: { tex: 'heart', x: 0, y: 0, follow: true },
       10: { tex: 'heart_yellow', x: 188, y: 116, follow: false },
-      11: { tex: 'icon_bone', x: 262, y: 128, follow: false },
-      12: { tex: 'icon_house', x: 279, y: 272, follow: false },
+      11: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
+      12: { tex: 'icon_house', x: 279, y: 272, follow: false, scale: 1 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);

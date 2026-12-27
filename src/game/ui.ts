@@ -217,16 +217,16 @@ export function ensurePetSleepTexture(scene: Phaser.Scene, coat: string): string
 export class MuteToggle {
   private readonly img: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, scale = 2) {
+  constructor(scene: Phaser.Scene, x: number, y: number, scale = 1) {
     this.img = scene.add
       .image(x, y, sfx.muted ? 'icon_sound_off' : 'icon_sound_on')
       .setScale(scale)
       .setOrigin(1, 0.5)
       .setDepth(40);
     this.img.setInteractive({
-      // frame-local rect with padding around the 8x8 icon; it scales with
+      // frame-local rect with padding around the 16x16 icon; it scales with
       // the image, so touch screens get a proportionally bigger target
-      hitArea: new Phaser.Geom.Rectangle(-6, -6, 20, 20),
+      hitArea: new Phaser.Geom.Rectangle(-12, -12, 40, 40),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       useHandCursor: true,
     });
@@ -266,8 +266,11 @@ export class NeedBars extends Phaser.GameObjects.Container {
       const icon = scene.add
         .image(bx + 6, 4, NEED_ICONS[k])
         .setOrigin(0.5)
-        // the ball is a 16x16 grid: halved so it matches the 8x8 icons
-        .setScale(NEED_ICONS[k] === 'ball' ? 0.5 : 1);
+        // the 16x16 icons (and the 16x16 ball) are halved so they match the
+        // old 8x8 footprint; the little hearts stay native-sized
+        .setScale(
+          NEED_ICONS[k].startsWith('icon_') || NEED_ICONS[k] === 'ball' ? 0.5 : 1,
+        );
       const bg = scene.add
         .rectangle(bx + 15, 1, BAR_W, BAR_H, 0x000000, 0.18)
         .setOrigin(0, 0)
@@ -798,7 +801,8 @@ export class PetController {
           this.baseY - Phaser.Math.Between(10, 70),
           tex,
         )
-        .setScale(2)
+        // the sparkle/puff/fallback icons are 16x16-ish now: native scale
+        .setScale(1)
         .setDepth(30)
         .setAlpha(0);
       if (tint !== undefined) s.setTint(tint);

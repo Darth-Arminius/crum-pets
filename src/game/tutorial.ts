@@ -240,8 +240,8 @@ export function addTutHighlight(
   follow: boolean;
   tween: Phaser.Tweens.Tween;
 } {
-  // textures are mostly 8x8, so 2x is the house size; the 16x16 ball asks
-  // for 1x to land at the same footprint
+  // the 16x16 icons and the ball ask for 1x to land at the old footprint;
+  // the little hearts (8x8) still wear the 2x default
   const s = target.scale ?? 2;
   const img = scene.add.image(target.x, target.y, target.tex).setScale(s).setDepth(60);
   const tween = scene.tweens.add({
