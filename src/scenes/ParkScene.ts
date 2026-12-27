@@ -386,7 +386,6 @@ export class ParkScene extends Phaser.Scene {
         targets: ball,
         x: this.pet.img.x + 2 * k,
         y: this.pet.y - 50 * k,
-        scale: 1.7,
         duration: 180,
         ease: 'Quad.easeOut',
         onComplete: () => resolve(),
@@ -403,7 +402,6 @@ export class ParkScene extends Phaser.Scene {
       x: ball.x + 16,
       y: ball.y + 6,
       angle: 120,
-      scale: 2.5,
       duration: 240,
       ease: 'Bounce.easeOut',
       onComplete: () => {
