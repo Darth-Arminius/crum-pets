@@ -506,7 +506,8 @@ export class ParkScene extends Phaser.Scene {
     });
 
     await this.wait(650);
-    await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 1200);
+    // fetch keeps the old brisk pace
+    await this.pet.walkTo(Phaser.Math.Clamp(landX - 18, 30, 450), landY + 4, 1200, 0, true);
     sfx.yip();
     // lift the ball from the grass up to his mouth first, so the pickup
     // reads as jaws closing round it rather than a paw-carry teleport
@@ -523,7 +524,7 @@ export class ParkScene extends Phaser.Scene {
     });
     this.carriedBall = ball;
     this.pet.happy();
-    await this.pet.walkTo(PET_X, PET_Y, 1200);
+    await this.pet.walkTo(PET_X, PET_Y, 1200, 0, true);
     sfx.pant(3);
 
     this.carriedBall = null;
@@ -644,7 +645,8 @@ export class ParkScene extends Phaser.Scene {
     // same window — the same trick as meeting a friend, so there is no giant
     // shrinking in place before the run begins
     const join = 700;
-    void this.pet.walkTo(cx + rx, cy, join);
+    // the chase keeps the brisk pace, join and trot home alike
+    void this.pet.walkTo(cx + rx, cy, join, 0, true);
     await this.pet.setScaleUniform(usePack ? packScaleFor(breed, 1.6) : 1.6, join);
     if (usePack) {
       // off they go: everyone on the run animation for the laps
@@ -720,7 +722,7 @@ export class ParkScene extends Phaser.Scene {
     await Promise.all([
       // …and back to his own size while walking home
       (async () => {
-        void this.pet.walkTo(PET_X, PET_Y, 1000);
+        void this.pet.walkTo(PET_X, PET_Y, 1000, 0, true);
         await this.pet.restoreScale(1000);
       })(),
       ...this.friends.map(

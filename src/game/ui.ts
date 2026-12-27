@@ -468,6 +468,9 @@ export async function giveTreat(
  * gentle walking between spots. Scale and position tweens use fixed base
  * values so spam-clicking can never compound into a giant dog.
  */
+/** How much slower the everyday stroll is compared with the brisk pace. */
+const STROLL_FACTOR = 1.5;
+
 export interface PetRigOpts {
   /** Animated Ultimate-pack rig: sprite + motions instead of one static grid. */
   animated?: boolean;
@@ -612,23 +615,36 @@ export class PetController {
     return this.baseY;
   }
 
-  walkTo(x: number, y: number, dur = 700, face = 0): Promise<void> {
+  /**
+   * Stroll a little somewhere. Most walks are unhurried: the tween stretches
+   * and the walk cycle slows to match, so the little legs never look like
+   * they're sliding under a sprinting body. Chase and fetch pass `brisk` to
+   * keep the old quick pace.
+   */
+  walkTo(x: number, y: number, dur = 700, face = 0, brisk = false): Promise<void> {
     this.walking = true;
     // an explicit facing hint beats the movement-derived one: a greeting
     // walk can be almost pure vertical, and dx alone would leave the dog
     // facing whichever way it last drifted
     this.faceHint = face;
+    const factor = brisk ? 1 : STROLL_FACTOR;
+    if (this.animated) {
+      (this.img as Phaser.GameObjects.Sprite).anims.timeScale = 1 / factor;
+    }
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: this,
         baseX: x,
         baseY: y,
-        duration: dur,
+        duration: dur * factor,
         ease: 'Sine.easeInOut',
         onComplete: () => {
           this.walking = false;
           this.faceHint = 0;
           this.img.setAngle(0);
+          if (this.animated) {
+            (this.img as Phaser.GameObjects.Sprite).anims.timeScale = 1;
+          }
           resolve();
         },
       });
