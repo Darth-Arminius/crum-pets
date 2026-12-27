@@ -220,8 +220,71 @@ export const COAT_BREED: Record<string, string> = {
   berry: 'dachshund-3',
 };
 
-/** Park friends: one breed each, in spot order. */
-export const FRIEND_BREEDS = ['corgi-1', 'shiba-1', 'beagle-1'];
+/**
+ * Common dog names for the neighbourhood visitors. The park trio draws
+ * from this list so the friends feel like named locals, multiplayer-style.
+ */
+export const DOG_NAMES: readonly string[] = [
+  'Bella', 'Max', 'Luna', 'Charlie', 'Cooper', 'Daisy', 'Buddy', 'Molly',
+  'Rocky', 'Sadie', 'Duke', 'Maggie', 'Jake', 'Sophie', 'Bailey', 'Tucker',
+  'Ruby', 'Freddie', 'Bear', 'Rosie', 'Milo', 'Piper', 'Archie', 'Hazel',
+  'Teddy', 'Poppy', 'Bruno', 'Olive', 'Winston', 'Clover', 'Bo', 'Nala',
+  'Marley', 'Penny', 'Gus', 'Willow', 'Rusty', 'Maple', 'Oscar', 'Pepper',
+  'Ziggy', 'Maisie', 'Barney', 'Bonnie',
+];
+
+const PARK_DOGS_KEY = 'crum-pets:last-park-dogs';
+
+/** Reads the last trio out of localStorage, defensively. */
+function readLastParkDogs(): string {
+  try {
+    return localStorage.getItem(PARK_DOGS_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Picks the park's three visitors from the full 48-dog pack (16 breeds x
+ * 3 coats): the trio is always three distinct dogs, and the last trio is
+ * remembered so the same combination never turns up twice in a row.
+ */
+export function pickParkDogs(): string[] {
+  const last = readLastParkDogs();
+  let combo: string[] = [];
+  for (let tries = 0; tries < 24; tries++) {
+    // a partial Fisher-Yates: swap three picks out of the full pack
+    const pool = [...ALL_DOG_IDS];
+    combo = [];
+    for (let i = 0; i < 3; i++) {
+      const j = i + Math.floor(Math.random() * (pool.length - i));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+      combo.push(pool[i]);
+    }
+    if (combo.join(',') !== last) break;
+  }
+  try {
+    localStorage.setItem(PARK_DOGS_KEY, combo.join(','));
+  } catch {
+    // storage is a nicety here; the trio still works without it
+  }
+  return combo;
+}
+
+/**
+ * Names for the park trio: three distinct names drawn from the shared
+ * list, so no two visitors answer to the same name.
+ */
+export function pickParkNames(): string[] {
+  const pool = [...DOG_NAMES];
+  const picked: string[] = [];
+  for (let i = 0; i < 3 && pool.length > 0; i++) {
+    const j = Math.floor(Math.random() * pool.length);
+    picked.push(pool[j]);
+    pool.splice(j, 1);
+  }
+  return picked;
+}
 
 /**
  * Which pack dog a save renders as: the adopted dog when there is one,

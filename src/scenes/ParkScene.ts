@@ -35,7 +35,6 @@ import {
 } from '../game/tutorial';
 import {
   DOG_ORIGIN_Y,
-  FRIEND_BREEDS,
   dogAnimKey,
   dogForSave,
   dogIdleKey,
@@ -43,6 +42,8 @@ import {
   dogScale,
   ensureDogAnims,
   packScaleFor,
+  pickParkDogs,
+  pickParkNames,
   preloadDogPack,
 } from '../v3/dogpack';
 import { ensurePackFxAnims, fxBurst, preloadPackFx } from '../v3/packfx';
@@ -71,11 +72,16 @@ export class ParkScene extends Phaser.Scene {
     img: Phaser.GameObjects.Image;
     /** Pack breed for animated rigs ('' on the hand-built rig). */
     breed: string;
+    /** The visitor's name, hovering over the head like a player tag. */
+    name: string;
+    tag: Phaser.GameObjects.Text;
     phase: number;
     baseY: number;
     homeX: number;
     homeY: number;
   }[] = [];
+  /** This visit's three visitors, rolled in preload from the 48-dog pack. */
+  private friendDogs: string[] = [];
   private carriedBall: Phaser.GameObjects.Image | null = null;
   /** The park leg of the intro tour (-1 = not running). */
   private tutStep = -1;
@@ -96,9 +102,11 @@ export class ParkScene extends Phaser.Scene {
 
   preload(): void {
     if (!dogPackEnabled()) return;
-    // scope the load to just this save's dog plus the friend spots
+    // scope the load to just this save's dog plus this visit's visitors,
+    // rolled fresh from the full 48-dog pack each time
     const loaded = loadSave();
-    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog), ...FRIEND_BREEDS] : [];
+    this.friendDogs = pickParkDogs();
+    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog), ...this.friendDogs] : [];
     preloadDogPack(this, [...new Set(dogs)]);
     // the pack's effect strips and the dog's portrait ride along
     preloadPackFx(this);
@@ -127,7 +135,7 @@ export class ParkScene extends Phaser.Scene {
     const usePack = dogPackEnabled();
     const breed = dogForSave(this.save.coat, this.save.dog);
     if (usePack) {
-      ensureDogAnims(this, [breed, ...FRIEND_BREEDS]);
+      ensureDogAnims(this, [breed, ...this.friendDogs]);
       ensurePackFxAnims(this);
     }
     const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
@@ -164,7 +172,10 @@ export class ParkScene extends Phaser.Scene {
       this.add.image(bx, by, tex).setOrigin(0.5, 1).setScale(bs).setDepth(1);
     });
     // Neighbourhood friends idling along the horizon, gently bobbing.
+    // Each visit rolls a fresh trio out of the 48-dog pack, and each gets
+    // a name from the shared list, hovering overhead like a player tag.
     const otherCoats = Object.keys(COATS).filter((c) => c !== this.save.coat);
+    const visitorNames = pickParkNames();
     const spots: [number, number, number][] = [
       [188, 158, 1.5],
       [262, 170, 1.7],
@@ -175,7 +186,7 @@ export class ParkScene extends Phaser.Scene {
       if (usePack) {
         // the neighbours are real pack breeds now, idling in place; the
         // animation carries the bob, so no sine offset needed
-        const fb = FRIEND_BREEDS[i];
+        const fb = this.friendDogs[i];
         const sprite = this.add
           .sprite(fx, fy, dogIdleKey(fb))
           .setOrigin(0.5, DOG_ORIGIN_Y)
@@ -192,6 +203,17 @@ export class ParkScene extends Phaser.Scene {
           .setDepth(1)
           .setTint(0xe4e4e4);
       }
+      // the visitor's name tag: plain text, no box, riding just above the
+      // head so the friends read as named locals rather than props
+      const tag = uiText(this, fx, fy, visitorNames[i] ?? 'Friend', {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#ffffff',
+        stroke: '#4a3428',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5, 1)
+        .setDepth(28);
       // The neighbours are the controls now: the top-left dog is the one to
       // go visiting, the others up for a game of chase. (Home-style: the
       // room/park is the control panel, not a row of buttons.)
@@ -202,7 +224,9 @@ export class ParkScene extends Phaser.Scene {
       });
       this.friends.push({
         img,
-        breed: usePack ? FRIEND_BREEDS[i] : '',
+        breed: usePack ? this.friendDogs[i] : '',
+        name: visitorNames[i] ?? 'Friend',
+        tag,
         phase: i * 2.1,
         baseY: fy,
         homeX: fx,
@@ -326,6 +350,12 @@ export class ParkScene extends Phaser.Scene {
       f.img.y = dogPackEnabled()
         ? f.baseY
         : f.baseY + Math.sin(time / 320 + f.phase) * 1.5;
+      // the name tag rides just above the head, wherever the friend is:
+      // idling, chasing in the laps, or trotting home
+      f.tag.setPosition(
+        f.img.x,
+        f.img.y - f.img.originY * f.img.displayHeight - 3,
+      );
     }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
