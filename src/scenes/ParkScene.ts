@@ -134,10 +134,12 @@ export class ParkScene extends Phaser.Scene {
 
     // --- park: sky, sun, clouds, field, path, horizon trees ---
     this.add.rectangle(0, 0, 480, 96, 0xaee1f9).setOrigin(0, 0);
-    this.add.circle(430, 34, 16, 0xffd76e);
-    this.add.ellipse(120, 42, 64, 18, 0xffffff, 0.9);
-    this.add.ellipse(172, 52, 44, 14, 0xffffff, 0.85);
-    this.add.ellipse(320, 36, 52, 16, 0xffffff, 0.9);
+    // the sun and the clouds are pixel sprites now, shaded like everything
+    // else in the set rather than flat circles and ellipses
+    this.add.image(430, 34, 'sun').setScale(2);
+    this.add.image(120, 42, 'cloud').setScale(2.5);
+    this.add.image(172, 52, 'cloud').setScale(2);
+    this.add.image(320, 36, 'cloud').setScale(2.5);
     this.add.tileSprite(0, 96, 480, 224, 'grass').setOrigin(0, 0);
     this.add.tileSprite(0, 206, 480, 16, 'path').setOrigin(0, 0);
     // trees stand along the horizon so their canopies read against the sky

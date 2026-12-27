@@ -491,67 +491,123 @@ const BUN_WAG: SpriteGrid = [
   '....BmmmBBBBmmmB....',
 ];
 
-/** Grass tile 16x16 for the park. */
+/**
+ * Grass tile 16x16 for the park: a soft green base with scattered blades,
+ * a few dew-bright specks and small deeper-green ground patches, so the
+ * lawn reads as hand-tended turf rather than a flat fill.
+ */
 const GRASS: SpriteGrid = [
   'gggggggggggggggg',
-  'gGgggggggGgggggg',
-  'gggggGgggggggggG',
-  'gggggggggggggggg',
-  'gggGggggggggGggg',
-  'gggggggggggggggg',
-  'gggggggggGgggggg',
-  'gGgggggggggggggg',
-  'gggggggggggggGgg',
-  'gggggGgggggggggg',
-  'gggggggggggggggg',
+  'gggGgggggggggggg',
   'ggggggggggGggggg',
-  'gGgggggggggggggg',
-  'ggggggGggggggggg',
+  'ggggggsggggggggg',
+  'ggggggggggggggGg',
+  'ggvVgggggggggggg',
+  'gggggggggvVggggg',
   'gggggggggggggggg',
-  'gGgggggggggggGgg',
+  'gggggGggggggggsg',
+  'gggggggggggggggg',
+  'ggsggggggvVggggg',
+  'gggggggggggggggg',
+  'ggggGgggggggGggg',
+  'gggggggggggggggg',
+  'gggggggggggggggg',
+  'gGggggggsggggggg',
 ];
 
-/** Dirt path tile 16x8 for park walks. */
+/**
+ * Dirt path tile 16x8 for park walks: the worn tan base with pale sheen
+ * specks, deeper shade grit and the odd pebble, so the walk reads trodden
+ * and lived-in.
+ */
 const PATH: SpriteGrid = [
   'pppppppppppppppp',
-  'pnnpppnnpppppnnn',
+  'pphppppnnpppphpn',
+  'ppppnnppppppnnpp',
+  'pppppppppphppppp',
+  'ppnppppjppppppnp',
   'pppppppppppppppp',
-  'ppnpppppppnppppp',
+  'ppphppnnppppjppp',
   'pppppppppppppppp',
-  'pppppnpppppppnpp',
-  'pppppppppppppppp',
-  'pnnpppppnppppppp',
 ];
 
-/** Park tree 20x22: deep-green canopy that reads against the grass and sky. */
+/**
+ * Park tree 20x16: a round canopy with a sun-lit leaf highlight on the
+ * upper left, a deep-green shade hugging the lower right, and a trunk with
+ * a shaded side and a flared root, so it stands with the rest of the
+ * shaded set.
+ */
 const TREE: SpriteGrid = [
-  '......vvvvvv......',
-  '....vvvvvvvvvv....',
-  '...vvvVvvvvVvvv...',
-  '..vvvvvvvvvvvvvv..',
-  '..vvvvvvvvvvvvvv..',
-  '..vvVvvvvvvvVvvv..',
-  '...vvvvvvvvvvvv...',
-  '....vvvvvvvvvv....',
-  '......vttttv......',
-  '.......tttt.......',
-  '.......tttt.......',
-  '.......tttt.......',
-  '.......tttt.......',
-  '......tttttt......',
-  '.....tttttttt.....',
+  '.......vvvvvv.......',
+  '.....vvggvvvvvv.....',
+  '....vvgggvVVvvvv....',
+  '...vggggvVVVVvvv....',
+  '...vgggvvVVVVVVv....',
+  '...vggvvvVVVVVVv....',
+  '....vvvvvVVVVVVv....',
+  '.....vvvvvVVVVv.....',
+  '.......vvVVvv.......',
+  '........tttte.......',
+  '........tttte.......',
+  '........tttte.......',
+  '........tttte.......',
+  '......ttttte........',
+  '.....tttttte........',
+  '....ttttttttee......',
 ];
 
-/** Flower 8x8. */
+/**
+ * Flower 8x8: a little daisy with a pale shine on the upper-left petals,
+ * a deeper rose shade on the lower-right, a gold centre with its own
+ * shaded pixel, and a two-tone stem with a leaf.
+ */
 const FLOWER: SpriteGrid = [
   '..PP....',
-  '.PyyP...',
-  '.PyyP...',
-  '..PP..g.',
-  '.....g..',
-  '..g.g...',
+  '.HyYC...',
+  '.HyMC...',
+  '..CCg...',
+  '...gg...',
+  '..gG....',
   '...g....',
-  '...g....',
+  '...G....',
+];
+
+/**
+ * Sun 16x16: a warm gold disc with a white glint on the upper left and a
+ * deep-gold rim hugging the lower right, drawn in the same shaded language
+ * as the rest of the sky furniture.
+ */
+const SUN: SpriteGrid = [
+  '.....yyyyyy.....',
+  '...yyyyyyyyyy...',
+  '..yWWyyyyyyyyy..',
+  '.yWWyyyyyyyyyyy.',
+  '.yyyyyyyyyyyyyM.',
+  'yyyyyyyyyyyyyyMM',
+  'yyyyyyyyyyyyyyyM',
+  'yyyyyyyyyyyyyyyy',
+  'yyyyyyyyyyyyyyyy',
+  'yyyyyyyyyyyyyyyy',
+  '.yyyyyyyyyyyyyM.',
+  '.yyyyyyyyyyyyMM.',
+  '..yyyyyyyyyMMM..',
+  '...yyyyyyyMM....',
+  '.....yyyyy......',
+  '................',
+];
+
+/**
+ * Cloud 24x7: a billowy white top with a soft blue-grey underside, so the
+ * park sky keeps its cosiness without a single flat ellipse.
+ */
+const CLOUD: SpriteGrid = [
+  '.........WWWWWW.........',
+  '.....WWWWWWWW..WW.......',
+  '....WWWWWWWWWWWWWWWW....',
+  '..WWWWWWWWWWWWWWWWWWWW..',
+  'WWWWWWWWWWWWWWWWWWWWWWWW',
+  '.qqqqqqqqqqqqqqqqqqqqqq.',
+  '...qqqqqqqqqqqqqqqqqq...',
 ];
 
 /** Ball 8x8 for fetch play. */
@@ -1315,6 +1371,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   path: PATH,
   tree: TREE,
   flower: FLOWER,
+  sun: SUN,
+  cloud: CLOUD,
   ball: BALL,
   sponge: SPONGE,
   arm: ARM,

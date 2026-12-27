@@ -47,9 +47,10 @@ export class TransitionScene extends Phaser.Scene {
 
     // --- the little path between home and park ---
     this.add.rectangle(0, 0, 480, 150, 0xaee1f9).setOrigin(0, 0);
-    this.add.circle(52, 40, 14, 0xffd76e);
-    this.add.ellipse(150, 46, 56, 16, 0xffffff, 0.9);
-    this.add.ellipse(330, 36, 64, 18, 0xffffff, 0.85);
+    // same shaded pixel sky furniture as the park itself
+    this.add.image(52, 40, 'sun').setScale(2);
+    this.add.image(150, 46, 'cloud').setScale(2.5);
+    this.add.image(330, 36, 'cloud').setScale(2.5);
     this.add.tileSprite(0, 150, 480, 170, 'grass').setOrigin(0, 0);
     this.add.tileSprite(0, 236, 480, 26, 'path').setOrigin(0, 0);
     this.add.image(58, 200, 'tree').setOrigin(0.5, 1).setScale(4).setDepth(2);
