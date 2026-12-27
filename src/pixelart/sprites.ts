@@ -475,7 +475,55 @@ const SHOWER: SpriteGrid = [
   '.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqJJ.',
   '............UUUUUUUUUUUU............',
   '................eeee................',
-  '....................................',
+];
+
+/**
+ * The toilet 16x17: warm white ceramic in the game's three tones (a white
+ * shine down the upper left, a cream mid body, and a cream shade hugging
+ * the lower right), a brass flush handle on the tank, and a flared foot so
+ * it stands on the tiles. Hand-drawn borders, like the shower and door.
+ */
+const TOILET: SpriteGrid = [
+  '...WWWWWWWWWW...',
+  '...WWWWWWWWYY...',
+  '...WWffffffzz...',
+  '...WWffffffzz...',
+  '...ffffffffzz...',
+  '...zzzzzzzzzz...',
+  '..WWWWWWWWWWWW..',
+  '.WWWWWWWWWWWWWW.',
+  '.WWffffffffffzz.',
+  '.Wfffffffffffzz.',
+  '.Wfffffffffffzz.',
+  '..ffffffffffzz..',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....zzzzzz......',
+  '...zzzzzzzz.....',
+];
+
+/**
+ * The washbasin 16x15: a pedestal sink in the same warm white ceramic, a
+ * little pool of water in the bowl, and a brass tap on the back rim. Same
+ * three-tone shading and hand-drawn borders as the toilet.
+ */
+const WASHBASIN: SpriteGrid = [
+  '.........YY.....',
+  '.........YY.....',
+  '........YYY.....',
+  '..WWWWWWWWWWWW..',
+  '.WWWWWWWWWWWWWW.',
+  '.WUUffffffffffz.',
+  '.Wffffqqqqfffzz.',
+  '..ffffffffffzz..',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....ffffzz......',
+  '....zzzzzz......',
+  '...zzzzzzzz.....',
 ];
 
 /** Potted plant 10x12: leafy bush in a shaded coral pot. */
@@ -1634,6 +1682,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   door: DOOR,
   bath_sign: BATH_SIGN,
   shower: SHOWER,
+  toilet: TOILET,
+  washbasin: WASHBASIN,
   plant: PLANT,
   fern: FERN,
 };

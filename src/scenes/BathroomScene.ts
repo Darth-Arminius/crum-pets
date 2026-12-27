@@ -31,10 +31,10 @@ const EXIT_X = 448;
 const EXIT_Y = 232;
 /**
  * World-pixels of scrubbing motion needed for a proper shower wash. More
- * than the old living-room scrub (260): a proper bath is a proper event,
- * and the stall asks for a proper scrub.
+ * than the old living-room scrub (260), and longer still: a trip to the
+ * washroom is a proper event, and the stall asks for a proper scrub.
  */
-const SCRUB_PX = 430;
+const SCRUB_PX = 650;
 
 /**
  * The washroom: a cosy tiled room with a blue-tiled shower cubicle, reached
@@ -93,6 +93,14 @@ export class BathroomScene extends Phaser.Scene {
       S: '#9fb4bd',
       h: '#dce8ec',
     });
+    // the indoor door: the same door grid, but its rose panels are painted
+    // white so the washroom door never reads as the front door back home
+    addSprite(this, 'door_white', SPRITES.door, {
+      ...PALETTE,
+      r: '#f4f1ea',
+      H: '#fdfcf8',
+      Q: '#cfc8ba',
+    });
 
     const usePack = dogPackEnabled();
     const breed = dogForSave(this.save.coat, this.save.dog);
@@ -112,11 +120,16 @@ export class BathroomScene extends Phaser.Scene {
     // a cool baseboard where the wall meets the floor
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0x9fc4d8).setOrigin(0, 0);
     // the door home, set into the right wall with a gap at the edge so the
-    // wall still breathes, the mirror of the home's own door
-    this.add.image(EXIT_X, 208, 'door').setOrigin(0.5, 1).setScale(3).setDepth(2);
+    // wall still breathes, the mirror of the home's own door, and painted
+    // white so it never reads as the outdoor door
+    this.add.image(EXIT_X, 208, 'door_white').setOrigin(0.5, 1).setScale(3).setDepth(2);
     // the shower cubicle, centre stage: blue tiles, a brass head on a pipe,
     // a puddle and a drain at the base
     this.add.image(SHOWER_X, FLOOR_Y, 'shower').setOrigin(0.5, 1).setScale(3).setDepth(2);
+    // the toilet on the left wall and the washbasin between the stall and
+    // the door, so the room feels like a real washroom, not a booth
+    this.add.image(100, FLOOR_Y, 'toilet').setOrigin(0.5, 1).setScale(3).setDepth(2);
+    this.add.image(350, FLOOR_Y, 'washbasin').setOrigin(0.5, 1).setScale(3).setDepth(2);
     // the shower runs all visit: a soft curtain of droplets falls from the
     // brass head, in front of the dog, quietly the whole time
     this.time.addEvent({
@@ -238,7 +251,8 @@ export class BathroomScene extends Phaser.Scene {
       wrapWidth: 300,
       align: 'center',
     });
-    const cy = 80;
+    // perched high, clear of the shower head and the stall below
+    const cy = 38;
     tx.y = cy - tx.height / 2;
     const bg = this.add
       .rectangle(240, cy, 320, tx.height + 14, 0xfff7ef, 0.97)

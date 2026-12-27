@@ -429,6 +429,10 @@ export class HomeScene extends Phaser.Scene {
       sfx.click();
       openSavePanel(() => this.save);
     });
+    // the same soft hover the mute toggle wears, so all three icons feel
+    // alike under the pointer
+    this.saveBtn.on('pointerover', () => this.saveBtn.setAlpha(0.7));
+    this.saveBtn.on('pointerout', () => this.saveBtn.setAlpha(1));
 
     // decorate: walls, floors and rugs (pixel icon, see saveBtn note)
     this.decorBtn = this.add
@@ -442,6 +446,14 @@ export class HomeScene extends Phaser.Scene {
       writeSave(this.save);
       sfx.click();
       this.scene.start('Decorate');
+    });
+    // hover dims the icon, but only while the icon is live: the tutorial
+    // gate dims it to 0.45 and disables input, and that dim must win
+    this.decorBtn.on('pointerover', () => {
+      if (this.decorBtn.input?.enabled) this.decorBtn.setAlpha(0.7);
+    });
+    this.decorBtn.on('pointerout', () => {
+      if (this.decorBtn.input?.enabled) this.decorBtn.setAlpha(1);
     });
 
     // need reminder bubble + dirt fly (positioned every frame)
@@ -1270,7 +1282,8 @@ export class HomeScene extends Phaser.Scene {
 
     // a pulsing icon over whatever the step asks for. The treat icon sits
     // over its button (now centred at 240), the park step points at the
-    // door, the play step at the duck by the bed, and the wash step at the
+    // door, the play step shows the ball over the duck by the bed (the
+    // ball is what the Fun need bar wears), and the wash step at the
     // bathroom sign on the far-left wall
     const targets: Record<
       number,
@@ -1280,7 +1293,7 @@ export class HomeScene extends Phaser.Scene {
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       5: { tex: 'icon_treat', x: 240, y: 272, follow: false, scale: 1 },
-      7: { tex: 'pull_toy', x: DUCK_X, y: DUCK_Y - 26, follow: false, scale: 1 },
+      7: { tex: 'ball', x: DUCK_X, y: DUCK_Y - 26, follow: false, scale: 1 },
       8: { tex: 'icon_tree', x: 440, y: 150, follow: false, scale: 1 },
       14: { tex: 'icon_wash', x: BATH_SIGN_X, y: BATH_SIGN_Y - 28, follow: false, scale: 1 },
       15: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
