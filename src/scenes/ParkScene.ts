@@ -32,10 +32,10 @@ import {
   TUT_STEPS,
 } from '../game/tutorial';
 import {
-  COAT_BREED,
   DOG_ORIGIN_Y,
   FRIEND_BREEDS,
   dogAnimKey,
+  dogForSave,
   dogIdleKey,
   dogPackEnabled,
   dogScale,
@@ -90,7 +90,11 @@ export class ParkScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (dogPackEnabled()) preloadDogPack(this);
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog plus the friend spots
+    const loaded = loadSave();
+    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog), ...FRIEND_BREEDS] : [];
+    preloadDogPack(this, [...new Set(dogs)]);
   }
 
   create(): void {
@@ -113,8 +117,8 @@ export class ParkScene extends Phaser.Scene {
     // #pack opts into the Ultimate Dog Pack rigs; plain launches keep the
     // hand-built dog so the two styles stay comparable
     const usePack = dogPackEnabled();
-    const breed = COAT_BREED[this.save.coat];
-    if (usePack) ensureDogAnims(this);
+    const breed = dogForSave(this.save.coat, this.save.dog);
+    if (usePack) ensureDogAnims(this, [breed, ...FRIEND_BREEDS]);
     const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
 
     // --- park: sky, sun, clouds, field, path, horizon trees ---
@@ -477,7 +481,7 @@ export class ParkScene extends Phaser.Scene {
     if (this.busy) return;
     this.busy = true;
     const usePack = dogPackEnabled();
-    const breed = COAT_BREED[this.save.coat];
+    const breed = dogForSave(this.save.coat, this.save.dog);
     this.save.dirt = Math.min(100, this.save.dirt + 6);
     sfx.bark(); // "hey!" — and off they go
 

@@ -18,8 +18,8 @@ import {
   uiText,
 } from '../game/ui';
 import {
-  COAT_BREED,
   DOG_ORIGIN_Y,
+  dogForSave,
   dogIdleKey,
   dogPackEnabled,
   dogScale,
@@ -48,7 +48,10 @@ export class WardrobeScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (dogPackEnabled()) preloadDogPack(this);
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog: a full pack is 48 x 8 sheets
+    const loaded = loadSave();
+    preloadDogPack(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : []);
   }
 
   create(): void {
@@ -87,8 +90,8 @@ export class WardrobeScene extends Phaser.Scene {
     // --- the model: Crumpet, wearing whatever is equipped ---
     const save = loadSave()!.save;
     const usePack = dogPackEnabled();
-    const breed = COAT_BREED[save.coat];
-    if (usePack) ensureDogAnims(this);
+    const breed = dogForSave(save.coat, save.dog);
+    if (usePack) ensureDogAnims(this, [breed]);
     const lv = bondProgress(save.bondXp).level;
     uiText(
       this,

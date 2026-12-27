@@ -37,7 +37,7 @@ import {
   TUT_STEPS,
 } from '../game/tutorial';
 import {
-  COAT_BREED,
+  dogForSave,
   dogIdleKey,
   dogPackEnabled,
   dogScale,
@@ -99,7 +99,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (dogPackEnabled()) preloadDogPack(this);
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog: a full pack is 48 x 8 sheets
+    const loaded = loadSave();
+    preloadDogPack(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : []);
   }
 
   create(): void {
@@ -122,8 +125,8 @@ export class HomeScene extends Phaser.Scene {
     // #pack opts into the Ultimate Dog Pack rigs; plain launches keep the
     // hand-built dog so the two styles stay comparable
     const usePack = dogPackEnabled();
-    const breed = COAT_BREED[this.save.coat];
-    if (usePack) ensureDogAnims(this);
+    const breed = dogForSave(this.save.coat, this.save.dog);
+    if (usePack) ensureDogAnims(this, [breed]);
     const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
     this.petTexKey = petTex;
 

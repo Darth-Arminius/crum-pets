@@ -1,4 +1,5 @@
 import { COATS } from '../pixelart/sprites';
+import { DOG_BODIES } from '../v3/dogpack';
 
 /**
  * Pet state: the six needs, dirt, bond XP and growth, persisted to
@@ -48,6 +49,11 @@ export interface SaveData {
   version: 2;
   name: string;
   coat: string;
+  /**
+   * Ultimate-pack dog id (e.g. 'corgi-2'), when adopted with the pack
+   * catalogue. Older saves have no dog and fall back to the coat mapping.
+   */
+  dog?: string;
   born: number;
   lastSeen: number;
   needs: Needs;
@@ -129,12 +135,13 @@ function decayMult(save: SaveData): number {
   return isPuppy(save) ? PUPPY_DECAY : 1;
 }
 
-export function newSave(name: string, coat: string): SaveData {
+export function newSave(name: string, coat: string, dog?: string): SaveData {
   const now = Date.now();
   return {
     version: 2,
     name,
     coat,
+    ...(dog && DOG_BODIES[dog] ? { dog } : {}),
     born: now,
     lastSeen: now,
     needs: { hunger: 85, thirst: 85, sleep: 85, play: 85, social: 70, love: 80 },
@@ -153,6 +160,7 @@ function validSave(s: unknown): s is SaveData {
     !!v &&
     v.version === 2 &&
     !!COATS[v.coat] &&
+    (v.dog === undefined || !!DOG_BODIES[v.dog]) &&
     typeof v.name === 'string' &&
     !!v.needs &&
     typeof v.bondXp === 'number'

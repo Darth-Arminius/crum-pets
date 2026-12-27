@@ -3,7 +3,7 @@ import { sfx } from '../game/audio';
 import { growthScale, loadSave, writeSave } from '../game/state';
 import { ensurePetTexture, fitCamera, PetController, uiText } from '../game/ui';
 import {
-  COAT_BREED,
+  dogForSave,
   dogIdleKey,
   dogPackEnabled,
   dogScale,
@@ -28,7 +28,10 @@ export class TransitionScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (dogPackEnabled()) preloadDogPack(this);
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog: a full pack is 48 x 8 sheets
+    const loaded = loadSave();
+    preloadDogPack(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : []);
   }
 
   create(): void {
@@ -67,8 +70,8 @@ export class TransitionScene extends Phaser.Scene {
     const goingRight = this.dest === 'Park';
     const y = 260;
     const usePack = dogPackEnabled();
-    const breed = COAT_BREED[save.coat];
-    if (usePack) ensureDogAnims(this);
+    const breed = dogForSave(save.coat, save.dog);
+    if (usePack) ensureDogAnims(this, [breed]);
     const tex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, save.coat);
     this.pet = new PetController(
       this,

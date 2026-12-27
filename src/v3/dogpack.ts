@@ -9,6 +9,10 @@ import * as Phaser from 'phaser';
  * the rig maths: PetController matches on-screen size and wardrobe anchor
  * offsets against the old 34x23 hand-built dog, so shadows and clothes
  * land exactly where they used to.
+ *
+ * The pack holds 16 breeds x 3 colour variants = 48 dogs. Adoption offers
+ * the whole catalogue; the save records the chosen dog id, and the hand-built
+ * renderer falls back to the mapped coat (see coatForVariant).
  */
 
 export const DOG_FRAME = 56;
@@ -26,17 +30,188 @@ export const DOG_MOTIONS: Record<string, [number, boolean]> = {
   bark: [105, false],
 };
 
-/** Body box per breed in idle frame 0, in frame pixels. */
+/** Body box per dog in idle frame 0, in frame pixels (measured from the art). */
 export const DOG_BODIES: Record<string, { w: number; h: number }> = {
   'dachshund-1': { w: 47, h: 32 },
   'dachshund-2': { w: 47, h: 32 },
   'dachshund-3': { w: 47, h: 32 },
   'corgi-1': { w: 41, h: 38 },
+  'corgi-2': { w: 41, h: 38 },
+  'corgi-3': { w: 41, h: 38 },
   'shiba-1': { w: 43, h: 40 },
+  'shiba-2': { w: 43, h: 40 },
+  'shiba-3': { w: 43, h: 40 },
   'beagle-1': { w: 45, h: 35 },
+  'beagle-2': { w: 45, h: 35 },
+  'beagle-3': { w: 45, h: 35 },
+  'retriever-1': { w: 46, h: 37 },
+  'retriever-2': { w: 46, h: 37 },
+  'retriever-3': { w: 46, h: 37 },
+  'collie-1': { w: 45, h: 37 },
+  'collie-2': { w: 45, h: 37 },
+  'collie-3': { w: 45, h: 37 },
+  'shepherd-1': { w: 47, h: 42 },
+  'shepherd-2': { w: 47, h: 42 },
+  'shepherd-3': { w: 47, h: 42 },
+  'husky-1': { w: 44, h: 41 },
+  'husky-2': { w: 44, h: 41 },
+  'husky-3': { w: 44, h: 41 },
+  'samoyed-1': { w: 46, h: 41 },
+  'samoyed-2': { w: 46, h: 41 },
+  'samoyed-3': { w: 46, h: 41 },
+  'poodle-1': { w: 46, h: 39 },
+  'poodle-2': { w: 46, h: 39 },
+  'poodle-3': { w: 46, h: 39 },
+  'pug-1': { w: 42, h: 35 },
+  'pug-2': { w: 42, h: 35 },
+  'pug-3': { w: 42, h: 35 },
+  'terrier-1': { w: 44, h: 35 },
+  'terrier-2': { w: 44, h: 35 },
+  'terrier-3': { w: 44, h: 35 },
+  'spaniel-1': { w: 44, h: 35 },
+  'spaniel-2': { w: 44, h: 35 },
+  'spaniel-3': { w: 44, h: 35 },
+  'chihuahua-1': { w: 41, h: 39 },
+  'chihuahua-2': { w: 41, h: 39 },
+  'chihuahua-3': { w: 41, h: 39 },
+  'dalmatian-1': { w: 46, h: 38 },
+  'dalmatian-2': { w: 46, h: 38 },
+  'dalmatian-3': { w: 46, h: 38 },
+  'doberman-1': { w: 38, h: 44 },
+  'doberman-2': { w: 38, h: 44 },
+  'doberman-3': { w: 38, h: 44 },
 };
 
-/** The five adoption coats mapped onto the three dachshund variants. */
+/** The 16 breeds, in adoption picker order (small and long first). */
+export const DOG_BREED_IDS: readonly string[] = [
+  'dachshund',
+  'corgi',
+  'shiba',
+  'beagle',
+  'retriever',
+  'collie',
+  'shepherd',
+  'husky',
+  'samoyed',
+  'poodle',
+  'pug',
+  'terrier',
+  'spaniel',
+  'chihuahua',
+  'dalmatian',
+  'doberman',
+];
+
+/** Every dog in the pack: 16 breeds x 3 variants, in picker order. */
+export const ALL_DOG_IDS: readonly string[] = DOG_BREED_IDS.flatMap((b) => [
+  `${b}-1`,
+  `${b}-2`,
+  `${b}-3`,
+]);
+
+/** Pack manifest metadata per dog: breed name and coat variant name. */
+export const DOG_META: Record<string, { name: string; variant: string }> = {
+  'dachshund-1': { name: 'Dachshund', variant: 'Chestnut' },
+  'dachshund-2': { name: 'Dachshund', variant: 'Black and Tan' },
+  'dachshund-3': { name: 'Dachshund', variant: 'Cream' },
+  'corgi-1': { name: 'Welsh Corgi', variant: 'Pembroke Red' },
+  'corgi-2': { name: 'Welsh Corgi', variant: 'Sable' },
+  'corgi-3': { name: 'Welsh Corgi', variant: 'Tricolor' },
+  'shiba-1': { name: 'Shiba Inu', variant: 'Red' },
+  'shiba-2': { name: 'Shiba Inu', variant: 'Sesame' },
+  'shiba-3': { name: 'Shiba Inu', variant: 'Black and Tan' },
+  'beagle-1': { name: 'Beagle', variant: 'Tricolor' },
+  'beagle-2': { name: 'Beagle', variant: 'Lemon' },
+  'beagle-3': { name: 'Beagle', variant: 'Chocolate' },
+  'retriever-1': { name: 'Golden Retriever', variant: 'Honey' },
+  'retriever-2': { name: 'Golden Retriever', variant: 'Cream' },
+  'retriever-3': { name: 'Golden Retriever', variant: 'Copper' },
+  'collie-1': { name: 'Border Collie', variant: 'Classic' },
+  'collie-2': { name: 'Border Collie', variant: 'Red' },
+  'collie-3': { name: 'Border Collie', variant: 'Blue Merle' },
+  'shepherd-1': { name: 'German Shepherd', variant: 'Sable' },
+  'shepherd-2': { name: 'German Shepherd', variant: 'Black and Tan' },
+  'shepherd-3': { name: 'German Shepherd', variant: 'Snow' },
+  'husky-1': { name: 'Siberian Husky', variant: 'Glacier' },
+  'husky-2': { name: 'Siberian Husky', variant: 'Silver' },
+  'husky-3': { name: 'Siberian Husky', variant: 'Copper' },
+  'samoyed-1': { name: 'Samoyed', variant: 'Snow' },
+  'samoyed-2': { name: 'Samoyed', variant: 'Biscuit' },
+  'samoyed-3': { name: 'Samoyed', variant: 'Frost' },
+  'poodle-1': { name: 'Poodle', variant: 'Apricot' },
+  'poodle-2': { name: 'Poodle', variant: 'Cloud' },
+  'poodle-3': { name: 'Poodle', variant: 'Charcoal' },
+  'pug-1': { name: 'Pug', variant: 'Fawn' },
+  'pug-2': { name: 'Pug', variant: 'Apricot' },
+  'pug-3': { name: 'Pug', variant: 'Black' },
+  'terrier-1': { name: 'Jack Russell Terrier', variant: 'Chestnut' },
+  'terrier-2': { name: 'Jack Russell Terrier', variant: 'Black Patch' },
+  'terrier-3': { name: 'Jack Russell Terrier', variant: 'Tan Patch' },
+  'spaniel-1': { name: 'Cocker Spaniel', variant: 'Golden' },
+  'spaniel-2': { name: 'Cocker Spaniel', variant: 'Chocolate Parti' },
+  'spaniel-3': { name: 'Cocker Spaniel', variant: 'Black Parti' },
+  'chihuahua-1': { name: 'Chihuahua', variant: 'Fawn' },
+  'chihuahua-2': { name: 'Chihuahua', variant: 'Lilac' },
+  'chihuahua-3': { name: 'Chihuahua', variant: 'Choco' },
+  'dalmatian-1': { name: 'Dalmatian', variant: 'Ink' },
+  'dalmatian-2': { name: 'Dalmatian', variant: 'Liver' },
+  'dalmatian-3': { name: 'Dalmatian', variant: 'Slate' },
+  'doberman-1': { name: 'Doberman', variant: 'Black and Rust' },
+  'doberman-2': { name: 'Doberman', variant: 'Red' },
+  'doberman-3': { name: 'Doberman', variant: 'Blue' },
+};
+
+/**
+ * Pack coat variant names mapped onto the five hand-built COATS ids. The
+ * save keeps a coat for the favicon and the hand-built renderer, so a
+ * pack-only choice still renders in a matching colour everywhere else.
+ */
+const VARIANT_COAT: Record<string, string> = {
+  Chestnut: 'choco',
+  'Black and Tan': 'shadow',
+  Cream: 'cream',
+  'Pembroke Red': 'golden',
+  Sable: 'golden',
+  Tricolor: 'cream',
+  Red: 'golden',
+  Sesame: 'shadow',
+  Lemon: 'cream',
+  Chocolate: 'choco',
+  Honey: 'golden',
+  Copper: 'choco',
+  Classic: 'shadow',
+  'Blue Merle': 'shadow',
+  Snow: 'cream',
+  Glacier: 'shadow',
+  Silver: 'shadow',
+  Frost: 'cream',
+  Biscuit: 'cream',
+  Apricot: 'golden',
+  Cloud: 'cream',
+  Charcoal: 'shadow',
+  Fawn: 'golden',
+  Black: 'shadow',
+  'Black Patch': 'shadow',
+  'Tan Patch': 'golden',
+  Golden: 'golden',
+  'Chocolate Parti': 'choco',
+  'Black Parti': 'shadow',
+  Lilac: 'shadow',
+  Choco: 'choco',
+  Ink: 'shadow',
+  Liver: 'choco',
+  Slate: 'shadow',
+  'Black and Rust': 'shadow',
+  Blue: 'shadow',
+};
+
+/** The hand-built coat that best matches a pack coat variant. */
+export function coatForVariant(dogId: string): string {
+  const meta = DOG_META[dogId];
+  return (meta && VARIANT_COAT[meta.variant]) || 'golden';
+}
+
+/** The five adoption coats mapped onto the dachshund variants (legacy). */
 export const COAT_BREED: Record<string, string> = {
   golden: 'dachshund-1',
   cream: 'dachshund-3',
@@ -48,7 +223,14 @@ export const COAT_BREED: Record<string, string> = {
 /** Park friends: one breed each, in spot order. */
 export const FRIEND_BREEDS = ['corgi-1', 'shiba-1', 'beagle-1'];
 
-const ALL_BREEDS = [...new Set([...Object.values(COAT_BREED), ...FRIEND_BREEDS])];
+/**
+ * Which pack dog a save renders as: the adopted dog when there is one,
+ * otherwise the coat's legacy mapping.
+ */
+export function dogForSave(coat: string, dog?: string): string {
+  if (dog && DOG_BODIES[dog]) return dog;
+  return COAT_BREED[coat] ?? 'dachshund-1';
+}
 
 const BASE = `${import.meta.env.BASE_URL}v3/ultimate`;
 
@@ -61,10 +243,18 @@ export function dogPackEnabled(): boolean {
   return window.location.hash === '#pack';
 }
 
-/** Queue the spritesheet loads. Call from a scene's preload(). */
-export function preloadDogPack(scene: Phaser.Scene): void {
-  for (const dir of ALL_BREEDS) {
-    for (const motion of Object.keys(DOG_MOTIONS)) {
+/**
+ * Queue the spritesheet loads for the given dogs. Call from a scene's
+ * preload() with just the dogs that scene needs: a full pack load is
+ * 48 dogs x 8 motions, which is far too much for one visit.
+ */
+export function preloadDogPack(
+  scene: Phaser.Scene,
+  dogs: readonly string[],
+  motions: readonly string[] = Object.keys(DOG_MOTIONS),
+): void {
+  for (const dir of dogs) {
+    for (const motion of motions) {
       const key = `dog_${dir}_${motion}`;
       // several scenes preload; a texture key is loaded exactly once
       if (scene.textures.exists(key)) continue;
@@ -77,9 +267,14 @@ export function preloadDogPack(scene: Phaser.Scene): void {
 }
 
 /** Create the animations once per browser session (idempotent). */
-export function ensureDogAnims(scene: Phaser.Scene): void {
-  for (const dir of ALL_BREEDS) {
-    for (const [motion, [ms, loops]] of Object.entries(DOG_MOTIONS)) {
+export function ensureDogAnims(
+  scene: Phaser.Scene,
+  dogs: readonly string[],
+  motions: readonly string[] = Object.keys(DOG_MOTIONS),
+): void {
+  for (const dir of dogs) {
+    for (const motion of motions) {
+      const [ms, loops] = DOG_MOTIONS[motion] ?? [170, true];
       const key = `dog_${dir}_${motion}`;
       if (scene.anims.exists(key)) continue;
       scene.anims.create({
@@ -95,7 +290,7 @@ export function ensureDogAnims(scene: Phaser.Scene): void {
 }
 
 /**
- * Sprite scale that makes a breed match the old dog's on-screen size at a
+ * Sprite scale that makes a dog match the old dog's on-screen size at a
  * growth factor g (the old rig was 4 * g over a 23px-tall body).
  */
 export function dogScale(breed: string, growth: number): number {
@@ -112,12 +307,12 @@ export function packScaleFor(breed: string, oldScale: number): number {
   return (23 * oldScale) / DOG_BODIES[breed].h;
 }
 
-/** Texture (and animation) key for a breed's idle strip. */
+/** Texture (and animation) key for a dog's idle strip. */
 export function dogIdleKey(breed: string): string {
   return `dog_${breed}_idle`;
 }
 
-/** Animation key for any motion of a breed. */
+/** Animation key for any motion of a dog. */
 export function dogAnimKey(breed: string, motion: string): string {
   return `dog_${breed}_${motion}`;
 }
