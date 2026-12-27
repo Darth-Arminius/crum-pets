@@ -90,14 +90,14 @@ export class FitScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // one variant per breed is enough; idle for tuning, sleep to check the
-    // pose shifts (the collar hides while dozing, by design)
-    preloadDogPack(this, DOG_BREED_IDS.map((b) => `${b}-1`), ['idle', 'sleep']);
+    // one variant per breed is enough; idle for tuning, sleep and run to
+    // check the pose shifts (the collar hides while dozing, by design)
+    preloadDogPack(this, DOG_BREED_IDS.map((b) => `${b}-1`), ['idle', 'sleep', 'run']);
   }
 
   create(): void {
     ensureWardrobeTextures(this);
-    ensureDogAnims(this, DOG_BREED_IDS.map((b) => `${b}-1`), ['idle', 'sleep']);
+    ensureDogAnims(this, DOG_BREED_IDS.map((b) => `${b}-1`), ['idle', 'sleep', 'run']);
     this.add.rectangle(0, 0, 480, 320, 0xf7e8f0).setOrigin(0, 0).setDepth(-10);
 
     // 4x4 grid of every breed, dressed in all three slots at once
@@ -175,7 +175,7 @@ export class FitScene extends Phaser.Scene {
     poseLabel.textContent = 'pose';
     poseLabel.style.cssText = 'width:44px;';
     poseRow.appendChild(poseLabel);
-    for (const m of ['idle', 'sleep'] as const) {
+    for (const m of ['idle', 'sleep', 'run'] as const) {
       const b = document.createElement('button');
       b.textContent = m;
       b.style.cssText = btnCss;
