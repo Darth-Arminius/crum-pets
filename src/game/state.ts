@@ -223,6 +223,28 @@ const ITEM_RENAMES: Record<string, string> = {
 };
 
 /**
+ * Fill in anything an older save or code might be missing: the wardrobe
+ * pieces and house that arrived after some saves were written, the intro
+ * flags, and the treat counter (a v3 mechanic). Kept as its own function
+ * so the save-code import path gets the same care as a plain reload.
+ */
+function normaliseSave(save: SaveData): void {
+  if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
+  if (save.outfit.jumper && ITEM_RENAMES[save.outfit.jumper]) {
+    save.outfit.jumper = ITEM_RENAMES[save.outfit.jumper];
+  }
+  if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
+  // saves from before the intro existed count as done
+  if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;
+  if (typeof save.tutStep !== 'number') save.tutStep = save.tutorialDone ? 5 : 0;
+  // the treat counter starts at nothing and never runs past its cap
+  if (typeof save.treatsSince !== 'number' || !Number.isFinite(save.treatsSince)) {
+    save.treatsSince = 0;
+  }
+  save.treatsSince = clamp(Math.floor(save.treatsSince), 0, TREAT_AFTER);
+}
+
+/**
  * Load the save (if any) and apply offline decay.
  * Returns null when there is no valid save — time to adopt!
  */
@@ -238,14 +260,7 @@ export function loadSave(): { save: SaveData; awayHours: number } | null {
     save = null;
   }
   if (!save) return null;
-  if (!save.outfit) save.outfit = { hat: null, jumper: null, collar: null };
-  if (save.outfit.jumper && ITEM_RENAMES[save.outfit.jumper]) {
-    save.outfit.jumper = ITEM_RENAMES[save.outfit.jumper];
-  }
-  if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
-  // saves from before the intro existed count as done
-  if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;
-  if (typeof save.tutStep !== 'number') save.tutStep = save.tutorialDone ? 5 : 0;
+  normaliseSave(save);
 
   const awayHours = Math.max(0, (Date.now() - save.lastSeen) / 3_600_000);
   const mult = decayMult(save);
@@ -345,7 +360,9 @@ export function encodeSave(save: SaveData): string {
 export function decodeSave(code: string): SaveData | null {
   try {
     const parsed: unknown = JSON.parse(fromB64(code.trim().replace(/^CRUM1\./, '')));
-    return validSave(parsed) ? parsed : null;
+    if (!validSave(parsed)) return null;
+    normaliseSave(parsed);
+    return parsed;
   } catch {
     return null;
   }
