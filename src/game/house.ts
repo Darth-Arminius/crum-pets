@@ -35,12 +35,13 @@ export const HOUSE_PRESETS: HousePreset[] = [
   { id: 'cherry', slot: 'floor', label: 'Cherry', level: 1, swatch: '#cd8f6d', palette: { L: '#cd8f6d', S: '#a2603f', h: '#e2a988' } },
   { id: 'slate', slot: 'floor', label: 'Slate', level: 1, swatch: '#aaa49b', palette: { L: '#aaa49b', S: '#837d73', h: '#c5bfb5' } },
   { id: 'cocoa', slot: 'floor', label: 'Cocoa', level: 1, swatch: '#96603a', palette: { L: '#96603a', S: '#6f4527', h: '#b07c50' } },
-  // --- rugs ---
-  { id: 'blush', slot: 'rug', label: 'Blush', level: 1, swatch: '#f29ab2', palette: { R: '#e79ab0', P: '#f29ab2' } },
-  { id: 'sage', slot: 'rug', label: 'Sage', level: 1, swatch: '#bcd8b6', palette: { R: '#9dbd96', P: '#bcd8b6' } },
-  { id: 'frost', slot: 'rug', label: 'Frost', level: 1, swatch: '#bcd9ef', palette: { R: '#9dc3e0', P: '#bcd9ef' } },
-  { id: 'butter', slot: 'rug', label: 'Butter', level: 1, swatch: '#f2dfa8', palette: { R: '#e8c87a', P: '#f2dfa8' } },
-  { id: 'grape', slot: 'rug', label: 'Grape', level: 1, swatch: '#d3bcea', palette: { R: '#b79ad8', P: '#d3bcea' } },
+  // --- rugs: the rim tone also stamps the paw, so it stays a shade or two
+  // deeper than the body in every palette ---
+  { id: 'blush', slot: 'rug', label: 'Blush', level: 1, swatch: '#f29ab2', palette: { R: '#d97f9b', P: '#f29ab2' } },
+  { id: 'sage', slot: 'rug', label: 'Sage', level: 1, swatch: '#bcd8b6', palette: { R: '#86a87e', P: '#bcd8b6' } },
+  { id: 'frost', slot: 'rug', label: 'Frost', level: 1, swatch: '#bcd9ef', palette: { R: '#7fa9cc', P: '#bcd9ef' } },
+  { id: 'butter', slot: 'rug', label: 'Butter', level: 1, swatch: '#f2dfa8', palette: { R: '#d4ac52', P: '#f2dfa8' } },
+  { id: 'grape', slot: 'rug', label: 'Grape', level: 1, swatch: '#d3bcea', palette: { R: '#9c7cc4', P: '#d3bcea' } },
 ];
 
 export const DEFAULT_HOUSE = { wall: 'peach', floor: 'oak', rug: 'blush' };

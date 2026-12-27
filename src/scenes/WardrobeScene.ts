@@ -86,9 +86,11 @@ export class WardrobeScene extends Phaser.Scene {
 
     // --- cosy backdrop ---
     this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
+    // double scale, same big tiles as the Home room
     this.add
-      .tileSprite(0, FLOOR_Y, 480, 320 - FLOOR_Y, 'floor')
-      .setOrigin(0, 0);
+      .tileSprite(0, FLOOR_Y, 240, (320 - FLOOR_Y) / 2, 'floor')
+      .setOrigin(0, 0)
+      .setScale(2);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
 
     uiText(this, 240, 14, 'Wardrobe', {

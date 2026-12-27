@@ -27,7 +27,10 @@ export class StyleTestScene extends Phaser.Scene {
 
     // --- Room ---
     this.add.tileSprite(0, 0, ROOM_W, FLOOR_Y, 'wall').setOrigin(0, 0);
-    this.add.tileSprite(0, FLOOR_Y, ROOM_W, ROOM_H - FLOOR_Y, 'floor').setOrigin(0, 0);
+    this.add
+      .tileSprite(0, FLOOR_Y, ROOM_W / 2, (ROOM_H - FLOOR_Y) / 2, 'floor')
+      .setOrigin(0, 0)
+      .setScale(2);
     // baseboard
     this.add.rectangle(0, FLOOR_Y - 4, ROOM_W, 4, 0xc98a5a).setOrigin(0, 0);
 

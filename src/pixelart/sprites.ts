@@ -16,8 +16,9 @@ export type SpriteGrid = string[];
  *  Pet:        B tan body, D dark tan (ears/shade), m cream, E eye, N nose,
  *              T tongue, P pink (cheeks/hearts), H light pink (heart shine),
  *              W white
- *  Room:       w wall, d wall dot, L floor plank, S floor seam, h floor sheen,
- *              f window frame, k sky, y sun, R rug rim, b bed rim,
+ *  Room:       w wall, d wall stripe, L floor tile, S floor grout, h floor
+ *              sheen, o/j window wood, s mint shutter, i bunting string,
+ *              k sky, y sun, R rug rim (and paw), b bed rim,
  *              F food bowl, u water bowl, q water, K kibble
  */
 export const PALETTE: Palette = {
@@ -32,14 +33,18 @@ export const PALETTE: Palette = {
   W: '#ffffff', // white (clouds, eye sparkle)
 
   w: '#fde8d7', // wall - soft peach
-  d: '#f3d2ba', // wall polka dot
-  L: '#dda46b', // floor plank
-  S: '#b98049', // floor seam
+  d: '#f3d2ba', // wall stripe shade
+  L: '#dda46b', // floor tile
+  S: '#b98049', // floor grout
   h: '#e8b57e', // floor sheen
-  f: '#fff7ef', // window frame
+  o: '#c98a5a', // window wood frame
+  j: '#a06a42', // window wood shade
+  s: '#bcd8b6', // mint (window shutters, bunting flag)
+  i: '#8a5a3b', // bunting string
+  f: '#fff7ef', // window frame (legacy, kept for old grids)
   k: '#aee1f9', // sky
   y: '#ffd76e', // sun
-  R: '#e79ab0', // rug rim
+  R: '#e79ab0', // rug rim and paw
   b: '#e8737c', // bed rim - coral
   F: '#e05c5c', // food bowl
   u: '#5b8fd6', // water bowl
@@ -114,65 +119,101 @@ const HEART: SpriteGrid = [
   '...PP...',
 ];
 
-/** Wall tile 16x16: soft peach with subtle polka dots. */
+/** Wall tile 16x16: soft vertical panelling stripes, like the pack's room. */
 const WALL: SpriteGrid = [
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwdwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwdwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwdwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwwd',
-  'wwdwwwwwwwwwwwww',
-  'wwwwwwwwwwwwwwww',
-  'wwwwwwwwwdwwwwww',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
+  'wwwwwwwdwwwwwwwd',
 ];
 
-/** Floor tile 16x4: warm wood planks with seams and a sheen. */
+/**
+ * Floor tile 32x16: big warm tiles laid in a running bond with grout lines
+ * and the odd sheen. Drawn at double scale in the rooms so the tiles read
+ * large, the way the pack's playroom floor does.
+ */
 const FLOOR: SpriteGrid = [
-  'SSSSSSSSSSSSSSSS',
-  'LLLDLLLLLLLLLLLL',
-  'LLLLLLLLLDLLLLLL',
-  'LLhLLLLLLLLhLLLL',
+  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'LLLhLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'LLLLLLLSLLLLLLLLhLLLLLLSLLLLLLLL',
+  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
+  'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLhLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
+  'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
 ];
 
-/** Window 20x16: white frame, pink curtains, sun, cloud and a grassy hill view. */
+/** Window 24x16: warm wood frame, mint shutters, sun, cloud and hill view. */
 const WINDOW: SpriteGrid = [
-  'ffffffffffffffffffff',
-  'fPkkkkkkPffPkkkkkkPf',
-  'fPyykkkkPffPkkkkkkPf',
-  'fkkkkkkkkffkWWWWkkkf',
-  'fkkkkkkkkffWWWWWWWkf',
-  'fkkkkkkkkffkWWWWWkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'ffffffffffffffffffff',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fkkkkkkkkffkkkkkkkkf',
-  'fggkkkgggffggggkgggf',
-  'fggggggggffggggggggf',
-  'fggGgggGgffgGgggGggf',
-  'ffffffffffffffffffff',
+  'ssssjoooooooooooooojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjoykkkkkkkkkkoojssss',
+  'ssssjookkkkkWWkkkoojssss',
+  'ssssjookkkWWWWkkkoojssss',
+  'ssssjookkkkWWkkkkoojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjoooooooooooooojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjookkkkkkkkkkoojssss',
+  'ssssjoogGggggggGgoojssss',
+  'ssssjooggggggggggoojssss',
+  'ssssjoooooooooooooojssss',
+  'ssssjjjjjjjjjjjjjjjjssss',
 ];
 
-/** Rug 28x9: pink oval with a darker rim. */
+/**
+ * Rug 40x14: a big soft oval with a darker rim and a paw print stamped in
+ * the middle, straight out of the pack's playroom.
+ */
 const RUG: SpriteGrid = [
-  '........RRRRRRRRRRRR........',
-  '.....RPPPPPPPPPPPPPPPPR.....',
-  '...RPPPPPPPPPPPPPPPPPPPPR...',
-  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
-  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
-  '..RPPPPPPPPPPPPPPPPPPPPPPR..',
-  '...RPPPPPPPPPPPPPPPPPPPPR...',
-  '.....RPPPPPPPPPPPPPPPPR.....',
-  '........RRRRRRRRRRRR........',
+  '............RRRRRRRRRRRRRRRR............',
+  '........RRRRRRRRRRRRRRRRRRRRRRRR........',
+  '.....RRPPPPPPPPPPPPPPPPPPPPPPPPPPRR.....',
+  '...RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR...',
+  '..RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR..',
+  '.RPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPPRRPPPPRRPPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPPPRRRRRRPPPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPPRRRRRRRRPPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPPPRRRRRRPPPPPPPPPPPPPPPR.',
+  '..RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR..',
+  '...RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR...',
+  '.....RRPPPPPPPPPPPPPPPPPPPPPPPPPPRR.....',
+  '........RRRRRRRRRRRRRRRRRRRRRRRR........',
+];
+
+/**
+ * Bunting 48x5: a string of little triangle flags (yellow, rose, mint,
+ * yellow) tiled across the top of the room, like the pack's playroom.
+ */
+const BUNTING: SpriteGrid = [
+  'iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii',
+  '..YYYYYYYY....PPPPPPPP....ssssssss....YYYYYYYY..',
+  '...YYYYYY......PPPPPP......ssssss......YYYYYY...',
+  '....YYYY........PPPP........ssss........YYYY....',
+  '.....YY..........PP..........ss..........YY.....',
 ];
 
 /** Dog bed 28x13: coral rim (shaded underneath), pink cushion, white pillow. */
@@ -1024,6 +1065,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   wall: WALL,
   floor: FLOOR,
   window: WINDOW,
+  bunting: BUNTING,
   rug: RUG,
   bed: BED,
   bowl_food: BOWL_FOOD,

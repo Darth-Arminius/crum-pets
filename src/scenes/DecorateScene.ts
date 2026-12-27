@@ -53,16 +53,13 @@ export class DecorateScene extends Phaser.Scene {
     this.wallTile = this.add
       .tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', save.house.wall))
       .setOrigin(0, 0);
+    // double scale so the tiles read big, matching the Home room
     this.floorTile = this.add
-      .tileSprite(
-        0,
-        FLOOR_Y,
-        480,
-        320 - FLOOR_Y,
-        houseTexture('floor', save.house.floor)
-      )
-      .setOrigin(0, 0);
+      .tileSprite(0, FLOOR_Y, 240, (320 - FLOOR_Y) / 2, houseTexture('floor', save.house.floor))
+      .setOrigin(0, 0)
+      .setScale(2);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
+    this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
     this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
     this.rugImg = this.add
       .image(PET_HOME_X, 276, houseTexture('rug', save.house.rug))
