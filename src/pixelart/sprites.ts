@@ -325,7 +325,7 @@ const FRAME: SpriteGrid = [
   'ojmmmPPPPPPPPmmmjo',
   'ojmmmmPPPPPPmmmmjo',
   'ojmmmmmPPPPmmmmmjo',
-  'ojmmmmmPPmmmmmmmjo',
+  'ojmmmmmmPPmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
