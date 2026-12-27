@@ -235,12 +235,13 @@ export function dogForSave(coat: string, dog?: string): string {
 const BASE = `${import.meta.env.BASE_URL}v3/ultimate`;
 
 /**
- * True when the #pack hash opts the real scenes into the Ultimate-pack
- * rigs. Plain launches keep the hand-built dog, so the two can be
- * compared side by side and rolled back by simply dropping the hash.
+ * The Ultimate-pack rigs are the default on this branch; the real scenes
+ * render the adopted breed everywhere. The #legacy hash drops back to the
+ * hand-built dog, keeping the old rollback hatch from the A/B phase, and
+ * #pack still works for anyone with it in their bookmarks.
  */
 export function dogPackEnabled(): boolean {
-  return window.location.hash === '#pack';
+  return window.location.hash !== '#legacy';
 }
 
 /**

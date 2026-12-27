@@ -114,8 +114,8 @@ export class ParkScene extends Phaser.Scene {
     sfx.startMusic('park');
 
     ensureAllTextures(this);
-    // #pack opts into the Ultimate Dog Pack rigs; plain launches keep the
-    // hand-built dog so the two styles stay comparable
+    // Ultimate Dog Pack rigs are the default; #legacy drops back to the
+    // hand-built dog for comparison
     const usePack = dogPackEnabled();
     const breed = dogForSave(this.save.coat, this.save.dog);
     if (usePack) ensureDogAnims(this, [breed, ...FRIEND_BREEDS]);
