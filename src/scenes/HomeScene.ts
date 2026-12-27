@@ -1011,16 +1011,20 @@ export class HomeScene extends Phaser.Scene {
       FLOOR_Y + 30,
       290
     );
+    // the trot plays out in front of the bowls (depth 6): the dog and his
+    // clothes go to 8/9-11, the duck to 8, and the string to 12 so it stays
+    // visible over his jaws. Feeding keeps the old tucked-behind layering.
+    this.pet.setDepth(8);
     const toy = this.add
       .image(this.pet.x + dir * 26, toyY - 10, 'pull_toy')
       .setScale(2)
-      .setDepth(4);
+      .setDepth(8);
     this.pullToy = toy;
     this.pullString = this.add
       .line(0, 0, 0, 0, 0, 0, 0x8a5a3b)
-      // depth 9: over the dog (5) and his clothes (up to 8), so the string
-      // reads as coming from his jaws rather than his backside
-      .setDepth(9)
+      // above the dog and his clothes, so the string reads as coming from
+      // his jaws rather than his backside
+      .setDepth(12)
       .setLineWidth(1);
 
     await this.wait(340);
@@ -1044,7 +1048,9 @@ export class HomeScene extends Phaser.Scene {
     sfx.pant(3); // winded but delighted
     this.pet.happy();
 
-    // let the string go: the duck rocks to a stop, then tidies itself away
+    // let the string go: the duck rocks to a stop, then tidies itself away.
+    // All of this happens before the walk home, so nothing is left hovering
+    // in mid air while he trots back to his corner.
     this.toyHooked = false;
     const str = this.pullString;
     this.pullToy = null;
@@ -1055,11 +1061,11 @@ export class HomeScene extends Phaser.Scene {
       duration: 300,
       ease: 'Sine.easeOut',
     });
+    await this.wait(550);
     this.tweens.add({
       targets: [toy, str],
       alpha: 0,
-      delay: 900,
-      duration: 350,
+      duration: 250,
       onComplete: () => {
         toy.destroy();
         str?.destroy();
@@ -1068,6 +1074,7 @@ export class HomeScene extends Phaser.Scene {
 
     // and a trot back to his cosy corner, where the whole game ends
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
+    this.pet.setDepth(5); // back to his default layer, bowls in front
 
     care(this.save, { play: 25, love: 5 });
     this.pet.hearts(2);
@@ -1260,7 +1267,7 @@ export class HomeScene extends Phaser.Scene {
       2: { tex: 'icon_feed', x: 64, y: 230, follow: false, scale: 1 },
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
-      6: { tex: 'ball', x: 240, y: 272, follow: false, scale: 1 },
+      6: { tex: 'pull_toy', x: 240, y: 272, follow: false, scale: 1 },
       7: { tex: 'icon_tree', x: 305, y: 272, follow: false, scale: 1 },
       13: { tex: 'icon_wash', x: 175, y: 272, follow: false, scale: 1 },
       14: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
