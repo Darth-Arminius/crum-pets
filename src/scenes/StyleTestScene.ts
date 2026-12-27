@@ -35,13 +35,12 @@ export class StyleTestScene extends Phaser.Scene {
     this.add.rectangle(0, FLOOR_Y - 4, ROOM_W, 4, 0xc98a5a).setOrigin(0, 0);
 
     // --- Furniture ---
-    this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
-    this.add.image(288, 48, 'frame').setOrigin(0, 0).setScale(3);
-    this.add.image(296, 268, 'plant').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(40, 48, 'window').setOrigin(0, 0).setScale(4);
+    this.add.image(288, 62, 'frame').setOrigin(0, 0).setScale(2);
+    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(2).setDepth(2);
     this.add.image(200, 276, 'rug').setOrigin(0.5, 0.5).setScale(4).setDepth(1);
-    this.add.image(64, 262, 'bowl_food').setOrigin(0.5, 1).setScale(4).setDepth(2);
-    this.add.image(116, 268, 'bowl_water').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(64, 262, 'bowl_food').setOrigin(0.5, 1).setScale(2).setDepth(2);
+    this.add.image(116, 268, 'bowl_water').setOrigin(0.5, 1).setScale(2).setDepth(2);
 
     // --- Crumpet! ---
     this.dog = this.add.image(196, 272, 'dog_idle').setOrigin(0.5, 1).setScale(4).setDepth(5);

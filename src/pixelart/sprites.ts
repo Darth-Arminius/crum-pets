@@ -62,6 +62,10 @@ export const PALETTE: Palette = {
   A: '#9b7ede', // lavender (cuddle arms - the player's cosy sleeves)
   O: '#211b22', // near-black warm outline (pack-style clothing, dog eyes)
   x: '#a83e3e', // shade tone; per-item palette overrides set the real shade
+  X: '#f2938f', // light coral (bowl rim, bed rim highlight)
+  Z: '#b04a4a', // coral shade (empty food bowl interior)
+  U: '#a7cdf2', // light blue (water bowl rim highlight)
+  J: '#3e639e', // blue shade (empty water bowl interior)
 };
 
 /**
@@ -211,75 +215,103 @@ const BUNTING: SpriteGrid = [
   '.....YY..........PP..........ss..........YY.....',
 ];
 
-/** Dog bed 28x13: coral rim (shaded underneath), pink cushion, white pillow. */
+/** Dog bed 42x18: coral rim with a light top edge, cream fleece cushion
+ * with a pink blanket fold, shaded white pillow. Double resolution, so the
+ * outline reads fine next to the dog. */
 const BED: SpriteGrid = [
-  '......bbbbbbbbbbbbbbbb......',
-  '...bbbbbbbbbbbbbbbbbbbbbb...',
-  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
-  '..bbPWWWWWPPPHHHHHHHHHHHbb..',
-  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
-  '..bbPPPPPPPPPPPPPPPPPPPPbb..',
-  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
-  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
-  '..bbbbbbbbbbbbbbbbbbbbbbbb..',
-  '..bbccccccccccccccccccccbb..',
-  '..bbccccccccccccccccccccbb..',
-  '...bbbbbbbbbbbbbbbbbbbbbb...',
-  '......bbbbbbbbbbbbbbbb......',
+  '.........XXXXXXXXXXXXXXXXXXXXXXXX.........',
+  '....bbbbbXXXXXXXXXXXXXXXXXXXXXXXXbbbbb....',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....',
+  '....bbWHHWWWWWWWmmmmmmmmmmmmmmmmmmmmbb....',
+  '....bbWWWWWWWWWWmmmmmmmmmmmmmmmmmmmmbb....',
+  '....bbWWWWWWWWWWmmmmmmmmmmmmmmmmmmmmbb....',
+  '....bbmmWWWWWWmmmmmmmmmmmmmmmmmmmmmmbb....',
+  '....bbPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPbb....',
+  '....bbPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPbb....',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....',
+  '....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....',
+  '....cccccccccccccccccccccccccccccccccc....',
+  '.....cccccccccccccccccccccccccccccccc.....',
+  '......cccccccccccccccccccccccccccccc......',
+  '........cccccccccccccccccccccccccc........',
+  '..........cccccccccccccccccccccc..........',
+  '............cccccccccccccccccc............',
 ];
 
 /**
- * Food bowl 12x4: stubby red dish, kibble filled to the brim. The full and
- * empty dishes share one silhouette (the kibble only recolours the top row)
- * so the bowl never appears to change size between states.
+ * Food bowl 20x8: red dish with a light rim, kibble filled to the brim. The
+ * full and empty dishes share one silhouette (the kibble only recolours the
+ * top row) so the bowl never appears to change size between states.
  */
 const BOWL_FOOD: SpriteGrid = [
-  '.KKKKKKKKKK.',
-  '.FFFFFFFFFF.',
-  '.FFFFFFFFFF.',
-  '..FFFFFFFF..',
+  '..KKKKnnKKKKnnKKKK..',
+  '.XXXXXXXXXXXXXXXXXX.',
+  '.XFFFFFFFFFFFFFFFFZ.',
+  '.XXFFFFFFFFFFFFFFZZ.',
+  '..XXFFFFFFFFFFFFZZ..',
+  '...XFFFFFFFFFFFFZ...',
+  '....FFFFFFFFFFFF....',
+  '.....ZZZZZZZZZZ.....',
 ];
 
-/** Same dish, freshly emptied — no kibble. */
+/** Same dish, freshly emptied: no kibble, just the shaded interior. */
 const BOWL_FOOD_EMPTY: SpriteGrid = [
-  '.FFFFFFFFFF.',
-  '.FFFFFFFFFF.',
-  '.FFFFFFFFFF.',
-  '..FFFFFFFF..',
+  '..ZZZZZZZZZZZZZZZZ..',
+  '.XXXXXXXXXXXXXXXXXX.',
+  '.XFFFFFFFFFFFFFFFFZ.',
+  '.XXFFFFFFFFFFFFFFZZ.',
+  '..XXFFFFFFFFFFFFZZ..',
+  '...XFFFFFFFFFFFFZ...',
+  '....FFFFFFFFFFFF....',
+  '.....ZZZZZZZZZZ.....',
 ];
 
-/** Water bowl 12x4: stubby blue dish, water filled to the brim. */
+/** Water bowl 20x8: blue dish, water filled to the brim with two sparkles. */
 const BOWL_WATER: SpriteGrid = [
-  '.qqqqqqqqqq.',
-  '.uuuuuuuuuu.',
-  '.uuuuuuuuuu.',
-  '..uuuuuuuu..',
+  '..qqqWqqqqqqWqqqqq..',
+  '.UUUUUUUUUUUUUUUUUU.',
+  '.UuuuuuuuuuuuuuuuuJ.',
+  '.UUuuuuuuuuuuuuuuJJ.',
+  '..UUuuuuuuuuuuuuJJ..',
+  '...UuuuuuuuuuuuuJ...',
+  '....uuuuuuuuuuuu....',
+  '.....JJJJJJJJJJ.....',
 ];
 
 /** Same dish, drunk dry. */
 const BOWL_WATER_EMPTY: SpriteGrid = [
-  '.uuuuuuuuuu.',
-  '.uuuuuuuuuu.',
-  '.uuuuuuuuuu.',
-  '..uuuuuuuu..',
+  '..JJJJJJJJJJJJJJJJ..',
+  '.UUUUUUUUUUUUUUUUUU.',
+  '.UuuuuuuuuuuuuuuuuJ.',
+  '.UUuuuuuuuuuuuuuuJJ.',
+  '..UUuuuuuuuuuuuuJJ..',
+  '...UuuuuuuuuuuuuJ...',
+  '....uuuuuuuuuuuu....',
+  '.....JJJJJJJJJJ.....',
 ];
 
 /**
- * Framed heart picture 12x10: wood frame, cream mat, centred pink heart.
- * The heart mirrors the HEART sprite's silhouette (lobes + shine, full rows,
- * tapered tip) — a squashed 4-row version read as a space invader.
+ * Framed heart picture 18x15: wood frame, cream mat, centred pink heart.
+ * Hand-drawn border and no sticker outline: the heart sits on solid cream,
+ * so nothing dark ever shows through the mat.
  */
 const FRAME: SpriteGrid = [
-  'SSSSSSSSSSSS',
-  'SmmmmmmmmmmS',
-  'Sm.PP..PP.mS',
-  'SmPHPPPPPPmS',
-  'SmPPPPPPPPmS',
-  'Sm.PPPPPP.mS',
-  'Sm..PPPP..mS',
-  'Sm...PP...mS',
-  'SmmmmmmmmmmS',
-  'SSSSSSSSSSSS',
+  'oooooooooooooooooo',
+  'ojjjjjjjjjjjjjjjjo',
+  'ojmmmmmmmmmmmmmmjo',
+  'ojmmmmmmmmmmmmmmjo',
+  'ojmmm.PP..PP.mmmjo',
+  'ojmmmPHPPPPPPmmmjo',
+  'ojmmmPPPPPPPPmmmjo',
+  'ojmmm.PPPPPP.mmmjo',
+  'ojmmm..PPPP..mmmjo',
+  'ojmmm...PP...mmmjo',
+  'ojmmmmmmmmmmmmmmjo',
+  'ojmmmmmmmmmmmmmmjo',
+  'ojmmmmmmmmmmmmmmjo',
+  'ojjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooo',
 ];
 
 /** Potted plant 10x12: leafy bush in a shaded coral pot. */
@@ -693,20 +725,26 @@ export const ACC_SUNHAT_PK: SpriteGrid = [
   'hhhhhhhhhh',
 ];
 
-/** Chest of drawers 10x12: three knobs, opens the wardrobe. */
+/** Chest of drawers 15x18: three knobs, opens the wardrobe. */
 const CHEST: SpriteGrid = [
-  '.SSSSSSSS.',
-  'SLLLLLLLLS',
-  'ShhhhhhhhS',
-  'ShhhKKhhhS',
-  'SLLLLLLLLS',
-  'ShhhhhhhhS',
-  'ShhhKKhhhS',
-  'SLLLLLLLLS',
-  'ShhhhhhhhS',
-  'ShhhKKhhhS',
-  'SLLLLLLLLS',
-  '.SSSSSSSS.',
+  'ooooooooooooooo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjo',
+  '.jj.........jj.',
+  '.jj.........jj.',
 ];
 
 /** Dirt splat overlay 10x6, shown when the pet needs a wash. */

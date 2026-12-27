@@ -160,7 +160,8 @@ export function fitCamera(scene: Phaser.Scene): void {
 /**
  * The room's furniture wears the same near-black sticker outline as the dog
  * and the clothes, so everything in the scene shares one drawing style. The
- * window is left out: its grid already carries a hand-drawn outline frame.
+ * window and the framed heart are left out: both grids carry their own
+ * hand-drawn borders, and the heart's mat must stay solid cream.
  */
 const OUTLINED_FURNITURE = new Set([
   'bed',
@@ -169,8 +170,6 @@ const OUTLINED_FURNITURE = new Set([
   'bowl_water',
   'bowl_water_empty',
   'chest',
-  'frame',
-  'plant',
 ]);
 
 /** Register every base sprite texture (idempotent, global texture manager). */

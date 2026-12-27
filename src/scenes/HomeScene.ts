@@ -160,24 +160,19 @@ export class HomeScene extends Phaser.Scene {
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     // a string of little flags across the top of the wall
     this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
-    this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
+    this.add.image(40, 48, 'window').setOrigin(0, 0).setScale(4);
     // framed heart — well right of the bond hearts, and it has a secret…
     this.frameImg = this.add
-      .image(352, 48, 'frame')
+      .image(352, 62, 'frame')
       .setOrigin(0, 0)
-      .setScale(3)
+      .setScale(2)
       .setDepth(2);
     this.frameImg.setInteractive({ useHandCursor: true });
     this.frameImg.on('pointerdown', () => this.showPoem());
-    this.add
-      .image(296 + 14, 268, 'plant')
-      .setOrigin(0.5, 1)
-      .setScale(4)
-      .setDepth(2);
     this.bedImg = this.add
       .image(396, 272, 'bed')
       .setOrigin(0.5, 1)
-      .setScale(4)
+      .setScale(2)
       .setDepth(2);
     this.add
       .image(PET_HOME_X, 276, houseTexture('rug', hh.rug))
@@ -189,7 +184,7 @@ export class HomeScene extends Phaser.Scene {
     this.chest = this.add
       .image(262, 270, 'chest')
       .setOrigin(0.5, 1)
-      .setScale(3)
+      .setScale(2)
       .setDepth(3);
     this.chest.setInteractive({ useHandCursor: true });
     this.chest.on('pointerdown', () => {
@@ -202,12 +197,12 @@ export class HomeScene extends Phaser.Scene {
     this.foodBowl = this.add
       .image(64, 262, 'bowl_food_empty')
       .setOrigin(0.5, 1)
-      .setScale(4)
+      .setScale(2)
       .setDepth(6);
     this.waterBowl = this.add
       .image(116, 268, 'bowl_water_empty')
       .setOrigin(0.5, 1)
-      .setScale(4)
+      .setScale(2)
       .setDepth(6);
 
     // The room is the control panel: click the bowls, the bed, the dog.

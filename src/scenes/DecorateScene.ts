@@ -60,18 +60,13 @@ export class DecorateScene extends Phaser.Scene {
       .setScale(2);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
     this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
-    this.add.image(40, 32, 'window').setOrigin(0, 0).setScale(4);
+    this.add.image(40, 48, 'window').setOrigin(0, 0).setScale(4);
     this.rugImg = this.add
       .image(PET_HOME_X, 276, houseTexture('rug', save.house.rug))
       .setScale(4)
       .setDepth(1);
-    this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(3).setDepth(3);
-    this.add
-      .image(296 + 14, 268, 'plant')
-      .setOrigin(0.5, 1)
-      .setScale(4)
-      .setDepth(2);
-    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(4).setDepth(2);
+    this.add.image(262, 270, 'chest').setOrigin(0.5, 1).setScale(2).setDepth(3);
+    this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(2).setDepth(2);
 
     uiText(this, 240, 14, 'Decorate', {
       fontFamily: 'monospace',
