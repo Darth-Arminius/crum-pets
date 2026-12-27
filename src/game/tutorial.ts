@@ -73,7 +73,7 @@ export const TUT_STEPS: TutStepDef[] = [
   },
   {
     title: '',
-    body: "Fetch is a dog's favourite game! Click the Fetch button to play fetch with {name}.",
+    body: "Fetch is a dog's favourite game! Click the ball in the grass to play fetch with {name}.",
     mode: 'action',
   },
   {
@@ -93,7 +93,7 @@ export const TUT_STEPS: TutStepDef[] = [
   },
   {
     title: '',
-    body: 'Time to head back home. Click the Home button to get back home.',
+    body: 'Time to head back home. Click the signpost by the walkway to get back home.',
     mode: 'action',
   },
   {

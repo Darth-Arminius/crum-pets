@@ -526,6 +526,42 @@ const WASHBASIN: SpriteGrid = [
   '...zzzzzzzz.....',
 ];
 
+/**
+ * The park signpost 20x26: an old-school fingerpost with two arrow boards,
+ * one pointing each way, on a wooden post with a little cap. The boards are
+ * cream in the usual three tones (sun-lit top, mid body, deep shade under)
+ * with a grain speck or two, the post wears the window-wood pair, and
+ * two-tone grass tufts ring the foot. Hand-drawn borders, no sticker outline.
+ */
+const SIGNPOST: SpriteGrid = [
+  '........oooo........',
+  '.........oj.........',
+  '..oooooooooooo......',
+  '..offfffffffffo.....',
+  '..ommmmzmmmmmzmo....',
+  '..ozzzzzzzzzzzo.....',
+  '..oooooooooooo......',
+  '.........oj.........',
+  '.........oj.........',
+  '......oooooooooooo..',
+  '.....offfffffffffo..',
+  '....ommmmzmmmmmzmo..',
+  '.....ozzzzzzzzzzzo..',
+  '......oooooooooooo..',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '.........oj.........',
+  '......gg.oj.gg......',
+  '.....gGg.oj.gGg.....',
+];
+
 /** Potted plant 10x12: leafy bush in a shaded coral pot. */
 const PLANT: SpriteGrid = [
   '...gggg...',
@@ -1684,6 +1720,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   shower: SHOWER,
   toilet: TOILET,
   washbasin: WASHBASIN,
+  signpost: SIGNPOST,
   plant: PLANT,
   fern: FERN,
 };

@@ -15,7 +15,6 @@ import {
 } from '../game/state';
 import {
   BondHearts,
-  ButtonIcon,
   cuddleVisuals,
   ensureAllTextures,
   ensurePetTexture,
@@ -53,6 +52,14 @@ import { preloadPortraits, portraitPop } from '../v3/portraits';
 
 const PET_X = 150;
 const PET_Y = 262;
+// the signpost stands at the left of the park, just above the walkway: it
+// points the way home and doubles as the Home button
+const SIGN_X = 30;
+const SIGN_Y = 206;
+// the fetch ball lives in the world too: it rests on the grass a little to
+// the right of his usual spot, and clicking it starts a game
+const BALL_X = 190;
+const BALL_Y = PET_Y - 8;
 
 /**
  * The park: fetch the ball, sniff-flowers with the neighbourhood scents,
@@ -95,7 +102,11 @@ export class ParkScene extends Phaser.Scene {
     follow: boolean;
     tween: Phaser.Tweens.Tween;
   } | null = null;
-  private homeBtn!: Phaser.GameObjects.Container;
+  /** The signpost by the walkway: the way home, and a control in its own right. */
+  private sign!: Phaser.GameObjects.Image;
+  private hintSign!: Phaser.GameObjects.Image;
+  /** The fetch ball, resting in the world until it's clicked. */
+  private ball!: Phaser.GameObjects.Image;
   private treatBtn!: Phaser.GameObjects.Container;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
@@ -176,6 +187,15 @@ export class ParkScene extends Phaser.Scene {
     bushes.forEach(([bx, by, bs, tex]) => {
       this.add.image(bx, by, tex).setOrigin(0.5, 1).setScale(bs).setDepth(1);
     });
+    // the signpost stands just above the walkway on the left: it points the
+    // way home, and clicking it is how he heads back (he trots over first)
+    this.sign = this.add
+      .image(SIGN_X, SIGN_Y, 'signpost')
+      .setOrigin(0.5, 1)
+      .setScale(3)
+      .setDepth(3);
+    this.sign.setInteractive({ useHandCursor: true });
+    this.sign.on('pointerdown', () => void this.goHomeSign());
     // Neighbourhood friends idling along the horizon, gently bobbing.
     // Each visit rolls a fresh trio out of the 48-dog pack, and each gets
     // a name from the shared list, hovering overhead like a player tag.
@@ -253,11 +273,25 @@ export class ParkScene extends Phaser.Scene {
     hover(this.friends[0].img, this.hintFriend, 188, 116);
     hover(this.friends[1].img, this.hintPlay, 262, 128);
     hover(this.friends[2].img, this.hintPlay, 352, 114);
+    // the signpost keeps the same promise: a little house over its board
+    // while the pointer rests on it
+    this.hintSign = this.add.image(0, 0, 'icon_house').setScale(1).setDepth(30).setVisible(false);
+    hover(this.sign, this.hintSign, SIGN_X, SIGN_Y - 90);
+
+    // --- the fetch ball ---
+    // it lives in the world now: resting on the grass a little right of his
+    // usual spot, clickable to start a game. At the end of a fetch it comes
+    // back to rest here again, ready for the next round.
+    this.ball = this.add.image(BALL_X, BALL_Y, 'ball').setScale(1).setDepth(4);
+    this.ball.setInteractive({ useHandCursor: true });
+    this.ball.on('pointerdown', () => void this.fetch());
 
     // --- Crumpet! ---
+    // arriving at the park: he starts just off the left edge and trots in to
+    // his usual spot on the grass, the same welcome every visit
     this.pet = new PetController(
       this,
-      PET_X,
+      -24,
       PET_Y,
       petTex,
       usePack ? dogScale(breed, growthScale(this.save)) : 4 * growthScale(this.save),
@@ -267,6 +301,7 @@ export class ParkScene extends Phaser.Scene {
     // the pack art faces left by default; in the park every friend is off
     // to his right, so he faces the field, not the fence
     if (usePack) this.pet.setFacing(1);
+    void this.pet.walkTo(PET_X, PET_Y, 1300);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
     // same cue as home: a heart pops over him while the pointer rests on him
@@ -308,18 +343,19 @@ export class ParkScene extends Phaser.Scene {
 
     // --- actions ---
     // Friends and Play moved into the world: click a neighbour dog (hover
-    // shows a heart or a bone). Fetch and Home stay as buttons, Treat joins
-    // them on the left so Home keeps the right-hand end.
-    const actions: [ButtonIcon, string, () => void][] = [
-      [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
-      [{ texture: 'ball', scale: 1 }, 'Fetch', () => this.fetch()],
-      [{ texture: 'icon_house', scale: 1 }, 'Home', () => this.goHome()],
-    ];
-    actions.forEach(([icon, label, fn], i) => {
-      const btn = makeButton(this, 123 + i * 78, 300, 70, 32, icon, label, fn);
-      if (i === 0) this.treatBtn = btn;
-      if (i === 2) this.homeBtn = btn;
-    });
+    // shows a heart or a bone). Fetch moved too: the ball rests in the grass
+    // and clicking it starts a game. Home lives on the signpost by the
+    // walkway. Treat is the only button left, so it sits centred on its own.
+    this.treatBtn = makeButton(
+      this,
+      240,
+      300,
+      70,
+      32,
+      { texture: 'icon_treat', scale: 1 },
+      'Treat',
+      () => this.treat(),
+    );
 
     // --- persistence ---
     this.time.addEvent({ delay: 10_000, loop: true, callback: () => writeSave(this.save) });
@@ -431,19 +467,25 @@ export class ParkScene extends Phaser.Scene {
 
   // --- park actions ---
 
-  /** Big open-field fetch: hurrah the ball, chase it down, bring it back. */
+  /**
+   * Big open-field fetch: the ball shoots out from its spot in the grass,
+   * Crumpet chases it down, brings it back and drops it at its spot again,
+   * ready for the next round.
+   */
   private async fetch(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     this.save.dirt = Math.min(100, this.save.dirt + 8);
     sfx.play();
 
-    const dir = this.pet.x > 240 ? -1 : 1;
-    const landX = Phaser.Math.Clamp(this.pet.x + dir * Phaser.Math.Between(140, 210), 36, 444);
-    const landY = Phaser.Math.Clamp(PET_Y + Phaser.Math.Between(-26, 14), 130, 290);
+    // the ball launches from where it rests, away from the middle of the park
+    const ball = this.ball;
+    const dir = ball.x > 240 ? -1 : 1;
+    const landX = Phaser.Math.Clamp(ball.x + dir * Phaser.Math.Between(140, 210), 36, 444);
+    const landY = Phaser.Math.Clamp(BALL_Y + Phaser.Math.Between(-26, 14), 130, 290);
     // depth 9: above the pet (5) and every clothing layer (up to 8), so a
     // collar or hat never paints over the ball mid-carry
-    const ball = this.add.image(this.pet.x + dir * 12, this.pet.y - 34, 'ball').setScale(1).setDepth(9);
+    ball.setDepth(9);
     const x0 = ball.x;
     const y0 = ball.y;
     const arc = 70 + Math.abs(landX - x0) * 0.25;
@@ -485,24 +527,19 @@ export class ParkScene extends Phaser.Scene {
     sfx.pant(3);
 
     this.carriedBall = null;
-    // the tour only moves on once the ball has actually landed (the slow
-    // fade afterwards is just cleanup)
+    // back to its spot: the ball drops to the grass at his side, bounces to
+    // a stop, and stays there for the next game
     await new Promise<void>((resolve) => {
       this.tweens.add({
         targets: ball,
-        x: ball.x + 16,
-        y: ball.y + 6,
+        x: BALL_X,
+        y: BALL_Y,
         angle: 120,
-        duration: 240,
+        duration: 260,
         ease: 'Bounce.easeOut',
         onComplete: () => {
-          this.tweens.add({
-            targets: ball,
-            alpha: 0,
-            delay: 800,
-            duration: 300,
-            onComplete: () => ball.destroy(),
-          });
+          ball.setRotation(0);
+          ball.setDepth(4);
           resolve();
         },
       });
@@ -751,6 +788,19 @@ export class ParkScene extends Phaser.Scene {
     this.busy = false;
   }
 
+  /**
+   * The signpost is the Home button: Crumpet trots over to it first, stands
+   * by the board a moment, and then off home.
+   */
+  private async goHomeSign(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    const dir = Math.sign(SIGN_X - this.pet.x) || -1;
+    await this.pet.walkTo(SIGN_X + 28, SIGN_Y, 1000, dir);
+    this.busy = false;
+    this.goHome();
+  }
+
   private goHome(): void {
     if (this.busy) return;
     // intro step 14: the tour continues back home
@@ -784,13 +834,13 @@ export class ParkScene extends Phaser.Scene {
     this.applyTutGate();
   }
 
-  /** The Home button stays dimmed and unclickable until step 13 asks for it. */
+  /** The signpost stays dimmed and unclickable until step 13 asks for it. */
   private applyTutGate(): void {
     const blocked =
       !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= 12;
-    this.homeBtn.setAlpha(blocked ? 0.45 : 1);
-    if (blocked) this.homeBtn.disableInteractive();
-    else this.homeBtn.setInteractive({ useHandCursor: true });
+    this.sign.setAlpha(blocked ? 0.45 : 1);
+    if (blocked) this.sign.disableInteractive();
+    else this.sign.setInteractive({ useHandCursor: true });
   }
 
   private showTutStep(): void {
@@ -810,11 +860,11 @@ export class ParkScene extends Phaser.Scene {
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
-      9: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
+      9: { tex: 'ball', x: BALL_X, y: BALL_Y, follow: false, scale: 1 },
       10: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       11: { tex: 'heart_yellow', x: 188, y: 116, follow: false, scale: 1 },
       12: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
-      13: { tex: 'icon_house', x: 279, y: 272, follow: false, scale: 1 },
+      13: { tex: 'signpost', x: SIGN_X, y: SIGN_Y - 39, follow: false, scale: 2 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);

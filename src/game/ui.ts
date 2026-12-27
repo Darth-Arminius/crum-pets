@@ -351,7 +351,11 @@ export class BondHearts extends Phaser.GameObjects.Container {
   }
 }
 
-/** A chunky rounded action button: icon (emoji or sprite) + tiny label. */
+/**
+ * A chunky rounded action button: icon + tiny label side by side, in the
+ * same pill as the adoption scene's Adopt button: cream fill, 2px ink
+ * border, rounded corners, and a soft butter-yellow hover.
+ */
 export function makeButton(
   scene: Phaser.Scene,
   x: number,
@@ -362,23 +366,42 @@ export function makeButton(
   label: string,
   onClick: () => void,
 ): Phaser.GameObjects.Container {
-  const bg = scene.add.rectangle(0, 0, w, h, 0xfffaf2, 0.95).setStrokeStyle(2, 0x7a5c49);
-  const iconY = -h / 2 + 10;
-  const iconObj: Phaser.GameObjects.GameObject =
-    typeof icon === 'string'
-      ? uiText(scene, 0, iconY, icon, { fontSize: '12px' }).setOrigin(0.5)
-      : scene.add.image(0, iconY, icon.texture).setScale(icon.scale);
-  const lb = uiText(scene, 0, h / 2 - 7, label, {
+  const bg = scene.add.graphics();
+  const draw = (fill: number): void => {
+    bg.clear();
+    bg.fillStyle(fill, 1);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 8);
+    bg.lineStyle(2, 0x7a5c49, 1);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
+  };
+  draw(0xfffaf2);
+  // icon and label sit side by side, centred as a pair like the Adopt pill
+  let iconObj: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
+  let iconW: number;
+  if (typeof icon === 'string') {
+    const t = uiText(scene, 0, 0, icon, { fontSize: '12px' }).setOrigin(0.5);
+    iconObj = t;
+    iconW = t.width;
+  } else {
+    const img = scene.add.image(0, 0, icon.texture).setScale(icon.scale);
+    iconObj = img;
+    iconW = img.displayWidth;
+  }
+  const lb = uiText(scene, 0, 0, label, {
     fontFamily: 'monospace',
     fontSize: '10px',
     color: '#7a5c49',
   }).setOrigin(0.5);
+  const gap = 5;
+  const left = -(iconW + gap + lb.width) / 2;
+  iconObj.setPosition(left + iconW / 2, 0);
+  lb.setPosition(left + iconW + gap + lb.width / 2, 0);
   const c = scene.add.container(x, y, [bg, iconObj, lb]);
   c.setSize(w, h);
   c.setInteractive({ useHandCursor: true });
   c.setDepth(40);
-  c.on('pointerover', () => bg.setFillStyle(0xfff0d4, 1));
-  c.on('pointerout', () => bg.setFillStyle(0xfffaf2, 0.95));
+  c.on('pointerover', () => draw(0xfff0d4));
+  c.on('pointerout', () => draw(0xfffaf2));
   c.on('pointerdown', () => onClick());
   return c;
 }
