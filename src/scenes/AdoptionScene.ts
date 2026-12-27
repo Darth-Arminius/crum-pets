@@ -13,6 +13,8 @@ import {
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
+import { fxBurst, preloadPackFx } from '../v3/packfx';
+import { preloadPortraits, portraitKey } from '../v3/portraits';
 
 const INK = '#5a4032';
 const ROSE = '#b05a6a';
@@ -58,6 +60,7 @@ export class AdoptionScene extends Phaser.Scene {
   private adoptBtn: HTMLButtonElement | null = null;
   private preview: Phaser.GameObjects.Sprite | null = null;
   private label!: Phaser.GameObjects.Text;
+  private portrait!: Phaser.GameObjects.Image;
   private breedRing!: Phaser.GameObjects.Rectangle;
   private coatRing!: Phaser.GameObjects.Rectangle;
   private breedChips: { id: string; img: Phaser.GameObjects.Image }[] = [];
@@ -71,6 +74,10 @@ export class AdoptionScene extends Phaser.Scene {
     if (loadSave()) return; // skipping straight home; no need for the art
     // idle strips only: the whole pack is 48 dogs, motions come later
     preloadDogPack(this, ALL_DOG_IDS, ['idle']);
+    // the effect strips for the goodbye confetti, and a happy portrait per
+    // dog so the label can wear the chosen one's face
+    preloadPackFx(this);
+    preloadPortraits(this, ALL_DOG_IDS, ['happy']);
   }
 
   create(): void {
@@ -106,6 +113,11 @@ export class AdoptionScene extends Phaser.Scene {
       color: ROSE,
       fontStyle: 'bold',
     }).setOrigin(0.5);
+
+    // the chosen dog's portrait rides along beside the label
+    this.portrait = this.add
+      .image(240, LABEL_Y, portraitKey(this.dog))
+      .setDepth(5);
 
     // --- section titles: coats are the three variants, breeds the dogs ---
     uiText(this, 240, COATS_TITLE_Y, 'Coats', {
@@ -179,6 +191,9 @@ export class AdoptionScene extends Phaser.Scene {
   private refresh(): void {
     const meta = DOG_META[this.dog];
     this.label.setText(`${meta.name} · ${meta.variant}`);
+    // the portrait follows the label, sitting just past its right edge
+    this.portrait.setTexture(portraitKey(this.dog));
+    this.portrait.setPosition(240 + this.label.width / 2 + 32, LABEL_Y);
 
     // the big preview: a fresh sprite each time, so the idle always restarts
     this.preview?.destroy();
@@ -347,34 +362,11 @@ export class AdoptionScene extends Phaser.Scene {
     if (this.adoptBtn) this.adoptBtn.style.visibility = 'hidden';
 
     // heart confetti, then home we go
-    for (let i = 0; i < 10; i++) {
-      const h = this.add
-        .image(
-          Phaser.Math.Between(20, 460),
-          Phaser.Math.Between(40, 280),
-          'heart'
-        )
-        .setScale(Phaser.Math.Between(2, 4))
-        .setAlpha(0)
-        .setDepth(60);
-      this.tweens.add({
-        targets: h,
-        alpha: 1,
-        y: h.y - 30,
-        duration: 500,
-        delay: i * 60,
-        onComplete: () => {
-          this.tweens.add({
-            targets: h,
-            alpha: 0,
-            duration: 350,
-            onComplete: () => {
-              if (this.nameInput) this.nameInput.blur();
-              this.scene.start('Home');
-            },
-          });
-        },
-      });
-    }
+    fxBurst(this, 'confetti', 240, 140, { count: 5, spread: 180, scale: 2.5, depth: 60 });
+    fxBurst(this, 'heart-hop', 240, 170, { count: 4, spread: 140, scale: 2.5, depth: 60 });
+    this.time.delayedCall(1500, () => {
+      if (this.nameInput) this.nameInput.blur();
+      this.scene.start('Home');
+    });
   }
 }

@@ -44,6 +44,8 @@ import {
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
+import { ensurePackFxAnims, fxBurst, packFxAnimKey, preloadPackFx } from '../v3/packfx';
+import { preloadPortraits, portraitPop } from '../v3/portraits';
 
 const FLOOR_Y = 208;
 const PET_HOME_X = 200;
@@ -102,7 +104,11 @@ export class HomeScene extends Phaser.Scene {
     if (!dogPackEnabled()) return;
     // scope the load to just this save's dog: a full pack is 48 x 8 sheets
     const loaded = loadSave();
-    preloadDogPack(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : []);
+    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : [];
+    preloadDogPack(this, dogs);
+    // the pack's effect strips and the dog's portrait ride along
+    preloadPackFx(this);
+    preloadPortraits(this, dogs, ['happy']);
   }
 
   create(): void {
@@ -126,7 +132,10 @@ export class HomeScene extends Phaser.Scene {
     // hand-built dog for comparison
     const usePack = dogPackEnabled();
     const breed = dogForSave(this.save.coat, this.save.dog);
-    if (usePack) ensureDogAnims(this, [breed]);
+    if (usePack) {
+      ensureDogAnims(this, [breed]);
+      ensurePackFxAnims(this);
+    }
     const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
     this.petTexKey = petTex;
 
@@ -310,7 +319,7 @@ export class HomeScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(40);
-    this.hearts = new BondHearts(this, 240, 46);
+    this.hearts = new BondHearts(this, 240, 46, () => this.bondUp());
 
     // Touch screens get bigger targets and more breathing room between the
     // three stacked icons, so a thumb never lands on the wrong one.
@@ -400,6 +409,16 @@ export class HomeScene extends Phaser.Scene {
     }
   }
 
+  /** A bond level landed: hearts, confetti and a little portrait pop. */
+  private bondUp(): void {
+    const x = this.pet.img.x;
+    const y = this.pet.img.y;
+    fxBurst(this, 'heart-hop', x, y - 56, { count: 3, spread: 32 });
+    fxBurst(this, 'confetti', x, y - 66, { count: 2, spread: 44 });
+    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 60);
+    sfx.love();
+  }
+
   private async sleep(): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
@@ -417,6 +436,9 @@ export class HomeScene extends Phaser.Scene {
       const lieS = this.pet.img.scaleX;
       this.pet.img.setScale(lieS, lieS * 0.72);
     }
+
+    // A little dream strip drifts over the bed as he settles in
+    fxBurst(this, 'dream', BED_X + 14, BED_Y - 72, { count: 2, spread: 16 });
 
     // A proper nap: the sleep bar refills while Zzz floats by and little
     // dream bubbles drift over the bed — long enough to matter, never
@@ -754,7 +776,15 @@ export class HomeScene extends Phaser.Scene {
     bowl.setTexture(emptyTex);
     care(this.save, changes, 1);
     this.pet.happy();
-    this.pet.sparkles(3, sparkle);
+    // The pack's strips carry the meal moment: a treat pop for food, a mint
+    // splash for water; the hand-made sparkles stay as the fallback
+    if (sparkle === 'icon_feed' && this.anims.exists(packFxAnimKey('rose', 'treat-pop'))) {
+      fxBurst(this, 'treat-pop', bowl.x, bowl.y - 26, { count: 2, spread: 12 });
+    } else if (sparkle === 'icon_water' && this.anims.exists(packFxAnimKey('mint', 'splash'))) {
+      fxBurst(this, 'splash', bowl.x, bowl.y - 20, { count: 2, spread: 12, pal: 'mint' });
+    } else {
+      this.pet.sparkles(3, sparkle);
+    }
     this.refreshUI();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 900);
     this.pet.setDepth(5);

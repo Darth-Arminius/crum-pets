@@ -155,7 +155,8 @@ export class StylePreviewScene extends Phaser.Scene {
       .sprite(150, 240, dogIdleKey('corgi-1'))
       .setOrigin(0.5, DOG_ORIGIN_Y)
       .setScale(dogScale('corgi-1', 0.45));
-    ensureDogAnims(this, ['corgi-1']);
+    // only the idle strip is preloaded here, so only idle gets an anim
+    ensureDogAnims(this, ['corgi-1'], ['idle']);
     dog.play(dogIdleKey('corgi-1'));
     c.add(dog);
     c.add(this.caption(10, 252, "The pack's Playroom room with Biscuit in it: one fixed image,"));

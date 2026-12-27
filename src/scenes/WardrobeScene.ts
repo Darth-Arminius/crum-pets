@@ -26,6 +26,7 @@ import {
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
+import { preloadPortraits, portraitKey } from '../v3/portraits';
 
 const FLOOR_Y = 208;
 const PREV_X = 110; // dog preview centre
@@ -57,7 +58,10 @@ export class WardrobeScene extends Phaser.Scene {
     if (!dogPackEnabled()) return;
     // scope the load to just this save's dog: a full pack is 48 x 8 sheets
     const loaded = loadSave();
-    preloadDogPack(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : []);
+    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : [];
+    preloadDogPack(this, dogs);
+    // the dog's happy portrait keeps him company in the corner
+    preloadPortraits(this, dogs, ['happy']);
   }
 
   create(): void {
@@ -115,6 +119,11 @@ export class WardrobeScene extends Phaser.Scene {
     )
       .setOrigin(0.5, 0)
       .setDepth(40);
+
+    // a little portrait of the dog, tucked into the free top-left corner
+    if (usePack) {
+      this.add.image(34, 36, portraitKey(breed)).setDepth(40);
+    }
 
     this.add
       .image(PREV_X, PREV_Y + 2, 'rug')

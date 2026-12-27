@@ -10,6 +10,7 @@ import {
 import { outfitPlacement } from './outfit';
 import { sfx } from './audio';
 import { DOG_BODIES, DOG_ORIGIN_Y } from '../v3/dogpack';
+import { fxBurst, packFxAnimKey } from '../v3/packfx';
 import {
   MAX_LEVEL,
   NEED_META,
@@ -277,9 +278,17 @@ export type ButtonIcon = string | { texture: string; scale: number };
  */
 export class BondHearts extends Phaser.GameObjects.Container {
   private fills: Phaser.GameObjects.Image[] = [];
+  private lastLevel = -1;
+  private onLevelUp?: (level: number) => void;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    onLevelUp?: (level: number) => void,
+  ) {
     super(scene, x, y);
+    this.onLevelUp = onLevelUp;
     for (let i = 0; i < MAX_LEVEL; i++) {
       const bx = (i - (MAX_LEVEL - 1) / 2) * 14;
       const base = scene.add.image(bx, 0, 'heart_empty').setScale(1.5).setOrigin(0.5);
@@ -304,6 +313,11 @@ export class BondHearts extends Phaser.GameObjects.Container {
         fill.setVisible(false);
       }
     });
+    // a bond level landed? let the scene celebrate it
+    if (this.lastLevel >= 0 && bp.level > this.lastLevel) {
+      this.onLevelUp?.(bp.level);
+    }
+    this.lastLevel = bp.level;
   }
 }
 
@@ -706,6 +720,18 @@ export class PetController {
 
   /** Pixel hearts, in whichever colour suits the moment. */
   hearts(n = 3, tex = 'heart'): void {
+    // The pack's heart-hop carries this moment when its strips are loaded;
+    // the amber strip stands in for the yellow hearts
+    const pal = tex === 'heart_yellow' ? 'amber' : 'rose';
+    if (this.scene.anims.exists(packFxAnimKey(pal, 'heart-hop'))) {
+      fxBurst(this.scene, 'heart-hop', this.baseX, this.baseY - 52, {
+        count: n,
+        pal,
+        spread: 28,
+        scale: 2,
+      });
+      return;
+    }
     for (let i = 0; i < n; i++) {
       const heart = this.scene.add
         .image(this.baseX + Phaser.Math.Between(-26, 26), this.baseY - 60 - i * 10, tex)
@@ -735,6 +761,15 @@ export class PetController {
 
   /** Pixel sparkles over the pet: texture key plus an optional tint. */
   sparkles(n = 5, tex = 'icon_sparkle', tint?: number): void {
+    // The pack's sparkle strip replaces the hand-staged ones by default
+    if (tex === 'icon_sparkle' && this.scene.anims.exists(packFxAnimKey('rose', 'sparkle'))) {
+      fxBurst(this.scene, 'sparkle', this.baseX, this.baseY - 44, {
+        count: n,
+        spread: 32,
+        scale: 2,
+      });
+      return;
+    }
     for (let i = 0; i < n; i++) {
       const s = this.scene.add
         .image(

@@ -43,6 +43,8 @@ import {
   packScaleFor,
   preloadDogPack,
 } from '../v3/dogpack';
+import { ensurePackFxAnims, fxBurst, preloadPackFx } from '../v3/packfx';
+import { preloadPortraits, portraitPop } from '../v3/portraits';
 
 const PET_X = 150;
 const PET_Y = 262;
@@ -95,6 +97,9 @@ export class ParkScene extends Phaser.Scene {
     const loaded = loadSave();
     const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog), ...FRIEND_BREEDS] : [];
     preloadDogPack(this, [...new Set(dogs)]);
+    // the pack's effect strips and the dog's portrait ride along
+    preloadPackFx(this);
+    preloadPortraits(this, loaded ? [dogForSave(loaded.save.coat, loaded.save.dog)] : [], ['happy']);
   }
 
   create(): void {
@@ -118,7 +123,10 @@ export class ParkScene extends Phaser.Scene {
     // hand-built dog for comparison
     const usePack = dogPackEnabled();
     const breed = dogForSave(this.save.coat, this.save.dog);
-    if (usePack) ensureDogAnims(this, [breed, ...FRIEND_BREEDS]);
+    if (usePack) {
+      ensureDogAnims(this, [breed, ...FRIEND_BREEDS]);
+      ensurePackFxAnims(this);
+    }
     const petTex = usePack ? dogIdleKey(breed) : ensurePetTexture(this, this.save.coat);
 
     // --- park: sky, sun, clouds, field, path, horizon trees ---
@@ -221,7 +229,7 @@ export class ParkScene extends Phaser.Scene {
     })
       .setOrigin(0.5, 0)
       .setDepth(40);
-    this.hearts = new BondHearts(this, 240, 46);
+    this.hearts = new BondHearts(this, 240, 46, () => this.bondUp());
     // mute toggle: right end of the need-bar row, vertically centred on it
     const touch = window.matchMedia('(pointer: coarse)').matches;
     new MuteToggle(this, 477, 13, touch ? 2.6 : 2);
@@ -305,6 +313,16 @@ export class ParkScene extends Phaser.Scene {
       this.uiAccum = 0;
       this.refreshUI();
     }
+  }
+
+  /** A bond level landed: hearts, confetti and a little portrait pop. */
+  private bondUp(): void {
+    const x = this.pet.img.x;
+    const y = this.pet.img.y;
+    fxBurst(this, 'heart-hop', x, y - 56, { count: 3, spread: 32 });
+    fxBurst(this, 'confetti', x, y - 66, { count: 2, spread: 44 });
+    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 60);
+    sfx.love();
   }
 
   private refreshUI(): void {
