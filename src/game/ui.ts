@@ -595,6 +595,10 @@ export class PetController {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
+      // the sleep loaf tucks the head so far down that no collar position
+      // reads right, so the collar simply vanishes while he dozes
+      const dozing = this.animated && this.motion === 'sleep';
+      img.setVisible(!(slot === 'collar' && dozing));
       const { anchor, size } = placementFor(item, this.animated);
       // poses move the body (the sleep loaf tucks the head and flattens the
       // back), so the clothes slide down with him instead of floating

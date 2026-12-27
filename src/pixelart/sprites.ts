@@ -507,13 +507,13 @@ const ACC_JUMPER_RED: SpriteGrid = [
   'FFFFFFFFFFFFFFFF',
 ];
 
-/** Christmas jumper: forest green with holly-red dots. 16x6 */
+/** Christmas jumper: forest green with holly berries and snow dots. 16x6 */
 const ACC_JUMPER_XMAS: SpriteGrid = [
   'gggggggggggggggg',
-  'gFggFggFggFggFgg',
+  'gFggWggFggWggFgg',
   'gggggggggggggggg',
+  'gWggFggWggFggWgg',
   'gggggggggggggggg',
-  'gFggFggFggFggFgg',
   'gggggggggggggggg',
 ];
 
@@ -571,18 +571,19 @@ export const ACC_JUMPER_RED_PK: SpriteGrid = [
   '...xxxxxxxxxx...',
 ];
 
-/** Side-on Christmas jumper: forest barrel, holly dots, shaded belly. 16x15 */
+/** Side-on Christmas jumper: forest barrel, cream trim, holly berries and
+ *  snow dots. 16x15 */
 export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
   '...gggggggggg...',
   '..gggggggggggg..',
-  '..gggFgggFgggg..',
+  '..mmmmmmmmmmmm..',
+  '..gWggFggWggFg..',
   '..gggggggggggg..',
+  '..gFggWggFggWg..',
   '..gggggggggggg..',
-  '..gFgggggggFgg..',
+  '..gWggFggWggFg..',
   '..gggggggggggg..',
-  '..gggggggggggg..',
-  '..gggFggFggggg..',
-  '..gggggggggggg..',
+  '..gFggWggFggWg..',
   '..gggggggggggg..',
   '..xxxxxxxxxxxx..',
   '..xxxxxxxxxxxx..',

@@ -549,7 +549,7 @@ export class HomeScene extends Phaser.Scene {
         // centre and a little above the feet line, and it flips with him
         const s = this.pet.img.scaleX;
         const dir = this.pet.img.flipX ? 1 : -1;
-        this.carriedBall.setPosition(this.pet.img.x + dir * 15 * s, this.pet.y - 24 * s);
+        this.carriedBall.setPosition(this.pet.img.x + dir * 17 * s, this.pet.y - 20 * s);
       } else {
         const k = this.pet.img.scaleX / 4;
         this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
@@ -765,7 +765,7 @@ export class HomeScene extends Phaser.Scene {
       this.foodBowl,
       'bowl_food',
       'bowl_food_empty',
-      78,
+      95,
       262,
       { hunger: 30 },
       'icon_feed',
@@ -784,7 +784,7 @@ export class HomeScene extends Phaser.Scene {
       this.waterBowl,
       'bowl_water',
       'bowl_water_empty',
-      130,
+      147,
       268,
       { thirst: 30 },
       'icon_water',

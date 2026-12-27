@@ -190,8 +190,9 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Bow tie',
     level: 8,
     anchor: [0, -6],
-    packAnchor: [-5, -12],
-    packSize: 0.9,
+    // worn in the collar's spot on the throat, same anchor and scale
+    packAnchor: [-8.3, -8.1],
+    packSize: 0.75,
   },
   {
     id: 'acc_bowtie_gold',
@@ -201,8 +202,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -6],
     base: 'acc_bowtie',
     palette: { P: '#f0b429', m: '#fff7ef' },
-    packAnchor: [-5, -12],
-    packSize: 0.9,
+    packAnchor: [-8.3, -8.1],
+    packSize: 0.75,
   },
 ];
 

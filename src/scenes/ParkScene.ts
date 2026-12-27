@@ -272,7 +272,7 @@ export class ParkScene extends Phaser.Scene {
         // centre and a little above the feet line, and it flips with him
         const s = this.pet.img.scaleX;
         const dir = this.pet.img.flipX ? 1 : -1;
-        this.carriedBall.setPosition(this.pet.img.x + dir * 15 * s, this.pet.y - 24 * s);
+        this.carriedBall.setPosition(this.pet.img.x + dir * 17 * s, this.pet.y - 20 * s);
       } else {
         // the park rig is the 25-row dachshund: muzzle and nose sit ~12.5
         // rows above the feet, so that is where the ball rides
@@ -443,7 +443,8 @@ export class ParkScene extends Phaser.Scene {
       repeat: 9,
       onComplete: () => f.img.setAngle(0),
     });
-    this.pet.hearts(2);
+    // social fulfilment gets the yellow hearts, not the pink love hearts
+    this.pet.hearts(2, 'heart_yellow');
     await this.wait(800);
     sfx.bark();
     this.pet.sparkles(4, 'heart_yellow');
