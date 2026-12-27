@@ -158,8 +158,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Red collar',
     level: 2,
     anchor: [0, -7.5],
-    packAnchor: [-6, -7],
-    packSize: 0.7,
+    packAnchor: [-9.7, -7.8],
+    packSize: 0.75,
     palette: { x: '#a83e3e' },
   },
   {
@@ -168,8 +168,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Blue collar',
     level: 4,
     anchor: [0, -7.5],
-    packAnchor: [-6, -7],
-    packSize: 0.7,
+    packAnchor: [-9.7, -7.8],
+    packSize: 0.75,
     palette: { x: '#3f6ba8' },
   },
   {
@@ -180,8 +180,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -7.5],
     base: 'acc_collar_red',
     palette: { F: '#5aa843', y: '#ffd76e', x: '#4a8a3a' },
-    packAnchor: [-6, -7],
-    packSize: 0.7,
+    packAnchor: [-9.7, -7.8],
+    packSize: 0.75,
     packBase: 'acc_collar_red_pk',
   },
   {
