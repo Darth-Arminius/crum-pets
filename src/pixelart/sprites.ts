@@ -950,24 +950,24 @@ const ACC_SUNHAT: SpriteGrid = [
   'hhhhhhhhhh',
 ];
 
-/** Red jumper: cosy with two cream stripes. 16x6 */
+/** Red jumper: cosy with two cream stripes. 18x6 */
 const ACC_JUMPER_RED: SpriteGrid = [
-  'FFFFFFFFFFFFFFFF',
-  'FFFFFFFFFFFFFFFF',
-  'WWWWWWWWWWWWWWWW',
-  'FFFFFFFFFFFFFFFF',
-  'WWWWWWWWWWWWWWWW',
-  'FFFFFFFFFFFFFFFF',
+  'FFFFFFFFFFFFFFFFFF',
+  'FFFFFFFFFFFFFFFFFF',
+  'WWWWWWWWWWWWWWWWWW',
+  'FFFFFFFFFFFFFFFFFF',
+  'WWWWWWWWWWWWWWWWWW',
+  'FFFFFFFFFFFFFFFFFF',
 ];
 
-/** Christmas jumper: forest green with holly berries and snow dots. 16x6 */
+/** Christmas jumper: forest green with holly berries and snow dots. 18x6 */
 const ACC_JUMPER_XMAS: SpriteGrid = [
-  'gggggggggggggggg',
-  'gFggWggFggWggFgg',
-  'gggggggggggggggg',
-  'gWggFggWggFggWgg',
-  'gggggggggggggggg',
-  'gggggggggggggggg',
+  'gggggggggggggggggg',
+  'ggFggWggFggWggFggg',
+  'gggggggggggggggggg',
+  'ggWggFggWggFggWggg',
+  'gggggggggggggggggg',
+  'gggggggggggggggggg',
 ];
 
 /** Red collar with a golden tag. 12x3 */
@@ -1005,43 +1005,43 @@ const ACC_BOWTIE: SpriteGrid = [
  * way.
  */
 
-/** Side-on jumper: torso barrel over the back, cream stripes, shaded belly. 16x15 */
+/** Side-on jumper: torso barrel over the back, cream stripes, shaded belly. 18x15 */
 export const ACC_JUMPER_RED_PK: SpriteGrid = [
-  '...FFFFFFFFFF...',
-  '..FFFFFFFFFFFF..',
-  '..WWWWWWWWWWWW..',
-  '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
-  '..WWWWWWWWWWWW..',
-  '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
-  '..xxxxxxxxxxxx..',
-  '..xxxxxxxxxxxx..',
-  '..xxxxxxxxxxxx..',
-  '...xxxxxxxxxx...',
+  '...FFFFFFFFFFFF...',
+  '..FFFFFFFFFFFFFF..',
+  '..WWWWWWWWWWWWWW..',
+  '..FFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFF..',
+  '..WWWWWWWWWWWWWW..',
+  '..FFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFF..',
+  '..xxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxx..',
+  '...xxxxxxxxxxxx...',
 ];
 
 /** Side-on Christmas jumper: forest barrel, cream trim, holly berries and
- *  snow dots. 16x15 */
+ *  snow dots. 18x15 */
 export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
-  '...gggggggggg...',
-  '..gggggggggggg..',
-  '..mmmmmmmmmmmm..',
-  '..gWggFggWggFg..',
-  '..gggggggggggg..',
-  '..gFggWggFggWg..',
-  '..gggggggggggg..',
-  '..gWggFggWggFg..',
-  '..gggggggggggg..',
-  '..gFggWggFggWg..',
-  '..gggggggggggg..',
-  '..xxxxxxxxxxxx..',
-  '..xxxxxxxxxxxx..',
-  '..xxxxxxxxxxxx..',
-  '...xxxxxxxxxx...',
+  '...gggggggggggg...',
+  '..gggggggggggggg..',
+  '..mmmmmmmmmmmmmm..',
+  '..ggWggFggWggFgg..',
+  '..gggggggggggggg..',
+  '..ggFggWggFggWgg..',
+  '..gggggggggggggg..',
+  '..ggWggFggWggFgg..',
+  '..gggggggggggggg..',
+  '..ggFggWggFggWgg..',
+  '..gggggggggggggg..',
+  '..xxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxx..',
+  '...xxxxxxxxxxxx...',
 ];
 
 /**

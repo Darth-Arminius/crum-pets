@@ -58,7 +58,7 @@ const SIGN_X = 30;
 const SIGN_Y = 206;
 // the fetch ball lives in the world too: it rests on the grass a little to
 // the right of his usual spot, and clicking it starts a game
-const BALL_X = 190;
+const BALL_X = 200;
 const BALL_Y = PET_Y - 8;
 
 /**
@@ -834,13 +834,27 @@ export class ParkScene extends Phaser.Scene {
     this.applyTutGate();
   }
 
-  /** The signpost stays dimmed and unclickable until step 13 asks for it. */
+  /**
+   * The tutorial gate: the signpost stays dimmed and unclickable until step
+   * 13 asks for it, the visiting dog waits for step 11 and the chase pair
+   * for step 12, so the whole park wakes up one step at a time.
+   */
   private applyTutGate(): void {
-    const blocked =
-      !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= 12;
-    this.sign.setAlpha(blocked ? 0.45 : 1);
-    if (blocked) this.sign.disableInteractive();
+    const inTour =
+      !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= PARK_STEP_TO;
+    const signBlocked = inTour && this.tutStep <= 12;
+    this.sign.setAlpha(signBlocked ? 0.45 : 1);
+    if (signBlocked) this.sign.disableInteractive();
     else this.sign.setInteractive({ useHandCursor: true });
+    const visitOn = !inTour || this.tutStep >= 11;
+    const chaseOn = !inTour || this.tutStep >= 12;
+    this.friends.forEach((f, i) => {
+      const on = i === 0 ? visitOn : chaseOn;
+      f.img.setAlpha(on ? 1 : 0.45);
+      f.tag.setAlpha(on ? 1 : 0.45);
+      if (on) f.img.setInteractive({ useHandCursor: true });
+      else f.img.disableInteractive();
+    });
   }
 
   private showTutStep(): void {
@@ -864,7 +878,7 @@ export class ParkScene extends Phaser.Scene {
       10: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       11: { tex: 'heart_yellow', x: 188, y: 116, follow: false, scale: 1 },
       12: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
-      13: { tex: 'signpost', x: SIGN_X, y: SIGN_Y - 39, follow: false, scale: 2 },
+      13: { tex: 'icon_house', x: SIGN_X, y: SIGN_Y - 90, follow: false, scale: 1 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);
