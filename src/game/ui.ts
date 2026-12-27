@@ -1,7 +1,13 @@
 import * as Phaser from 'phaser';
 import { COATS, PALETTE, SPRITES } from '../pixelart/sprites';
 import { addSprite, outlineGrid } from '../pixelart/renderer';
-import { itemById, ensureWardrobeTextures, type WardrobeItem } from './wardrobe';
+import {
+  itemById,
+  ensureWardrobeTextures,
+  textureFor,
+  placementFor,
+  type WardrobeItem,
+} from './wardrobe';
 import { sfx } from './audio';
 import { DOG_BODIES, DOG_ORIGIN_Y } from '../v3/dogpack';
 import {
@@ -521,10 +527,10 @@ export class PetController {
         continue;
       }
       if (existing) {
-        existing.setTexture(item.id);
+        existing.setTexture(textureFor(item, this.animated));
       } else {
         this.outfitImgs[slot] = this.scene.add
-          .image(this.baseX, this.baseY, item.id)
+          .image(this.baseX, this.baseY, textureFor(item, this.animated))
           .setOrigin(0.5, 1)
           .setDepth(6);
       }
@@ -550,17 +556,23 @@ export class PetController {
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
     // Anchors are in old-dog pixels (34x23 body); the animated rig is a
     // bigger frame at a smaller scale, so offsets and piece sizes scale by
-    // the body-height ratio to land in the same on-screen spot.
+    // the body-height ratio to land in the same on-screen spot. The pack
+    // rig gets its own side-on anchors (head left, torso right of centre).
     const rigK = this.animated ? DOG_BODIES[this.breed].h / 23 : 1;
+    // The pack art faces left and flips to walk right, so horizontal
+    // offsets (and the piece itself) mirror with him.
+    const flip = this.img.flipX ? -1 : 1;
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
-      const ox = item.anchor[0] * sx * rigK;
-      const oy = item.anchor[1] * sy * rigK;
+      const { anchor, size } = placementFor(item, this.animated);
+      const ox = anchor[0] * flip * sx * rigK;
+      const oy = anchor[1] * sy * rigK;
       img
         .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
-        .setScale(sx * rigK * (item.size ?? 1), sy * rigK * (item.size ?? 1))
+        .setScale(sx * rigK * size, sy * rigK * size)
+        .setFlipX(this.img.flipX)
         .setAngle(this.img.angle)
         .setDepth(this.img.depth + layer[slot]);
     }

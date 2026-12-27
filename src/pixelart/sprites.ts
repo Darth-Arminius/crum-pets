@@ -538,6 +538,61 @@ const ACC_BOWTIE: SpriteGrid = [
   'PP......PP',
 ];
 
+/* ----------------- pack-style (side-on) wardrobe shapes ------------------ */
+/*
+ * The Ultimate-pack dog is drawn side-on, so the worn pieces get their own
+ * silhouettes: jumpers are torso barrels rather than front-facing squares,
+ * and collars are a short neck band with the tag dangling under the throat.
+ * Every pack piece is wrapped in the dog's own outline colour at register
+ * time (see game/wardrobe.ts), which is what stitches them into the pack's
+ * art style. Hats and the bow tie read fine from the side and reuse the
+ * grids above.
+ */
+
+/** Side-on jumper: rounded torso barrel with two cream stripes. 16x11 */
+export const ACC_JUMPER_RED_PK: SpriteGrid = [
+  '...FFFFFFFFFF...',
+  '..FFFFFFFFFFFF..',
+  '..FFFFFFFFFFFF..',
+  '..WWWWWWWWWWWW..',
+  '..FFFFFFFFFFFF..',
+  '..FFFFFFFFFFFF..',
+  '..WWWWWWWWWWWW..',
+  '..FFFFFFFFFFFF..',
+  '..FFFFFFFFFFFF..',
+  '..FFFFFFFFFFFF..',
+  '...FFFFFFFFFF...',
+];
+
+/** Side-on Christmas jumper: forest barrel with holly-red dots. 16x11 */
+export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
+  '...gggggggggg...',
+  '..gggggggggggg..',
+  '..gggFgggFgggg..',
+  '..gggggggggggg..',
+  '..gggggggggggg..',
+  '..gFgggggggFgg..',
+  '..gggggggggggg..',
+  '..gggggggggggg..',
+  '..gggFggFggggg..',
+  '..gggggggggggg..',
+  '...gggggggggg...',
+];
+
+/** Side-on collar: a neck band with the tag dangling under the throat. 6x3 */
+export const ACC_COLLAR_RED_PK: SpriteGrid = [
+  'FFFFFF',
+  '.yy...',
+  '.yy...',
+];
+
+/** Side-on blue collar: same band, white bone tag. 6x3 */
+export const ACC_COLLAR_BLUE_PK: SpriteGrid = [
+  'uuuuuu',
+  '.WW...',
+  '.WW...',
+];
+
 /** Chest of drawers 10x12: three knobs, opens the wardrobe. */
 const CHEST: SpriteGrid = [
   '.SSSSSSSS.',
@@ -873,6 +928,10 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_collar_red: ACC_COLLAR_RED,
   acc_collar_blue: ACC_COLLAR_BLUE,
   acc_bowtie: ACC_BOWTIE,
+  acc_jumper_red_pk: ACC_JUMPER_RED_PK,
+  acc_jumper_xmas_pk: ACC_JUMPER_XMAS_PK,
+  acc_collar_red_pk: ACC_COLLAR_RED_PK,
+  acc_collar_blue_pk: ACC_COLLAR_BLUE_PK,
   chest: CHEST,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,

@@ -5,6 +5,8 @@ import {
   ensureWardrobeTextures,
   itemById,
   itemsForSlot,
+  placementFor,
+  textureFor,
   type Slot,
   type WardrobeItem,
 } from '../game/wardrobe';
@@ -107,8 +109,9 @@ export class WardrobeScene extends Phaser.Scene {
       .setScale(3)
       .setDepth(1);
     if (usePack) {
-      // the pack dog is a side-view sprite; same on-screen body height as
-      // the old rig at PREV_SCALE, so the clothing anchors still land
+      // the pack dog is a side-view sprite with the same on-screen body
+      // height as the old rig at PREV_SCALE; its clothing uses the pack
+      // anchors (placementFor) since he is drawn in profile
       const sprite = this.add
         .sprite(PREV_X, PREV_Y, dogIdleKey(breed))
         .setOrigin(0.5, DOG_ORIGIN_Y)
@@ -291,20 +294,22 @@ export class WardrobeScene extends Phaser.Scene {
   /** Re-dress the preview dog with the currently equipped pieces. */
   private refreshPreview(): void {
     const save = loadSave()!.save;
+    const animated = dogPackEnabled();
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       this.previews[slot]?.destroy();
       delete this.previews[slot];
       const item = itemById(save.outfit[slot]);
       if (!item) continue;
+      const { anchor, size } = placementFor(item, animated);
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
         .image(
-          PREV_X + item.anchor[0] * PREV_SCALE,
-          PREV_Y + item.anchor[1] * PREV_SCALE,
-          item.id
+          PREV_X + anchor[0] * PREV_SCALE,
+          PREV_Y + anchor[1] * PREV_SCALE,
+          textureFor(item, animated)
         )
         .setOrigin(0.5, 1)
-        .setScale(PREV_SCALE * (item.size ?? 1))
+        .setScale(PREV_SCALE * size)
         .setDepth(5 + layer[slot]);
     }
   }

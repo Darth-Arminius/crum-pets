@@ -25,6 +25,16 @@ export interface WardrobeItem {
   base?: string;
   /** Palette overrides applied on top of the base palette. */
   palette?: Partial<Palette>;
+  /**
+   * Pack-rig (side-on dog) placement: offset in old-dog pixels from the feet
+   * centre, measured against the pack body box. The pack dog is drawn in
+   * profile, so the head sits left of centre and the torso right of it.
+   */
+  packAnchor?: [number, number];
+  /** Size multiplier for the pack rig (its head is smaller than the chibi one). */
+  packSize?: number;
+  /** Grid to draw from for the pack variant (default: this item's `_pk` grid). */
+  packBase?: string;
 }
 
 export const WARDROBE_ITEMS: WardrobeItem[] = [
@@ -36,6 +46,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     level: 2,
     anchor: [0, -20],
     size: 1.25,
+    packAnchor: [-8.5, -21],
+    packSize: 0.8,
   },
   {
     id: 'acc_party',
@@ -44,6 +56,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     level: 4,
     anchor: [0, -20],
     size: 1.25,
+    packAnchor: [-8.5, -21],
+    packSize: 0.8,
   },
   {
     id: 'acc_beanie',
@@ -52,6 +66,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     level: 6,
     anchor: [0, -20],
     size: 1.25,
+    packAnchor: [-8.5, -21],
+    packSize: 0.8,
   },
   {
     id: 'acc_crown',
@@ -60,6 +76,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     level: 8,
     anchor: [0, -22],
     size: 1.2,
+    packAnchor: [-8.5, -22],
+    packSize: 0.8,
   },
   {
     id: 'acc_sunhat',
@@ -68,6 +86,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     level: 10,
     anchor: [0, -20],
     size: 1.25,
+    packAnchor: [-8.5, -21],
+    packSize: 0.8,
   },
   // --- jumpers: bond 2, 4, 6, 8, 10 ---
   {
@@ -76,6 +96,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Xmas jumper',
     level: 2,
     anchor: [0, -4],
+    packAnchor: [5, -3.5],
+    packSize: 0.85,
   },
   {
     id: 'acc_jumper_red',
@@ -83,6 +105,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Red jumper',
     level: 4,
     anchor: [0, -4],
+    packAnchor: [5, -3.5],
+    packSize: 0.85,
   },
   {
     id: 'acc_jumper_blue',
@@ -92,6 +116,9 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -4],
     base: 'acc_jumper_red',
     palette: { F: '#5b8fd6', W: '#fff7ef' },
+    packAnchor: [5, -3.5],
+    packSize: 0.85,
+    packBase: 'acc_jumper_red_pk',
   },
   {
     id: 'acc_jumper_lilac',
@@ -101,6 +128,9 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -4],
     base: 'acc_jumper_red',
     palette: { F: '#e073e8', W: '#fff7ef' },
+    packAnchor: [5, -3.5],
+    packSize: 0.85,
+    packBase: 'acc_jumper_red_pk',
   },
   {
     id: 'acc_jumper_cream',
@@ -110,6 +140,9 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -4],
     base: 'acc_jumper_red',
     palette: { F: '#ffd76e', W: '#fff7ef' },
+    packAnchor: [5, -3.5],
+    packSize: 0.85,
+    packBase: 'acc_jumper_red_pk',
   },
   // --- collars: bond 2, 4, 6, 8, 10 ---
   {
@@ -118,6 +151,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Red collar',
     level: 2,
     anchor: [0, -7.5],
+    packAnchor: [-3, -13],
+    packSize: 0.9,
   },
   {
     id: 'acc_collar_blue',
@@ -125,6 +160,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Blue collar',
     level: 4,
     anchor: [0, -7.5],
+    packAnchor: [-3, -13],
+    packSize: 0.9,
   },
   {
     id: 'acc_collar_green',
@@ -134,6 +171,9 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -7.5],
     base: 'acc_collar_red',
     palette: { F: '#5aa843', y: '#ffd76e' },
+    packAnchor: [-3, -13],
+    packSize: 0.9,
+    packBase: 'acc_collar_red_pk',
   },
   {
     id: 'acc_bowtie',
@@ -141,6 +181,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Bow tie',
     level: 8,
     anchor: [0, -6],
+    packAnchor: [-5, -12],
+    packSize: 0.9,
   },
   {
     id: 'acc_bowtie_gold',
@@ -150,6 +192,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -6],
     base: 'acc_bowtie',
     palette: { P: '#f0b429', m: '#fff7ef' },
+    packAnchor: [-5, -12],
+    packSize: 0.9,
   },
 ];
 
@@ -161,16 +205,36 @@ export function itemsForSlot(slot: Slot): WardrobeItem[] {
   return WARDROBE_ITEMS.filter((i) => i.slot === slot);
 }
 
+/** True when this item has its own side-on (pack rig) artwork. */
+export function hasPackArt(item: WardrobeItem): boolean {
+  return !!SPRITES[item.packBase ?? `${item.id}_pk`];
+}
+
+/** Texture key to draw an item with: the `_pk` variant on the pack rig. */
+export function textureFor(item: WardrobeItem, animated: boolean): string {
+  return animated && hasPackArt(item) ? `${item.id}_pk` : item.id;
+}
+
+/** Anchor and size for the rig currently on screen. */
+export function placementFor(
+  item: WardrobeItem,
+  animated: boolean
+): { anchor: [number, number]; size: number } {
+  return animated && item.packAnchor
+    ? { anchor: item.packAnchor, size: item.packSize ?? 1 }
+    : { anchor: item.anchor, size: item.size ?? 1 };
+}
+
 let texturesReady = false;
 
 /** Register every accessory + chest texture (idempotent, global). */
 export function ensureWardrobeTextures(scene: Phaser.Scene): void {
   if (texturesReady && scene.textures.exists('acc_santa')) return;
   for (const item of WARDROBE_ITEMS) {
-    addSprite(scene, item.id, SPRITES[item.base ?? item.id], {
-      ...PALETTE,
-      ...item.palette,
-    } as Palette);
+    const palette = { ...PALETTE, ...item.palette } as Palette;
+    addSprite(scene, item.id, SPRITES[item.base ?? item.id], palette);
+    const pkGrid = SPRITES[item.packBase ?? `${item.id}_pk`];
+    if (pkGrid) addSprite(scene, `${item.id}_pk`, pkGrid, palette);
   }
   texturesReady = true;
 }
