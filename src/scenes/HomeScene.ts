@@ -102,6 +102,12 @@ export class HomeScene extends Phaser.Scene {
   private sponge: Phaser.GameObjects.Image | null = null;
   // fetch: the ball pinned to Crumpet's mouth on the way home
   private carriedBall: Phaser.GameObjects.Image | null = null;
+  // indoor play: the pull toy trailing behind him, joined to his jaws by
+  // a thin string
+  private pullToy: Phaser.GameObjects.Image | null = null;
+  private pullString: Phaser.GameObjects.Line | null = null;
+  /** True from the moment his jaws close on the string to the drop. */
+  private toyHooked = false;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
   };
@@ -389,7 +395,7 @@ export class HomeScene extends Phaser.Scene {
     // scene buttons keep the right-hand end.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
-      [{ texture: 'ball', scale: 1 }, 'Play', () => this.play()],
+      [{ texture: 'pull_toy', scale: 1.5 }, 'Play', () => this.play()],
       [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
       [{ texture: 'icon_tree', scale: 1 }, 'Park', () => this.goPark()],
     ];
@@ -605,6 +611,32 @@ export class HomeScene extends Phaser.Scene {
         const k = this.pet.img.scaleX / 4;
         this.carriedBall.setPosition(this.pet.img.x + 2 * k, this.pet.y - 50 * k);
       }
+    }
+
+    // the pull toy trails behind him on its string while he trots, with a
+    // little rocking so the wheels read as rolling; before the hook it just
+    // waits in front of him with the string taut from his jaws
+    if (this.pullToy && this.pullString) {
+      const s = this.pet.img.scaleX;
+      const dir = this.pet.img.flipX ? 1 : -1;
+      const trail = this.toyHooked
+        ? this.pet.img.x - dir * 26 * (this.pet.isAnimated ? s : s / 2)
+        : this.pullToy.x;
+      const bob = this.toyHooked ? Math.sin(time / 90) * 2 : 0;
+      if (this.toyHooked) this.pullToy.setPosition(trail, this.pet.y - 10 + bob);
+      this.pullToy.setFlipX(this.toyHooked ? dir < 0 : dir > 0);
+      // the string runs from his jaws down to the duck's back ring
+      let mx: number;
+      let my: number;
+      if (this.pet.isAnimated) {
+        mx = this.pet.img.x + dir * 17 * s;
+        my = this.pet.y - 20 * s;
+      } else {
+        const k = s / 4;
+        mx = this.pet.img.x + 2 * k;
+        my = this.pet.y - 50 * k;
+      }
+      this.pullString.setTo(mx, my, trail + dir * 6, this.pullToy.y - 4 + bob);
     }
 
     // bubble + fly follow the pet
@@ -972,106 +1004,63 @@ export class HomeScene extends Phaser.Scene {
     this.save.dirt = Math.min(100, this.save.dirt + 4);
     sfx.play();
 
-    // flick the ball off toward a random spot…
+    // the wooden duck appears on its string just ahead of his nose…
     const dir = this.pet.x > 240 ? -1 : 1;
-    const landX = Phaser.Math.Clamp(
-      this.pet.x + dir * Phaser.Math.Between(80, 140),
-      36,
-      444
-    );
-    const landY = Phaser.Math.Clamp(
-      PET_HOME_Y + Phaser.Math.Between(-4, 12),
+    const toyY = Phaser.Math.Clamp(
+      PET_HOME_Y + Phaser.Math.Between(-4, 8),
       FLOOR_Y + 30,
       290
     );
-    // depth 9: above the pet (5) and every clothing layer (up to 8), so a
-    // collar or hat never paints over the ball mid-carry
-    const ball = this.add
-      .image(this.pet.x + dir * 12, this.pet.y - 34, 'ball')
-      .setScale(1)
-      .setDepth(9);
-    const x0 = ball.x;
-    const y0 = ball.y;
-    const arc = 50 + Math.abs(landX - x0) * 0.22;
-    const t = { v: 0 };
-    this.tweens.add({
-      targets: t,
-      v: 1,
-      duration: 750,
-      ease: 'Sine.easeInOut',
-      onUpdate: () => {
-        ball.x = Phaser.Math.Linear(x0, landX, t.v);
-        ball.y =
-          Phaser.Math.Linear(y0, landY, t.v) - Math.sin(Math.PI * t.v) * arc;
-        ball.setRotation(t.v * 7);
-      },
-      onComplete: () => {
-        // one little bounce, then it sits waiting
-        this.tweens.add({
-          targets: ball,
-          y: landY - 14,
-          duration: 160,
-          yoyo: true,
-          ease: 'Quad.easeOut',
-        });
-      },
-    });
+    const toy = this.add
+      .image(this.pet.x + dir * 26, toyY - 10, 'pull_toy')
+      .setScale(2)
+      .setDepth(4);
+    this.pullToy = toy;
+    this.pullString = this.add
+      .line(0, 0, 0, 0, 0, 0, 0x8a5a3b)
+      .setDepth(3)
+      .setLineWidth(1);
 
-    // …and Crumpet gives it a moment, then fetches it back
-    await this.wait(500);
-    await this.pet.walkTo(
-      Phaser.Math.Clamp(landX - 18, 30, 450),
-      landY + 4,
-      900
+    await this.wait(340);
+    // …he hooks the string, gives a pleased yip, and off they go
+    this.toyHooked = true;
+    const farX = Phaser.Math.Clamp(
+      this.pet.x + dir * Phaser.Math.Between(110, 160),
+      44,
+      436
     );
     sfx.yip();
-    // lift the ball up to his mouth first, so the pickup reads as jaws
-    // closing round it rather than a paw-carry teleport
-    const k = this.pet.img.scaleX / 4;
-    await new Promise<void>((resolve) => {
-      this.tweens.add({
-        targets: ball,
-        x: this.pet.img.x + 2 * k,
-        y: this.pet.y - 50 * k,
-        duration: 180,
-        ease: 'Quad.easeOut',
-        onComplete: () => resolve(),
-      });
-    });
-    this.carriedBall = ball; // pinned to his mouth while he trots home
-    this.pet.happy();
-    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
+    await this.pet.walkTo(farX, toyY + 4, 1250);
     sfx.pant(3); // winded but delighted
+    this.pet.happy();
 
-    // drop it at his feet with a happy bounce; the tour only moves on once
-    // the ball has actually landed (the slow fade afterwards is cleanup)
-    this.carriedBall = null;
-    await new Promise<void>((resolve) => {
-      this.tweens.add({
-        targets: ball,
-        x: ball.x + 16,
-        y: ball.y + 6,
-        angle: 120,
-        duration: 240,
-        ease: 'Bounce.easeOut',
-        onComplete: () => {
-          this.tweens.add({
-            targets: ball,
-            alpha: 0,
-            delay: 800,
-            duration: 300,
-            onComplete: () => ball.destroy(),
-          });
-          resolve();
-        },
-      });
+    // let the string go: the duck rocks to a stop, then tidies itself away
+    this.toyHooked = false;
+    const str = this.pullString;
+    this.pullToy = null;
+    this.pullString = null;
+    this.tweens.add({
+      targets: toy,
+      angle: 0,
+      duration: 300,
+      ease: 'Sine.easeOut',
+    });
+    this.tweens.add({
+      targets: [toy, str],
+      alpha: 0,
+      delay: 900,
+      duration: 350,
+      onComplete: () => {
+        toy.destroy();
+        str?.destroy();
+      },
     });
 
     care(this.save, { play: 25, love: 5 });
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
-    // intro step 7: a game of fetch-at-home was the task
+    // intro step 7: a game with the pull toy was the task
     if (this.tutStep === 6) {
       this.tutStep = 7;
       this.showTutStep();
