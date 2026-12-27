@@ -1018,19 +1018,29 @@ export class HomeScene extends Phaser.Scene {
     this.pullToy = toy;
     this.pullString = this.add
       .line(0, 0, 0, 0, 0, 0, 0x8a5a3b)
-      .setDepth(3)
+      // depth 9: over the dog (5) and his clothes (up to 8), so the string
+      // reads as coming from his jaws rather than his backside
+      .setDepth(9)
       .setLineWidth(1);
 
     await this.wait(340);
-    // …he hooks the string, gives a pleased yip, and off they go
+    // …he hooks the string, gives a pleased yip, and off they go: out to
+    // one end of the room, then back the other way, before winding down
     this.toyHooked = true;
-    const farX = Phaser.Math.Clamp(
+    const outX = Phaser.Math.Clamp(
       this.pet.x + dir * Phaser.Math.Between(110, 160),
       44,
       436
     );
+    const backX = Phaser.Math.Clamp(
+      this.pet.x - dir * Phaser.Math.Between(90, 140),
+      44,
+      436
+    );
     sfx.yip();
-    await this.pet.walkTo(farX, toyY + 4, 1250);
+    await this.pet.walkTo(outX, toyY + 4, 1250);
+    sfx.pant(2); // a little winded at the far end
+    await this.pet.walkTo(backX, toyY + 4, 1150);
     sfx.pant(3); // winded but delighted
     this.pet.happy();
 
@@ -1055,6 +1065,9 @@ export class HomeScene extends Phaser.Scene {
         str?.destroy();
       },
     });
+
+    // and a trot back to his cosy corner, where the whole game ends
+    await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
 
     care(this.save, { play: 25, love: 5 });
     this.pet.hearts(2);
