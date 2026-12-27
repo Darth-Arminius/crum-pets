@@ -28,10 +28,12 @@ import {
   NeedBars,
   PetController,
   uiText,
+  uiTextRich,
 } from '../game/ui';
 import {
   addTutHighlight,
   drawTutDialog,
+  nameParts,
   PARK_STEP_FROM,
   PARK_STEP_TO,
   TUT_STEPS,
@@ -54,6 +56,8 @@ const BED_X = 396; // bed centre
 const BED_Y = 258; // feet level — nestled into the bed, not floating over it
 /** World-pixels of scrubbing motion needed for a full wash. */
 const SCRUB_PX = 260;
+/** A need at or above this reads as "already looked after". */
+const NEED_FULL = 90;
 
 /**
  * The cozy home: care for Crumpet — feed, water, wash, play, cuddle, sleep —
@@ -404,7 +408,7 @@ export class HomeScene extends Phaser.Scene {
     if (loaded.awayHours > 1) {
       const hrs =
         loaded.awayHours < 48 ? `${Math.round(loaded.awayHours)}h` : 'a while';
-      this.showToast(`${this.save.name} missed you! (gone ${hrs})`);
+      this.showToast(`{name} missed you! (gone ${hrs})`);
       this.pet.hearts(2);
     }
   }
@@ -421,6 +425,10 @@ export class HomeScene extends Phaser.Scene {
 
   private async sleep(): Promise<void> {
     if (this.busy || this.scrubMode) return;
+    if (this.needResting('sleep', 14)) {
+      this.showToast('{name} isn’t sleepy right now');
+      return;
+    }
     this.busy = true;
     this.endScrub();
     sfx.sleep();
@@ -703,14 +711,20 @@ export class HomeScene extends Phaser.Scene {
     }
     this.toastObjs = [];
 
-    const bg = this.add.rectangle(240, 80, 320, 34, 0x5a4032, 0.9).setDepth(70);
-    const tx = uiText(this, 240, 80, msg, {
-      fontFamily: 'monospace',
+    // a cream card like the tutorial's, so {name} can sit in the rose
+    // accent the rest of the game uses for the pet
+    const parts = nameParts(msg, this.save.name);
+    const tx = uiTextRich(this, 240, 0, parts, {
       fontSize: '12px',
-      color: '#fff7ef',
-    })
-      .setOrigin(0.5)
-      .setDepth(71);
+      wrapWidth: 300,
+      align: 'center',
+    });
+    tx.y = 80 - tx.height / 2;
+    const bg = this.add
+      .rectangle(240, 80, 320, tx.height + 14, 0xfff7ef, 0.97)
+      .setStrokeStyle(2, 0xc9a06a)
+      .setDepth(70);
+    tx.setDepth(71);
     this.toastObjs = [bg, tx];
     this.tweens.add({
       targets: [bg, tx],
@@ -798,6 +812,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private feed(): void {
+    if (this.needResting('hunger', 2)) {
+      this.showToast('{name} isn’t hungry right now');
+      return;
+    }
     const wasBusy = this.busy;
     this.save.dirt = Math.min(100, this.save.dirt + 2);
     void this.meal(
@@ -818,6 +836,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private water(): void {
+    if (this.needResting('thirst', 3)) {
+      this.showToast('{name} isn’t thirsty right now');
+      return;
+    }
     const wasBusy = this.busy;
     void this.meal(
       this.waterBowl,
@@ -862,7 +884,7 @@ export class HomeScene extends Phaser.Scene {
       .setScale(3)
       .setDepth(30)
       .setVisible(false);
-    this.showToast(`Hold on ${this.save.name} and scrub-a-scrub!`);
+    this.showToast('Hold on {name} and scrub-a-scrub!');
     sfx.click();
   }
 
@@ -874,7 +896,7 @@ export class HomeScene extends Phaser.Scene {
     this.pet.hearts(2);
     this.pet.happy();
     this.endScrub();
-    this.showToast(`${this.save.name} is squeaky clean!`);
+    this.showToast('{name} is squeaky clean!');
     this.refreshUI();
     // intro step 14: a proper scrub was the task
     if (this.tutStep === 13) {
@@ -1109,6 +1131,20 @@ export class HomeScene extends Phaser.Scene {
   private washBlocked(): boolean {
     if (this.tutBlocked('wash')) return true;
     return this.save.dirt < 5 && this.tutStep !== 13;
+  }
+
+  /**
+   * A need at or above NEED_FULL reads as "already looked after": feeding,
+   * watering or napping then wastes a moment and farms bond xp, so the
+   * action rests and a little toast says why. Play and cuddles stay
+   * unlimited, a dog is always up for those. The tutorial's matching step
+   * is exempt so the intro can always finish.
+   */
+  private needResting(
+    key: 'hunger' | 'thirst' | 'sleep',
+    step: number
+  ): boolean {
+    return this.save.needs[key] >= NEED_FULL && this.tutStep !== step;
   }
 
   private applyTutGating(): void {
