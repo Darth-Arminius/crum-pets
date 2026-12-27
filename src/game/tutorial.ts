@@ -154,7 +154,9 @@ export function drawTutDialog(
 ): Phaser.GameObjects.GameObject[] {
   const def = TUT_STEPS[step];
   const objs: Phaser.GameObjects.GameObject[] = [];
-  const top = 50;
+  // clears the Bond hearts row (centred at y 46, scale 1.5, so their feet
+  // reach ~52) with a couple of pixels of breathing room
+  const top = 56;
   const titleH = def.title ? 18 : 0;
 
   const body = uiTextRich(scene, 240, 0, nameParts(def.body, name), {
