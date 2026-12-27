@@ -96,8 +96,14 @@ const KEY = 'crum-pets-save-v1';
 
 /** Real days from puppy to full-size adult. */
 export const GROWTH_DAYS = 7;
-/** Puppy size as a fraction of adult size. */
+/** Puppy size as a fraction of the original full size. */
 export const PUPPY_SCALE = 0.55;
+/**
+ * Adult size as a fraction of the original full size. Grown dogs are meant
+ * to be a little bigger than puppies, not giants: the whole journey is a
+ * modest stretch from pup to a comfortably medium dog.
+ */
+export const ADULT_SCALE = 0.75;
 /** Puppies' needs burn through faster than adults'. */
 export const PUPPY_DECAY = 1.75;
 
@@ -109,10 +115,10 @@ export function isPuppy(save: SaveData): boolean {
   return ageDays(save) < GROWTH_DAYS;
 }
 
-/** 0.55 as a pup, growing linearly to 1.0 by GROWTH_DAYS. */
+/** 0.55 as a pup, growing linearly to ADULT_SCALE by GROWTH_DAYS. */
 export function growthScale(save: SaveData): number {
   const t = Math.min(1, ageDays(save) / GROWTH_DAYS);
-  return PUPPY_SCALE + (1 - PUPPY_SCALE) * t;
+  return PUPPY_SCALE + (ADULT_SCALE - PUPPY_SCALE) * t;
 }
 
 /* -------------------------------- bond -------------------------------- */
