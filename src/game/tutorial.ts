@@ -98,7 +98,7 @@ export const TUT_STEPS: TutStepDef[] = [
   },
   {
     title: '',
-    body: 'Oh no! {name} has gotten all mucky from the park! Click the Wash button and scrub {name} clean.',
+    body: 'Oh no! {name} has gotten all mucky from the park! Click the bathroom sign on the left wall and give {name} a proper scrub.',
     mode: 'action',
   },
   {

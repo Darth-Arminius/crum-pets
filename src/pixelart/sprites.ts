@@ -397,6 +397,87 @@ const DOOR: SpriteGrid = [
   'oooooooooooooooooooo',
 ];
 
+/**
+ * The bathroom sign 20x14: a little cream plaque on the home's left wall,
+ * pointing the way to the washroom. A water-blue arrow (light on top, deep
+ * shade beneath) drives left, with two soap bubbles trailing behind it.
+ * Wood frame in the door's o/j tones, so it reads as furniture, not UI.
+ */
+const BATH_SIGN: SpriteGrid = [
+  'oooooooooooooooooooo',
+  'ohhhhhhhhhhhhhhhhhho',
+  'offfffffffffffUUfffo',
+  'offffffffffffUWWqffo',
+  'offfffUUffffffJJfffo',
+  'offffUqqfffffffffffo',
+  'offfUqqqfffffffffffo',
+  'offUqqqqqqqqfffffffo',
+  'offfJqqqfffffffUfffo',
+  'offffJqqffffffUqqffo',
+  'offfffJJfffffffJfffo',
+  'offffffffffffffffffo',
+  'ojjjjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooooo',
+];
+
+/**
+ * The shower cubicle 36x48: a blue-tiled alcove with a brass shower head
+ * on a pipe from the ceiling, tile seams across the back, a puddle and a
+ * drain at the base. The frame carries its own hand-drawn borders (like
+ * the door), so it needs no sticker outline. Light U on the upper left,
+ * mid q, deep J hugging the lower right.
+ */
+const SHOWER: SpriteGrid = [
+  '.................MM.................',
+  '.................MM.................',
+  '.............YYYYYYYYYY.............',
+  '............YWYYYYYYYYMM............',
+  '............YYYYYYYYYYJJ............',
+  '.............JJJJJJJJ...............',
+  '.UUUUUUUUUUUUUUUUUqqqqqqqqqqqqqqqqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.UqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqJ.',
+  '.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqJJ.',
+  '............UUUUUUUUUUUU............',
+  '................eeee................',
+  '....................................',
+];
+
 /** Potted plant 10x12: leafy bush in a shaded coral pot. */
 const PLANT: SpriteGrid = [
   '...gggg...',
@@ -1551,6 +1632,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   bowl_water_empty: BOWL_WATER_EMPTY,
   frame: FRAME,
   door: DOOR,
+  bath_sign: BATH_SIGN,
+  shower: SHOWER,
   plant: PLANT,
   fern: FERN,
 };

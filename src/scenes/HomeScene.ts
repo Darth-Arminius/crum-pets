@@ -68,8 +68,13 @@ const DOOR_WALK_Y = 232;
 // and in front of the chest of drawers before the wardrobe opens
 const CHEST_WALK_X = 128;
 const CHEST_WALK_Y = 244;
-/** World-pixels of scrubbing motion needed for a full wash. */
-const SCRUB_PX = 260;
+// the bathroom sign hangs on the far-left wall, left of the chest: click it
+// and Crumpet trots over to the edge before the washroom opens, and coming
+// back from the bath he spawns at that same edge and walks home
+const BATH_SIGN_X = 30;
+const BATH_SIGN_Y = 158;
+const BATH_WALK_X = 30;
+const BATH_WALK_Y = 248;
 /** A need at or above this reads as "already looked after". */
 const NEED_FULL = 90;
 
@@ -88,30 +93,22 @@ export class HomeScene extends Phaser.Scene {
   private waterBowl!: Phaser.GameObjects.Image;
   private bedImg!: Phaser.GameObjects.Image;
   private doorImg!: Phaser.GameObjects.Image;
+  private bathSign!: Phaser.GameObjects.Image;
   private hintFood!: Phaser.GameObjects.Image;
   private hintWater!: Phaser.GameObjects.Image;
   private hintBed!: Phaser.GameObjects.Image;
   private hintDoor!: Phaser.GameObjects.Image;
   private hintDuck!: Phaser.GameObjects.Image;
   private hintShirt!: Phaser.GameObjects.Image;
+  private hintBath!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Image | null = null;
   private saveBtn!: Phaser.GameObjects.Image;
   private decorBtn!: Phaser.GameObjects.Image;
-  private washBtn!: Phaser.GameObjects.Container;
   private treatBtn!: Phaser.GameObjects.Container;
   private duckImg!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
-  // press-and-hold scrub washing
-  private scrubMode = false;
-  private scrubbing = false;
-  private scrubMove = 0;
-  private scrubDirt0 = 0;
-  private lastBubbleAt = 0;
-  private lastPX: number | null = null;
-  private lastPY: number | null = null;
-  private sponge: Phaser.GameObjects.Image | null = null;
   // fetch: the ball pinned to Crumpet's mouth on the way home
   private carriedBall: Phaser.GameObjects.Image | null = null;
   // indoor play: the pull toy trailing behind him, joined to his jaws by
@@ -140,15 +137,22 @@ export class HomeScene extends Phaser.Scene {
   }
 
   /**
-   * How Crumpet arrives in the room: through the door from the park, or
-   * from the chest after the wardrobe. Set from the scene data on every
-   * start, and cleared by any start that passes its own (empty) data,
-   * because Phaser keeps the last data when a start passes none.
+   * How Crumpet arrives in the room: through the door from the park, from
+   * the chest after the wardrobe, or in at the far-left edge after the
+   * washroom. Set from the scene data on every start, and cleared by any
+   * start that passes its own (empty) data, because Phaser keeps the last
+   * data when a start passes none.
    */
-  private arrive: 'none' | 'door' | 'chest' = 'none';
+  private arrive: 'none' | 'door' | 'chest' | 'bath' = 'none';
 
-  init(data?: { fromDoor?: boolean; fromChest?: boolean }): void {
-    this.arrive = data?.fromDoor ? 'door' : data?.fromChest ? 'chest' : 'none';
+  init(data?: { fromDoor?: boolean; fromChest?: boolean; fromBath?: boolean }): void {
+    this.arrive = data?.fromDoor
+      ? 'door'
+      : data?.fromChest
+        ? 'chest'
+        : data?.fromBath
+          ? 'bath'
+          : 'none';
   }
 
   create(): void {
@@ -198,6 +202,14 @@ export class HomeScene extends Phaser.Scene {
     // a little fern in a rose pot, perched on the chest of drawers so it soaks
     // up the light from the window above
     this.add.image(80, 176, 'fern').setOrigin(0.5, 1).setScale(1.5).setDepth(4);
+    // the bathroom sign: a little plaque on the far-left wall, left of the
+    // chest, pointing the way to the washroom. Clicking it is bath time.
+    this.bathSign = this.add
+      .image(BATH_SIGN_X, BATH_SIGN_Y, 'bath_sign')
+      .setScale(2)
+      .setDepth(2);
+    this.bathSign.setInteractive({ useHandCursor: true });
+    this.bathSign.on('pointerdown', () => this.goBath());
     // framed heart — well right of the bond hearts, and it has a secret…
     this.frameImg = this.add
       .image(352, 72, 'frame')
@@ -244,7 +256,7 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(3);
     this.chest.setInteractive({ useHandCursor: true });
     this.chest.on('pointerdown', () => {
-      if (this.busy || this.scrubMode) return;
+      if (this.busy) return;
       // Crumpet trots over to the chest first, so opening the wardrobe
       // reads as him fetching the clothes, not a menu popping up
       void (async () => {
@@ -319,6 +331,13 @@ export class HomeScene extends Phaser.Scene {
       .setScale(1)
       .setDepth(30)
       .setVisible(false);
+    // the sign pops the wash icon over it on hover, the same promise the
+    // old Wash button carried
+    this.hintBath = this.add
+      .image(BATH_SIGN_X, BATH_SIGN_Y - 28, 'icon_wash')
+      .setScale(1)
+      .setDepth(30)
+      .setVisible(false);
     this.hintPet = this.add
       .image(0, 0, 'heart')
       .setScale(1)
@@ -337,17 +356,20 @@ export class HomeScene extends Phaser.Scene {
     hover(this.doorImg, this.hintDoor);
     hover(this.duckImg, this.hintDuck);
     hover(this.chest, this.hintShirt);
+    hover(this.bathSign, this.hintBath);
 
     // --- Crumpet! ---
-    // arrivals: coming back from the park he starts at the door, and back
-    // from the wardrobe at the chest, then trots to his corner, so both
-    // trips bookend with a little walk
+    // arrivals: coming back from the park he starts at the door, back from
+    // the wardrobe at the chest, and back from the washroom at the far-left
+    // edge, then trots to his corner, so every trip bookends with a walk
     const start =
       this.arrive === 'door'
         ? { x: DOOR_X, y: DOOR_WALK_Y }
         : this.arrive === 'chest'
           ? { x: CHEST_WALK_X, y: CHEST_WALK_Y }
-          : { x: PET_HOME_X, y: PET_HOME_Y };
+          : this.arrive === 'bath'
+            ? { x: BATH_WALK_X, y: BATH_WALK_Y }
+            : { x: PET_HOME_X, y: PET_HOME_Y };
     this.pet = new PetController(
       this,
       start.x,
@@ -367,50 +389,10 @@ export class HomeScene extends Phaser.Scene {
     }
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => {
-      if (!this.scrubMode) this.cuddle();
+      this.cuddle();
     });
     this.pet.img.on('pointerover', () => this.hintPet.setVisible(true));
     this.pet.img.on('pointerout', () => this.hintPet.setVisible(false));
-
-    // scrub-wash pointer tracking: hold on Crumpet and rub
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.scrubMode) return;
-      const near =
-        Math.abs(p.worldX - this.pet.x) < 64 &&
-        Math.abs(p.worldY - (this.pet.y - 30)) < 64;
-      if (near) {
-        this.scrubbing = true;
-        this.lastPX = p.worldX;
-        this.lastPY = p.worldY;
-        this.sponge?.setVisible(true).setPosition(p.worldX, p.worldY);
-      }
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.scrubMode) return;
-      if (this.sponge && this.scrubbing)
-        this.sponge.setPosition(p.worldX, p.worldY);
-      if (!this.scrubbing) return;
-      const dx = p.worldX - (this.lastPX ?? p.worldX);
-      const dy = p.worldY - (this.lastPY ?? p.worldY);
-      this.lastPX = p.worldX;
-      this.lastPY = p.worldY;
-      const dist = Math.abs(dx) + Math.abs(dy);
-      this.scrubMove += dist;
-      const now = this.time.now;
-      if (now - this.lastBubbleAt > 110 && dist > 0.5) {
-        this.lastBubbleAt = now;
-        this.bubbleAt(p.worldX, p.worldY);
-        if (Math.random() < 0.4) sfx.wash();
-      }
-      // the grime visibly lifts as you scrub
-      const t = Math.min(1, this.scrubMove / SCRUB_PX);
-      this.save.dirt = this.scrubDirt0 * (1 - t);
-      if (t >= 1) this.finishScrub();
-    });
-    this.input.on('pointerup', () => {
-      this.scrubbing = false;
-      this.sponge?.setVisible(false);
-    });
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
@@ -456,7 +438,7 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
     this.decorBtn.on('pointerdown', () => {
-      if (this.busy || this.scrubMode) return;
+      if (this.busy) return;
       writeSave(this.save);
       sfx.click();
       this.scene.start('Decorate');
@@ -472,17 +454,14 @@ export class HomeScene extends Phaser.Scene {
 
     // --- action buttons ---
     // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
-    // himself), and so do the park (the door on the right wall) and play
-    // (the wooden duck by the bed). Only Wash and Treat stay as buttons,
-    // re-centred as a pair.
+    // himself), the park is the door on the right wall, play is the wooden
+    // duck by the bed, and wash is the little sign on the far-left wall.
+    // Only Treat stays as a button, centred on its own.
     const actions: [ButtonIcon, string, () => void][] = [
-      [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
       [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
     ];
-    actions.forEach(([icon, label, fn], i) => {
-      const btn = makeButton(this, 208 + i * 65, 300, 62, 32, icon, label, fn);
-      if (i === 0) this.washBtn = btn;
-      if (i === 1) this.treatBtn = btn;
+    actions.forEach(([icon, label, fn]) => {
+      this.treatBtn = makeButton(this, 240, 300, 62, 32, icon, label, fn);
     });
 
     // --- persistence ---
@@ -523,13 +502,12 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private async sleep(): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     if (this.needResting('sleep', 15)) {
       this.showToast('{name} isn’t sleepy right now');
       return;
     }
     this.busy = true;
-    this.endScrub();
     sfx.sleep();
     await this.pet.walkTo(BED_X, BED_Y, 800);
 
@@ -760,9 +738,9 @@ export class HomeScene extends Phaser.Scene {
       this.fly = null;
     }
 
-    // the wash button dims and sleeps once the mud is gone, and wakes again
-    // as soon as there is something to scrub
-    this.setGate(this.washBtn, this.washBlocked());
+    // the bathroom sign dims and sleeps once the mud is gone, and wakes
+    // again as soon as there is something to scrub
+    this.setGate(this.bathSign, this.washBlocked());
     // the treat stays locked and dim until the intro's treat step or,
     // once the tour is done, enough care actions have landed since the
     // last one
@@ -895,7 +873,7 @@ export class HomeScene extends Phaser.Scene {
     sound: () => void,
     plopColor: number
   ): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     this.busy = true;
 
     // plop, plop, plop — it lands in the bowl
@@ -1003,82 +981,8 @@ export class HomeScene extends Phaser.Scene {
     });
   }
 
-  private wash(): void {
-    if (this.busy || this.scrubMode) return;
-    if (this.save.dirt < DIRT_CLEAN) {
-      // A clean dog needs no scrub, just a quick polish. The button rests
-      // while there is no mud (see washBlocked), so this path only runs for
-      // the tutorial's wash step, and it earns no bond for polishing.
-      sfx.wash();
-      this.pet.sparkles(4);
-      this.pet.happy();
-      this.refreshUI();
-      if (this.tutStep === 14) {
-        this.tutStep = 15;
-        this.showTutStep();
-      }
-      return;
-    }
-    // scrub mode: hold the pointer on Crumpet and rub the dirt away
-    this.scrubMode = true;
-    this.scrubMove = 0;
-    this.scrubDirt0 = this.save.dirt;
-    this.lastBubbleAt = 0;
-    this.sponge = this.add
-      .image(-100, -100, 'sponge')
-      .setScale(3)
-      .setDepth(30)
-      .setVisible(false);
-    this.showToast('Hold on {name} and scrub-a-scrub!');
-    sfx.click();
-  }
-
-  private finishScrub(): void {
-    this.save.dirt = 0;
-    care(this.save, {}, 1);
-    sfx.wash();
-    this.pet.sparkles(8);
-    this.pet.hearts(2);
-    this.pet.happy();
-    this.endScrub();
-    this.showToast('{name} is squeaky clean!');
-    this.refreshUI();
-    // intro step 15: a proper scrub was the task
-    if (this.tutStep === 14) {
-      this.tutStep = 15;
-      this.showTutStep();
-    }
-  }
-
-  private endScrub(): void {
-    this.scrubMode = false;
-    this.scrubbing = false;
-    this.sponge?.destroy();
-    this.sponge = null;
-  }
-
-  private bubbleAt(x: number, y: number): void {
-    const b = this.add
-      .circle(
-        x + Phaser.Math.Between(-9, 9),
-        y + Phaser.Math.Between(-9, 9),
-        Phaser.Math.Between(2, 5),
-        0xcfe8f9,
-        0.85
-      )
-      .setDepth(29);
-    this.tweens.add({
-      targets: b,
-      y: b.y - 16,
-      alpha: 0,
-      scale: 1.5,
-      duration: 480,
-      onComplete: () => b.destroy(),
-    });
-  }
-
   private async play(): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     this.busy = true;
     this.save.dirt = Math.min(100, this.save.dirt + 4);
     sfx.play();
@@ -1182,7 +1086,7 @@ export class HomeScene extends Phaser.Scene {
    * three care actions have naturally landed.
    */
   private async treat(): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     if (this.treatBlocked()) return;
     this.busy = true;
     await giveTreat(this, this.pet, this.save);
@@ -1296,10 +1200,10 @@ export class HomeScene extends Phaser.Scene {
   }
 
   /**
-   * The wash button rests when there is no mud to scrub off: scrubbing a
+   * The bathroom sign rests when there is no mud to scrub off: washing a
    * clean dog was a bond xp farm that looked like nothing happened. The one
-   * exception is the tutorial's wash step, which accepts a quick polish on
-   * a clean dog so the intro can always finish.
+   * exception is the tutorial's wash step, which accepts a quick trip to the
+   * washroom on a clean dog so the intro can always finish.
    */
   private washBlocked(): boolean {
     if (this.tutBlocked('wash')) return true;
@@ -1321,7 +1225,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private applyTutGating(): void {
-    this.setGate(this.washBtn, this.washBlocked());
+    this.setGate(this.bathSign, this.washBlocked());
     this.setGate(this.duckImg, this.tutBlocked('play'));
     this.setGate(this.treatBtn, this.treatBlocked());
     this.setGate(this.doorImg, this.tutBlocked('park'));
@@ -1364,9 +1268,10 @@ export class HomeScene extends Phaser.Scene {
       this.tutCardBottom = card ? card.y + card.height / 2 : -1;
     }
 
-    // a pulsing icon over whatever the step asks for. The button-row icons
-    // sit over the two-button centres (208, 273) at y 300, the park step
-    // points at the door, and the play step points at the duck by the bed
+    // a pulsing icon over whatever the step asks for. The treat icon sits
+    // over its button (now centred at 240), the park step points at the
+    // door, the play step at the duck by the bed, and the wash step at the
+    // bathroom sign on the far-left wall
     const targets: Record<
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
@@ -1374,10 +1279,10 @@ export class HomeScene extends Phaser.Scene {
       2: { tex: 'icon_feed', x: 64, y: 230, follow: false, scale: 1 },
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
-      5: { tex: 'icon_treat', x: 273, y: 272, follow: false, scale: 1 },
+      5: { tex: 'icon_treat', x: 240, y: 272, follow: false, scale: 1 },
       7: { tex: 'pull_toy', x: DUCK_X, y: DUCK_Y - 26, follow: false, scale: 1 },
       8: { tex: 'icon_tree', x: 440, y: 150, follow: false, scale: 1 },
-      14: { tex: 'icon_wash', x: 208, y: 272, follow: false, scale: 1 },
+      14: { tex: 'icon_wash', x: BATH_SIGN_X, y: BATH_SIGN_Y - 28, follow: false, scale: 1 },
       15: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
     };
     const t = targets[step];
@@ -1391,7 +1296,7 @@ export class HomeScene extends Phaser.Scene {
    * of the screen and wrap around Crumpet while his head bounces.
    */
   private async cuddle(): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     this.busy = true;
     await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
     care(this.save, { love: 25 });
@@ -1413,15 +1318,29 @@ export class HomeScene extends Phaser.Scene {
    * reads as an event in the room rather than a scene change.
    */
   private async goDoor(): Promise<void> {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     this.busy = true;
     await this.pet.walkTo(DOOR_X, DOOR_WALK_Y, 1000);
     this.busy = false;
     this.goPark();
   }
 
+  /**
+   * The sign is the washroom door, but clicking it is not a menu press:
+   * Crumpet trots over to the far-left wall first, so the bath reads as him
+   * heading out of the room rather than a scene change.
+   */
+  private async goBath(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    await this.pet.walkTo(BATH_WALK_X, BATH_WALK_Y, 900);
+    writeSave(this.save);
+    sfx.click();
+    this.scene.start('Bathroom');
+  }
+
   private goPark(): void {
-    if (this.busy || this.scrubMode) return;
+    if (this.busy) return;
     // intro step 9: the park leg begins in ParkScene
     if (this.tutStep === 8) {
       this.save.tutStep = 9;

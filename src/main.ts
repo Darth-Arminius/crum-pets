@@ -9,6 +9,7 @@ import { StyleV2Scene } from './scenes/StyleV2Scene';
 import { StyleV3Scene } from './scenes/StyleV3Scene';
 import { WardrobeScene } from './scenes/WardrobeScene';
 import { DecorateScene } from './scenes/DecorateScene';
+import { BathroomScene } from './scenes/BathroomScene';
 import { FitScene } from './scenes/FitScene';
 import { StylePreviewScene } from './scenes/StylePreviewScene';
 import { setFavicon } from './game/favicon';
@@ -47,7 +48,7 @@ const config: Phaser.Types.Core.GameConfig = {
               ? [FitScene]
               : window.location.hash === '#style'
                 ? [StylePreviewScene]
-                : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene],
+                : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene, BathroomScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).

@@ -67,6 +67,8 @@ export class DecorateScene extends Phaser.Scene {
       .setScale(4)
       .setDepth(1);
     this.add.image(80, 224, 'chest').setOrigin(0.5, 1).setScale(2.5).setDepth(3);
+    // the bathroom sign, same spot as in the home room
+    this.add.image(30, 158, 'bath_sign').setScale(2).setDepth(2);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(2).setDepth(2);
     this.add.image(440, 208, 'door').setOrigin(0.5, 1).setScale(3).setDepth(2);
     this.add.image(340, 290, 'pull_toy').setScale(2).setDepth(4);
