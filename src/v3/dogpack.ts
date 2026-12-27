@@ -83,20 +83,35 @@ export const DOG_BODIES: Record<string, { w: number; h: number }> = {
 };
 
 /**
- * Per-breed on-screen size multiplier. Height-normalising every breed to the
- * same body height made the long-and-low dachshund the widest dog in the
- * park (its short 32px body earned it a bigger scale than any other breed),
- * so the small, low-slung breeds carry a factor that reads them as small.
+ * Per-breed on-screen size multiplier, keyed by base breed so every variant
+ * inherits it. Height-normalising every breed to the same body height made a
+ * dachshund as tall as a doberman, which read wrong; these factors track real
+ * world stature (chihuahuas tiny, shepherds and dobermans tall) so each breed
+ * shows at a believable relative size. The range is deliberately compressed
+ * rather than to true scale, so the biggest dog never outgrows the scene.
  */
 export const DOG_SIZE: Record<string, number> = {
-  'dachshund-1': 0.7,
-  'dachshund-2': 0.7,
-  'dachshund-3': 0.7,
+  chihuahua: 0.62,
+  dachshund: 0.7,
+  pug: 0.78,
+  corgi: 0.8,
+  terrier: 0.82,
+  beagle: 0.88,
+  shiba: 0.9,
+  spaniel: 0.98,
+  poodle: 1.0,
+  samoyed: 1.02,
+  dalmatian: 1.08,
+  husky: 1.08,
+  collie: 1.12,
+  retriever: 1.14,
+  shepherd: 1.2,
+  doberman: 1.24,
 };
 
 /** On-screen size multiplier for a breed (1 when it has no override). */
 export function breedSize(breed: string): number {
-  return DOG_SIZE[breed] ?? 1;
+  return DOG_SIZE[breedOf(breed)] ?? 1;
 }
 
 /** The 16 breeds, in adoption picker order (small and long first). */
