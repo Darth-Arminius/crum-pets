@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { loadSave, newSave, writeSave } from '../game/state';
-import { ensureAllTextures, fitCamera, makeButton, uiText } from '../game/ui';
+import { ensureAllTextures, fitCamera, uiText } from '../game/ui';
 import {
   ALL_DOG_IDS,
   DOG_BODIES,
@@ -10,7 +10,6 @@ import {
   DOG_ORIGIN_Y,
   coatForVariant,
   dogIdleKey,
-  dogScale,
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
@@ -21,15 +20,31 @@ const ROSE = '#b05a6a';
 // layout constants (world is 480x320)
 // the name row sits at the bottom: input left of centre, Adopt right
 const NAME_X = 154;
-const NAME_Y = 294;
+const NAME_Y = 302;
 const NAME_W = 112;
 const ADOPT_X = 328;
-const ADOPT_Y = 294;
-const PREV_Y = 134;
-const LABEL_Y = 146;
-const COAT_Y = 184;
-const BREED_ROWS = [216, 252];
+const ROW_H = 30; // world units, shared by the input and the Adopt button
+const PREV_Y = 124;
+const PREV_H = 84; // preview body height in world units
+const LABEL_Y = 136;
+const COATS_TITLE_Y = 154;
+const COAT_Y = 194;
+const BREEDS_TITLE_Y = 210;
+const BREED_ROWS = [240, 276];
 const BREED_PITCH = 52;
+
+/** Shared chrome for the two DOM controls over the canvas. */
+const FIELD_CSS = [
+  'position:fixed',
+  'z-index:50',
+  'box-sizing:border-box',
+  'font-family:monospace',
+  'border:2px solid #7a5c49',
+  'border-radius:8px',
+  'background:#fffaf2',
+  'outline:none',
+  'pointer-events:auto',
+];
 
 /**
  * First run: pick a breed, a coat and a name, then adopt! The whole
@@ -40,6 +55,7 @@ const BREED_PITCH = 52;
 export class AdoptionScene extends Phaser.Scene {
   private dog = ALL_DOG_IDS[0];
   private nameInput: HTMLInputElement | null = null;
+  private adoptBtn: HTMLButtonElement | null = null;
   private preview: Phaser.GameObjects.Sprite | null = null;
   private label!: Phaser.GameObjects.Text;
   private breedRing!: Phaser.GameObjects.Rectangle;
@@ -91,6 +107,14 @@ export class AdoptionScene extends Phaser.Scene {
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
+    // --- section titles: coats are the three variants, breeds the dogs ---
+    uiText(this, 240, COATS_TITLE_Y, 'Coats', {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: INK,
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
+
     // --- coat chips: the three variants of the chosen breed ---
     for (let i = 0; i < 3; i++) {
       const x = 240 + (i - 1) * 64;
@@ -126,18 +150,12 @@ export class AdoptionScene extends Phaser.Scene {
       .rectangle(0, 0, 10, 10)
       .setStrokeStyle(3, 0xe8737c)
       .setDepth(-5);
-
-    // --- adopt! ---
-    makeButton(
-      this,
-      ADOPT_X,
-      ADOPT_Y,
-      150,
-      38,
-      { texture: 'icon_house', scale: 2 },
-      'Adopt!',
-      () => this.adopt()
-    );
+    uiText(this, 240, BREEDS_TITLE_Y, 'Breeds', {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: INK,
+      fontStyle: 'bold',
+    }).setOrigin(0.5);
 
     fitCamera(this);
     this.positionNameInput();
@@ -167,7 +185,7 @@ export class AdoptionScene extends Phaser.Scene {
     this.preview = this.add
       .sprite(240, PREV_Y, dogIdleKey(this.dog))
       .setOrigin(0.5, DOG_ORIGIN_Y)
-      .setScale(dogScale(this.dog, 1))
+      .setScale(PREV_H / DOG_BODIES[this.dog].h)
       .play(dogIdleKey(this.dog), true);
 
     // coat chips follow the chosen breed; variant 1 sits left of centre
@@ -213,7 +231,10 @@ export class AdoptionScene extends Phaser.Scene {
       .setPosition(x, y - (body.h * s) / 2);
   }
 
-  /** Fixed-position input layered over the canvas, re-placed on resize. */
+  /**
+   * The name input and the Adopt button, both real DOM controls layered
+   * over the canvas so they share one style and the mobile keyboard works.
+   */
   private mountNameInput(): void {
     const input = document.createElement('input');
     input.type = 'text';
@@ -227,37 +248,57 @@ export class AdoptionScene extends Phaser.Scene {
     input.addEventListener('input', () => {
       input.value = input.value.replace(/[^\p{L} \-'’]/gu, '');
     });
-    this.injectPlaceholderStyle();
-    input.style.cssText = [
-      'position:fixed',
-      'z-index:50',
-      'box-sizing:border-box',
-      'font-family:monospace',
-      'text-align:center',
-      'border:2px solid #7a5c49',
-      'border-radius:8px',
-      'background:#fffaf2',
-      `color:${INK}`,
-      'outline:none',
-      'pointer-events:auto',
-    ].join(';');
+    input.style.cssText = [...FIELD_CSS, 'text-align:center', `color:${INK}`].join(';');
     document.body.appendChild(input);
     this.nameInput = input;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'crum-adopt';
+    // the house icon straight from the game's own texture, pixel-crisp
+    let icon = '';
+    try {
+      const b64 = this.textures.getBase64('icon_house');
+      if (b64) icon = '<img src="' + b64 + '" alt="">';
+    } catch {
+      icon = '';
+    }
+    btn.innerHTML = icon + '<span>Adopt!</span>';
+    btn.style.cssText = [
+      ...FIELD_CSS,
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'color:#7a5c49',
+      'cursor:pointer',
+    ].join(';');
+    btn.addEventListener('click', () => {
+      sfx.click();
+      this.adopt();
+    });
+    document.body.appendChild(btn);
+    this.adoptBtn = btn;
+
+    this.injectFieldStyles();
     this.positionNameInput();
     window.addEventListener('resize', this.onResize);
     this.events.once('shutdown', () => {
       window.removeEventListener('resize', this.onResize);
       input.remove();
+      btn.remove();
     });
   }
 
-  /** One-off stylesheet so the placeholder reads grey and italic. */
-  private injectPlaceholderStyle(): void {
-    if (document.getElementById('crum-name-style')) return;
+  /** One-off stylesheet: grey italic placeholder and a soft button hover. */
+  private injectFieldStyles(): void {
+    if (document.getElementById('crum-field-style')) return;
     const style = document.createElement('style');
-    style.id = 'crum-name-style';
-    style.textContent =
-      '.crum-name::placeholder { color: #c3b2a4; font-style: italic; }';
+    style.id = 'crum-field-style';
+    style.textContent = [
+      '.crum-name::placeholder { color: #c3b2a4; font-style: italic; }',
+      '.crum-adopt:hover { background: #fff0d4; }',
+      '.crum-adopt img { height: 1em; image-rendering: pixelated; }',
+    ].join('');
     document.head.appendChild(style);
   }
 
@@ -277,14 +318,22 @@ export class AdoptionScene extends Phaser.Scene {
     const zoom = this.cameras.main.zoom * (rect.width / this.scale.width);
     if (!isFinite(zoom) || zoom <= 0) return;
     const w = NAME_W * zoom;
-    const h = 30 * zoom;
-    const sx = rect.left + rect.width / 2 + (NAME_X - 240) * zoom;
+    const h = ROW_H * zoom;
     const sy = rect.top + rect.height / 2 + (NAME_Y - 160) * zoom;
-    input.style.width = `${w}px`;
-    input.style.height = `${h}px`;
-    input.style.fontSize = `${Math.max(11, Math.round(15 * zoom))}px`;
-    input.style.left = `${sx - w / 2}px`;
-    input.style.top = `${sy - h / 2}px`;
+    const place = (el: HTMLElement, wx: number): void => {
+      const sx = rect.left + rect.width / 2 + (wx - 240) * zoom;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.fontSize = `${Math.max(11, Math.round(15 * zoom))}px`;
+      el.style.left = `${sx - w / 2}px`;
+      el.style.top = `${sy - h / 2}px`;
+    };
+    place(input, NAME_X);
+    if (this.adoptBtn) {
+      // the icon and the label keep a small, zoom-scaled gap between them
+      this.adoptBtn.style.gap = `${Math.max(4, Math.round(5 * zoom))}px`;
+      place(this.adoptBtn, ADOPT_X);
+    }
   }
 
   private adopt(): void {
@@ -293,6 +342,9 @@ export class AdoptionScene extends Phaser.Scene {
     const save = newSave(name, coatForVariant(this.dog), this.dog);
     writeSave(save);
     sfx.adopt();
+    // the DOM row steps aside so the hearts own the screen
+    if (this.nameInput) this.nameInput.style.visibility = 'hidden';
+    if (this.adoptBtn) this.adoptBtn.style.visibility = 'hidden';
 
     // heart confetti, then home we go
     for (let i = 0; i < 10; i++) {
