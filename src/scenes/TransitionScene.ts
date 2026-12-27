@@ -57,6 +57,9 @@ export class TransitionScene extends Phaser.Scene {
     this.add.image(424, 196, 'tree').setOrigin(0.5, 1).setScale(4).setDepth(2);
     this.add.image(180, 268, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
     this.add.image(310, 272, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    // a couple of bushes on the grass strip, clear of the walking path
+    this.add.image(150, 226, 'bush_bloom').setOrigin(0.5, 1).setScale(3).setDepth(1);
+    this.add.image(352, 222, 'bush').setOrigin(0.5, 1).setScale(3).setDepth(1);
 
     uiText(this, 240, 36, this.dest === 'Park' ? 'To the park!' : 'Home sweet home', {
       fontFamily: 'monospace',

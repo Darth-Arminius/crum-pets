@@ -610,6 +610,36 @@ const CLOUD: SpriteGrid = [
   '...qqqqqqqqqqqqqqqqqq...',
 ];
 
+/**
+ * Bush 16x9: a little round shrub in the same shaded language as the tree,
+ * with a sun-lit rim on the upper left, the tree's mid-green body and a
+ * deep shade hugging the lower right, so it reads against the lawn.
+ */
+const BUSH: SpriteGrid = [
+  '.....ggvv.......',
+  '....gvvvvvvv....',
+  '...gvvvvvvVvv...',
+  '..gvvvvvvVVvv...',
+  '..vvvvvvvVVvv...',
+  '..vvvvvvvVVvv...',
+  '...vvvvvvVVv....',
+  '....vvvvvVV.....',
+  '.....vvvV.......',
+];
+
+/** Bush with a couple of rose blooms, for a little colour on the lawn. */
+const BUSH_BLOOM: SpriteGrid = [
+  '.....ggvv.......',
+  '....gvvvvvvv....',
+  '...gvvvvvvVvv...',
+  '..gvPvvvvVVvv...',
+  '..vvvvPvvVVvv...',
+  '..vvvvvvvVVvv...',
+  '...vvvvvvVVv....',
+  '....vvvvvVV.....',
+  '.....vvvV.......',
+];
+
 /** Ball 8x8 for fetch play. */
 /**
  * Ball 16x16 for fetch play: a shaded rubber toy with a specular
@@ -1373,6 +1403,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   flower: FLOWER,
   sun: SUN,
   cloud: CLOUD,
+  bush: BUSH,
+  bush_bloom: BUSH_BLOOM,
   ball: BALL,
   sponge: SPONGE,
   arm: ARM,

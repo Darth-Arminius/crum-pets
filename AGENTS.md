@@ -26,3 +26,27 @@ wherever convenient), and to anything an agent writes into the repo:
   blips sit around 0.05 peak, dog recordings around 0.3 to 0.5, and the
   music bed stays well under both.
 - Every icon in the game is pixel art. No emoji anywhere in game UI or text.
+
+## Art style
+
+The whole game, inside and out, draws in one pixel-art language. Anything
+new should follow it:
+
+- Everything is drawn on a character grid in `src/pixelart/sprites.ts`:
+  props, icons, sky furniture and scenery are all `SpriteGrid`s, never flat
+  primitives. No `add.circle` or `add.ellipse` for scenery; a shaded sprite
+  instead.
+- Every shaded form has three tones: a sun-lit highlight where the light
+  lands (upper left), a mid tone for the body, and a deep shade hugging the
+  lower right. The home scene's walls, floor and furniture set the standard.
+- Scenery tiles (grass, path) carry small scattered detail: blades, grit,
+  pebbles, dew specks. Nothing is a flat fill.
+- Trees and bushes get a flared, shaded trunk with a lit rim on the canopy;
+  flowers get two-tone petals and a shaded gold centre.
+- Furniture the dog and clothes share space with wears the same near-black
+  sticker outline (see `OUTLINED_FURNITURE` in `src/game/ui.ts`); the
+  window and framed heart keep their own hand-drawn borders.
+- Tiles are drawn at whole-number scales chosen so the pixels read big and
+  cosy, the way the playroom floor does.
+- New palette keys are single letters in `PALETTE` (sprites.ts), following
+  the existing highlight/mid/shade convention where a form needs one.

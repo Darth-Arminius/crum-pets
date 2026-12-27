@@ -148,6 +148,21 @@ export class ParkScene extends Phaser.Scene {
     this.add.image(238, 232, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(2);
     this.add.image(330, 268, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
     this.add.image(96, 284, 'flower').setOrigin(0.5, 1).setScale(3).setDepth(3);
+    // bushes dot the lawn at scattered, hand-picked spots: small ones along
+    // the horizon, bigger ones framing the lower field, two with rose
+    // blooms. They stand clear of the path, the buttons and the friends.
+    const bushes: [number, number, number, string][] = [
+      [36, 128, 2, 'bush'],
+      [108, 136, 3, 'bush_bloom'],
+      [218, 120, 2, 'bush'],
+      [298, 124, 2, 'bush'],
+      [452, 190, 2, 'bush'],
+      [52, 252, 3, 'bush'],
+      [430, 246, 3, 'bush_bloom'],
+    ];
+    bushes.forEach(([bx, by, bs, tex]) => {
+      this.add.image(bx, by, tex).setOrigin(0.5, 1).setScale(bs).setDepth(1);
+    });
     // Neighbourhood friends idling along the horizon, gently bobbing.
     const otherCoats = Object.keys(COATS).filter((c) => c !== this.save.coat);
     const spots: [number, number, number][] = [
