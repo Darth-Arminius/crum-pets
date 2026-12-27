@@ -9,6 +9,7 @@ import {
   DIRT_CLEAN,
   DIRT_VISIBLE,
   decayOnline,
+  deleteSave,
   growthScale,
   loadSave,
   lowestNeed,
@@ -104,11 +105,16 @@ export class HomeScene extends Phaser.Scene {
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Image | null = null;
   private saveBtn!: Phaser.GameObjects.Image;
+  private paperBtn!: Phaser.GameObjects.Image;
   private decorBtn!: Phaser.GameObjects.Image;
   private treatBtn!: Phaser.GameObjects.Container;
   private duckImg!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
+  /** Set once the player confirms a wipe: every autosave goes quiet. */
+  private saveWiped = false;
+  /** Objects of the start-fresh confirmation card (empty = not open). */
+  private confirmObjs: Phaser.GameObjects.GameObject[] = [];
   // fetch: the ball pinned to Crumpet's mouth on the way home
   private carriedBall: Phaser.GameObjects.Image | null = null;
   // indoor play: the pull toy trailing behind him, joined to his jaws by
@@ -118,7 +124,7 @@ export class HomeScene extends Phaser.Scene {
   /** True from the moment his jaws close on the string to the drop. */
   private toyHooked = false;
   private onVis = (): void => {
-    if (document.visibilityState === 'hidden') writeSave(this.save);
+    if (document.visibilityState === 'hidden' && !this.saveWiped) writeSave(this.save);
   };
 
   constructor() {
@@ -407,12 +413,13 @@ export class HomeScene extends Phaser.Scene {
     this.hearts = new BondHearts(this, 240, 46, () => this.bondUp());
 
     // Touch screens get bigger targets and more breathing room between the
-    // three stacked icons, so a thumb never lands on the wrong one.
+    // four stacked icons, so a thumb never lands on the wrong one.
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const uiScale = touch ? 2.6 : 2;
     const muteY = 13;
     const saveY = touch ? 45 : 34;
-    const decorY = touch ? 77 : 55;
+    const paperY = touch ? 77 : 55;
+    const decorY = touch ? 109 : 76;
 
     // mute toggle: right end of the need-bar row, vertically centred on it
     new MuteToggle(this, 477, muteY, uiScale / 2);
@@ -456,6 +463,23 @@ export class HomeScene extends Phaser.Scene {
       if (this.decorBtn.input?.enabled) this.decorBtn.setAlpha(1);
     });
 
+    // start fresh: the adoption-papers sheet sits under the save icon.
+    // Clicking it raises the confirmation card; a Yes wipes the save and
+    // heads to adoption for a brand new Crum Pet.
+    this.paperBtn = this.add
+      .image(477, paperY, 'icon_paper')
+      .setScale(uiScale / 2)
+      .setOrigin(1, 0.5)
+      .setDepth(40)
+      .setInteractive({ useHandCursor: true });
+    this.paperBtn.on('pointerdown', () => {
+      if (this.busy) return;
+      sfx.click();
+      this.confirmWipe();
+    });
+    this.paperBtn.on('pointerover', () => this.paperBtn.setAlpha(0.7));
+    this.paperBtn.on('pointerout', () => this.paperBtn.setAlpha(1));
+
     // need reminder bubble + dirt fly (positioned every frame)
     this.bubble = this.add
       .image(0, 0, 'heart')
@@ -480,12 +504,14 @@ export class HomeScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 10_000,
       loop: true,
-      callback: () => writeSave(this.save),
+      callback: () => {
+        if (!this.saveWiped) writeSave(this.save);
+      },
     });
     document.addEventListener('visibilitychange', this.onVis);
     this.events.once('shutdown', () => {
       document.removeEventListener('visibilitychange', this.onVis);
-      writeSave(this.save);
+      if (!this.saveWiped) writeSave(this.save);
     });
 
     fitCamera(this);
@@ -824,6 +850,91 @@ export class HomeScene extends Phaser.Scene {
       this.poemObjs = [];
     };
     this.time.delayedCall(250, () => this.input.once('pointerdown', close));
+  }
+
+  /**
+   * The start-fresh confirmation: a dimmed card asking whether to delete
+   * the save. No backs out to the game as normal; Yes wipes the save in
+   * localStorage (after quieting the autosaves first) and heads to the
+   * adoption scene for a brand new Crum Pet.
+   */
+  private confirmWipe(): void {
+    if (this.confirmObjs.length > 0) return;
+    const dim = this.add
+      .rectangle(240, 160, 480, 320, 0x2a1e2f, 0.45)
+      .setDepth(80)
+      // swallow taps so nothing behind the card can be poked
+      .setInteractive();
+    const body = uiTextRich(
+      this,
+      240,
+      0,
+      nameParts(
+        'Do you want to delete this save and start fresh? If you haven’t made a copy of the code then {name} will be lost forever!',
+        this.save.name,
+      ),
+      {
+        fontSize: '9px',
+        wrapWidth: 280,
+        lineSpacing: 4,
+        align: 'center',
+      },
+    );
+    // the card is sized to the wrapped body, so the name length never
+    // overflows the box
+    const bodyH = body.height;
+    const cardH = 16 + bodyH + 26 + 14;
+    const cardTop = 160 - cardH / 2;
+    const card = this.add
+      .rectangle(240, 160, 320, cardH, 0xfff7ef, 1)
+      .setDepth(81);
+    card.setStrokeStyle(3, 0xc9a06a);
+    body.setPosition(240, cardTop + 16);
+    body.setDepth(82);
+    this.confirmObjs.push(dim, card, body);
+
+    const by = cardTop + cardH - 24;
+    const mkBtn = (
+      x: number,
+      label: string,
+      fill: number,
+      stroke: number,
+      fn: () => void,
+    ): void => {
+      const bg = this.add
+        .rectangle(x, by, 88, 22, fill, 1)
+        .setDepth(82)
+        .setStrokeStyle(2, stroke)
+        .setInteractive({ useHandCursor: true });
+      const tx = uiText(this, x, by, label, {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#fff7ef',
+      })
+        .setOrigin(0.5)
+        .setDepth(83);
+      bg.on('pointerdown', () => {
+        sfx.click();
+        fn();
+      });
+      this.confirmObjs.push(bg, tx);
+    };
+    mkBtn(240 - 52, 'No', 0x8a5a30, 0x5a4032, () => this.closeConfirm());
+    // Yes wears the rose accent: a gentle but clear this-means-it tone
+    mkBtn(240 + 52, 'Yes', 0xb05a6a, 0x8a4150, () => this.wipeAndAdopt());
+  }
+
+  /** Backing out of the start-fresh confirmation: game as normal. */
+  private closeConfirm(): void {
+    for (const o of this.confirmObjs) o.destroy();
+    this.confirmObjs = [];
+  }
+
+  /** Confirmed: autosaves go quiet, the save is wiped, a new pup awaits. */
+  private wipeAndAdopt(): void {
+    this.saveWiped = true;
+    deleteSave();
+    this.scene.start('Adoption', {});
   }
 
   private toastObjs: Phaser.GameObjects.GameObject[] = [];

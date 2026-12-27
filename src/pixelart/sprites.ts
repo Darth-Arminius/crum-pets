@@ -1326,6 +1326,31 @@ const ICON_SAVE: SpriteGrid = [
 ];
 
 /**
+ * New game 16x16: a sheet of adoption papers. White page with the sun-lit
+ * left edge, a shaded right edge and a deep-shade bottom, three cartoon
+ * lines of writing and a little rose heart stamp, so it reads as the paper
+ * that started it all.
+ */
+const ICON_PAPER: SpriteGrid = [
+  '................',
+  '................',
+  '...WWWWWWWWWW...',
+  '...WeeeeeeWWz...',
+  '...WWWWWWWWWz...',
+  '...WeeeeWWWWz...',
+  '...WWWWWWWWWz...',
+  '...WeeeeeWWWz...',
+  '...WWWWWWWWWz...',
+  '...WWWWPPWWWz...',
+  '...WWWWWPCWWz...',
+  '...WWWWWWWWWz...',
+  '...zzzzzzzzzz...',
+  '................',
+  '................',
+  '................',
+];
+
+/**
  * Decorate 16x16: an artist's palette, warm tan with a pale shine on the
  * left and a shaded right, four paint blobs and a thumb hole.
  */
@@ -1689,6 +1714,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_tree: ICON_TREE,
   icon_house: ICON_HOUSE,
   icon_save: ICON_SAVE,
+  icon_paper: ICON_PAPER,
   icon_palette: ICON_PALETTE,
   icon_bone: ICON_BONE,
   icon_treat: ICON_TREAT,

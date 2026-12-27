@@ -48,8 +48,8 @@ const FX_MINT = ['heart-hop', 'sparkle'] as const;
 const FACES = ['calm', 'curious', 'excited', 'happy', 'sad', 'sleepy'] as const;
 const CURRENT_ICONS = [
   'icon_feed', 'icon_water', 'icon_wash', 'icon_sleep', 'icon_tree',
-  'icon_house', 'icon_save', 'icon_palette', 'icon_bone', 'icon_sparkle',
-  'icon_sound_on', 'icon_fly',
+  'icon_house', 'icon_save', 'icon_paper', 'icon_palette', 'icon_bone',
+  'icon_sparkle', 'icon_sound_on', 'icon_fly',
 ] as const;
 
 const slug = (s: string): string => s.replace(/-/g, '_');

@@ -3,7 +3,7 @@ import { sfx } from './audio';
 import { uiText, uiTextRich, type RichPart } from './ui';
 
 /**
- * The first-time intro: seventeen steps that walk a new player through
+ * The first-time intro: nineteen steps that walk a new player through
  * every corner of the game, from the need bars to a chase in the park and
  * back. Steps live in save.tutStep so the tour can survive scene switches
  * (home to park and home again); steps 9-13 happen in the park, the rest
@@ -108,7 +108,19 @@ export const TUT_STEPS: TutStepDef[] = [
   },
   {
     title: "You're a natural!",
-    body: 'Keep looking after {name} and watch {name} grow big and strong. Don’t forget to check out the wardrobe for cool outfits to dress {name} up in too!',
+    body: 'Keep looking after {name} and watch them grow big and strong. Don’t forget to check out the wardrobe for cool outfits to dress {name} up in, and the Palette icon on the top right to customise your house too!',
+    mode: 'button',
+    buttonLabel: 'Next',
+  },
+  {
+    title: '',
+    body: 'You can also save and load any Crum Pet on any device using the Save icon in the top right, that way you always have your little friend with you wherever you go!',
+    mode: 'button',
+    buttonLabel: 'Next',
+  },
+  {
+    title: '',
+    body: 'If you ever want to start over with a new Crum Pet, just click on the Paper icon in the top right. Be careful though as you will lose {name} forever if you choose to start over.',
     mode: 'button',
     buttonLabel: 'Got it!',
   },

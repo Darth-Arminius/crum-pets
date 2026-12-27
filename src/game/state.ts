@@ -286,6 +286,19 @@ export function writeSave(save: SaveData): void {
   }
 }
 
+/**
+ * Wipe the save for good: a fresh start for a brand new Crum Pet. Callers
+ * must quiet their own autosaves first (the periodic write, the visibility
+ * handler, the shutdown write), or the old dog sneaks back on the next one.
+ */
+export function deleteSave(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked or already empty: nothing to wipe
+  }
+}
+
 /** Gentle decay while the game is open. Can reach 0; nothing bad happens. */
 export function decayOnline(
   save: SaveData,
