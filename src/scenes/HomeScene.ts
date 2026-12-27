@@ -823,6 +823,8 @@ export class HomeScene extends Phaser.Scene {
     }
     const wasBusy = this.busy;
     this.save.dirt = Math.min(100, this.save.dirt + 1);
+    // the tour waits for the whole meal, bowls licked clean and all, before
+    // it moves the story on to water
     void this.meal(
       this.foodBowl,
       'bowl_food',
@@ -833,11 +835,12 @@ export class HomeScene extends Phaser.Scene {
       'icon_feed',
       () => sfx.eat(),
       0x8a5a30
-    );
-    if (!wasBusy && this.tutStep === 2) {
-      this.tutStep = 3;
-      this.showTutStep();
-    }
+    ).then(() => {
+      if (!wasBusy && this.tutStep === 2) {
+        this.tutStep = 3;
+        this.showTutStep();
+      }
+    });
   }
 
   private water(): void {
@@ -846,6 +849,8 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     const wasBusy = this.busy;
+    // same deal as food: the next step only lands once he has finished his
+    // drink and trotted back to his spot
     void this.meal(
       this.waterBowl,
       'bowl_water',
@@ -856,11 +861,12 @@ export class HomeScene extends Phaser.Scene {
       'icon_water',
       () => sfx.drink(),
       0x9cc7ef
-    );
-    if (!wasBusy && this.tutStep === 3) {
-      this.tutStep = 4;
-      this.showTutStep();
-    }
+    ).then(() => {
+      if (!wasBusy && this.tutStep === 3) {
+        this.tutStep = 4;
+        this.showTutStep();
+      }
+    });
   }
 
   private wash(): void {
@@ -1014,24 +1020,28 @@ export class HomeScene extends Phaser.Scene {
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
     sfx.pant(3); // winded but delighted
 
-    // drop it at his feet with a happy bounce
+    // drop it at his feet with a happy bounce; the tour only moves on once
+    // the ball has actually landed (the slow fade afterwards is cleanup)
     this.carriedBall = null;
-    this.tweens.add({
-      targets: ball,
-      x: ball.x + 16,
-      y: ball.y + 6,
-      angle: 120,
-      duration: 240,
-      ease: 'Bounce.easeOut',
-      onComplete: () => {
-        this.tweens.add({
-          targets: ball,
-          alpha: 0,
-          delay: 800,
-          duration: 300,
-          onComplete: () => ball.destroy(),
-        });
-      },
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: ball,
+        x: ball.x + 16,
+        y: ball.y + 6,
+        angle: 120,
+        duration: 240,
+        ease: 'Bounce.easeOut',
+        onComplete: () => {
+          this.tweens.add({
+            targets: ball,
+            alpha: 0,
+            delay: 800,
+            duration: 300,
+            onComplete: () => ball.destroy(),
+          });
+          resolve();
+        },
+      });
     });
 
     care(this.save, { play: 25, love: 5 });
@@ -1228,17 +1238,18 @@ export class HomeScene extends Phaser.Scene {
   private async cuddle(): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
-    // intro step 5: the cuddle was the task
-    if (this.tutStep === 4) {
-      this.tutStep = 5;
-      this.showTutStep();
-    }
     await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
     care(this.save, { love: 25 });
     this.pet.happy();
     this.refreshUI();
     await this.wait(340);
     this.busy = false;
+    // intro step 5: the cuddle was the task, and the tour waits for the
+    // sleeves to finish their wrap before it moves on
+    if (this.tutStep === 4) {
+      this.tutStep = 5;
+      this.showTutStep();
+    }
   }
 
   private goPark(): void {

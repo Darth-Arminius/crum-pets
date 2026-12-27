@@ -397,22 +397,27 @@ export class ParkScene extends Phaser.Scene {
     sfx.pant(3);
 
     this.carriedBall = null;
-    this.tweens.add({
-      targets: ball,
-      x: ball.x + 16,
-      y: ball.y + 6,
-      angle: 120,
-      duration: 240,
-      ease: 'Bounce.easeOut',
-      onComplete: () => {
-        this.tweens.add({
-          targets: ball,
-          alpha: 0,
-          delay: 800,
-          duration: 300,
-          onComplete: () => ball.destroy(),
-        });
-      },
+    // the tour only moves on once the ball has actually landed (the slow
+    // fade afterwards is just cleanup)
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: ball,
+        x: ball.x + 16,
+        y: ball.y + 6,
+        angle: 120,
+        duration: 240,
+        ease: 'Bounce.easeOut',
+        onComplete: () => {
+          this.tweens.add({
+            targets: ball,
+            alpha: 0,
+            delay: 800,
+            duration: 300,
+            onComplete: () => ball.destroy(),
+          });
+          resolve();
+        },
+      });
     });
 
     care(this.save, { play: 25, love: 5 });
@@ -628,11 +633,6 @@ export class ParkScene extends Phaser.Scene {
   private async cuddle(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    // intro step 10: the park cuddle was the task
-    if (this.tutStep === 9) {
-      this.tutStep = 10;
-      this.showTutStep();
-    }
     // the same cosy-sleeve cuddle as home, not a lonely boop
     await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
     care(this.save, { love: 25 });
@@ -640,6 +640,12 @@ export class ParkScene extends Phaser.Scene {
     this.refreshUI();
     await this.wait(340);
     this.busy = false;
+    // intro step 10: the park cuddle was the task, and the tour waits for
+    // the sleeves to finish their wrap before it moves on
+    if (this.tutStep === 9) {
+      this.tutStep = 10;
+      this.showTutStep();
+    }
   }
 
   private goHome(): void {
