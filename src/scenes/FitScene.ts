@@ -35,7 +35,10 @@ import { BREED_FITS } from '../v3/clothing-fits';
  *
  * A DOM panel (built in buildPanel) sits beside the canvas: click a dog,
  * nudge each slot 1px per click with the arrow buttons, then copy the whole
- * table from the textarea and hand it over.
+ * table from the textarea and hand it over. The pose buttons switch between
+ * idle and sleep, and the nudge buttons choose whether the arrows edit the
+ * idle fit or the breed's sleep offset, so sleep tuning can never disturb
+ * the idle positions.
  */
 
 /** One representative piece per slot; fits are per slot, so any piece works. */
@@ -77,6 +80,10 @@ export class FitScene extends Phaser.Scene {
   private panelBreed?: HTMLDivElement;
   private panelOut?: HTMLTextAreaElement;
   private panelValues: Partial<Record<Slot, HTMLSpanElement>> = {};
+  /** Which position the arrow buttons edit: idle fit or sleep offset. */
+  private nudgeMode: 'idle' | 'sleep' = 'idle';
+  private poseBtns: HTMLButtonElement[] = [];
+  private nudgeBtns: HTMLButtonElement[] = [];
 
   constructor() {
     super('Fit');
@@ -160,6 +167,44 @@ export class FitScene extends Phaser.Scene {
     panel.append(title, hint, this.panelBreed);
 
     const btnCss = 'font:11px monospace;padding:1px 6px;cursor:pointer;';
+
+    // pose switch: what the close-up (and grid) draws, idle or sleep
+    const poseRow = document.createElement('div');
+    poseRow.style.cssText = 'display:flex;align-items:center;gap:4px;margin-bottom:4px;';
+    const poseLabel = document.createElement('span');
+    poseLabel.textContent = 'pose';
+    poseLabel.style.cssText = 'width:44px;';
+    poseRow.appendChild(poseLabel);
+    for (const m of ['idle', 'sleep'] as const) {
+      const b = document.createElement('button');
+      b.textContent = m;
+      b.style.cssText = btnCss;
+      b.addEventListener('click', () => this.setMotion(m));
+      this.poseBtns.push(b);
+      poseRow.appendChild(b);
+    }
+    panel.appendChild(poseRow);
+
+    // nudge target: the arrows edit the idle fit or the sleep offset
+    const modeRow = document.createElement('div');
+    modeRow.style.cssText = 'display:flex;align-items:center;gap:4px;margin-bottom:6px;';
+    const modeLabel = document.createElement('span');
+    modeLabel.textContent = 'nudge';
+    modeLabel.style.cssText = 'width:44px;';
+    modeRow.appendChild(modeLabel);
+    for (const mode of ['idle', 'sleep'] as const) {
+      const b = document.createElement('button');
+      b.textContent = mode === 'idle' ? 'idle pos' : 'sleep offset';
+      b.style.cssText = btnCss;
+      b.dataset.mode = mode;
+      b.addEventListener('click', () => {
+        this.nudgeMode = mode;
+        this.updatePanel();
+      });
+      this.nudgeBtns.push(b);
+      modeRow.appendChild(b);
+    }
+    panel.appendChild(modeRow);
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:4px;margin-bottom:4px;';
@@ -212,24 +257,36 @@ export class FitScene extends Phaser.Scene {
   }
 
   /**
-   * Move one fit by a whole pixel. A breed missing an entry for the slot is
-   * seeded from the shared anchors first, so the first nudge starts from
-   * wherever the piece currently sits rather than jumping to zero.
+   * Move the selected position by a whole pixel. In idle mode this edits the
+   * breed's fit; in sleep mode it edits (or creates) the sleep offset, so
+   * idle fits are never touched by sleep tuning. A breed missing the target
+   * is seeded from wherever the piece currently sits, so the first nudge
+   * never makes it jump.
    */
   private nudge(breed: string, slot: Slot, dx: number, dy: number): void {
     if (!breed) return;
     const key = breedOf(breed);
     const row = (BREED_FITS[key] ??= {});
     let fit = row[slot];
+    const rigK = DOG_BODIES[`${key}-1`].h / 23;
     if (!fit) {
       const { anchor } = placementFor(itemById(PROBE_ITEMS[slot])!, true);
-      const rigK = DOG_BODIES[`${key}-1`].h / 23;
       fit = row[slot] = {
         pos: [Math.round(anchor[0] * rigK * 10) / 10, Math.round(anchor[1] * rigK * 10) / 10],
       };
     }
-    fit.pos[0] = Math.round((fit.pos[0] + dx) * 10) / 10;
-    fit.pos[1] = Math.round((fit.pos[1] + dy) * 10) / 10;
+    if (this.nudgeMode === 'sleep') {
+      if (!fit.sleep) {
+        // start from the global shift the sleep pose currently applies, so
+        // the first nudge only moves the piece, never re-seats it
+        fit.sleep = [0, Math.round((MOTION_SHIFT.sleep?.[slot] ?? 0) * rigK * 10) / 10];
+      }
+      fit.sleep[0] = Math.round((fit.sleep[0] + dx) * 10) / 10;
+      fit.sleep[1] = Math.round((fit.sleep[1] + dy) * 10) / 10;
+    } else {
+      fit.pos[0] = Math.round((fit.pos[0] + dx) * 10) / 10;
+      fit.pos[1] = Math.round((fit.pos[1] + dy) * 10) / 10;
+    }
     this.refresh();
     this.updatePanel();
   }
@@ -240,8 +297,10 @@ export class FitScene extends Phaser.Scene {
       const row = BREED_FITS[b];
       const part = (slot: Slot): string => {
         const f = row?.[slot];
-        const size = f?.size !== undefined ? ` size x${f.size}` : '';
-        return f ? `${slot} [${f.pos[0]},${f.pos[1]}]${size}` : `${slot} -`;
+        if (!f) return `${slot} -`;
+        const size = f.size !== undefined ? ` size x${f.size}` : '';
+        const sleep = f.sleep ? ` s[${f.sleep[0]},${f.sleep[1]}]` : '';
+        return `${slot} [${f.pos[0]},${f.pos[1]}]${size}${sleep}`;
       };
       return `${b}: ${part('hat')} ${part('jumper')} ${part('collar')}`;
     }).join('\n');
@@ -252,11 +311,25 @@ export class FitScene extends Phaser.Scene {
     if (!this.panel) return;
     const breed = this.focusBreed;
     this.panelBreed!.textContent = breed ? `dog: ${breed}` : 'no dog selected (click one)';
+    for (const b of this.poseBtns) {
+      const on = b.textContent === this.motion;
+      b.style.background = on ? '#8a5a30' : '';
+      b.style.color = on ? '#fff7ef' : '';
+    }
+    for (const b of this.nudgeBtns) {
+      const on = b.dataset.mode === this.nudgeMode;
+      b.style.background = on ? '#8a5a30' : '';
+      b.style.color = on ? '#fff7ef' : '';
+    }
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const span = this.panelValues[slot];
       if (!span) continue;
       const fit = breed ? BREED_FITS[breedOf(breed)]?.[slot] : undefined;
-      span.textContent = fit ? `[${fit.pos[0]}, ${fit.pos[1]}]` : 'shared';
+      if (this.nudgeMode === 'sleep') {
+        span.textContent = fit?.sleep ? `[${fit.sleep[0]}, ${fit.sleep[1]}]` : 'global';
+      } else {
+        span.textContent = fit ? `[${fit.pos[0]}, ${fit.pos[1]}]` : 'shared';
+      }
     }
     this.panelOut!.value = this.fitsText();
   }
@@ -426,7 +499,9 @@ export class FitScene extends Phaser.Scene {
         const fit = BREED_FITS[breedOf(this.focusBreed)]?.[slot];
         const pos = fit ? `[${fit.pos[0]}, ${fit.pos[1]}]` : 'shared anchors';
         const size = fit?.size !== undefined ? `  size x${fit.size}` : '';
-        return `${slot.padEnd(6)} ${pos}${size}`;
+        const sleep =
+          this.motion === 'sleep' && fit?.sleep ? `  sleep [${fit.sleep[0]}, ${fit.sleep[1]}]` : '';
+        return `${slot.padEnd(6)} ${pos}${size}${sleep}`;
       });
       this.readout.setText(lines.join('\n'));
     }
@@ -440,6 +515,22 @@ export class FitScene extends Phaser.Scene {
    */
   update(): void {
     this.refresh();
+  }
+
+  /** Switch the whole page between poses and re-dress everyone. */
+  private setMotion(m: string): void {
+    this.motion = m;
+    for (const cell of this.cells) {
+      cell.sprite.setTexture(`dog_${cell.dog}_${m}`);
+      cell.sprite.play(`dog_${cell.dog}_${m}`, true);
+    }
+    if (this.focusBreed && this.focusDog) {
+      const key = `dog_${this.focusBreed}-1_${m}`;
+      this.focusDog.setTexture(key);
+      this.focusDog.play(key, true);
+    }
+    this.refresh();
+    this.updatePanel();
   }
 
   /** Console API for live tuning; harmless outside the #fit page. */
@@ -471,19 +562,14 @@ export class FitScene extends Phaser.Scene {
         row[slot] = v;
         this.refresh();
       },
-      motion: (m: string): void => {
-        this.motion = m;
-        for (const cell of this.cells) {
-          cell.sprite.setTexture(`dog_${cell.dog}_${m}`);
-          cell.sprite.play(`dog_${cell.dog}_${m}`, true);
-        }
-        if (this.focusBreed && this.focusDog) {
-          const key = `dog_${this.focusBreed}-1_${m}`;
-          this.focusDog.setTexture(key);
-          this.focusDog.play(key, true);
-        }
+      setSleep: (breed: string, slot: Slot, dx: number, dy: number): void => {
+        const row = (BREED_FITS[breed] ??= {});
+        const fit = (row[slot] ??= { pos: [0, 0] });
+        fit.sleep = [dx, dy];
         this.refresh();
+        this.updatePanel();
       },
+      motion: (m: string): void => this.setMotion(m),
     };
     (window as unknown as Record<string, unknown>).__fit = api;
   }

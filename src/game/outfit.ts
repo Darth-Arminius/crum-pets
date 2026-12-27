@@ -99,9 +99,14 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
   // the pack art faces left and flips to walk right, so horizontal
   // offsets (and the piece itself) mirror with him
   const flip = o.flip ? -1 : 1;
-  const ox = fit ? fit.pos[0] * flip * sx : anchor[0] * flip * sx * rigK;
+  // a hand-fitted breed may carry its own sleep offset, which replaces the
+  // global shift for that pose entirely; idle fits stay untouched either way
+  const fitShift = animated && motion === 'sleep' ? fit?.sleep : undefined;
+  const ox = fit
+    ? (fit.pos[0] + (fitShift?.[0] ?? 0)) * flip * sx
+    : anchor[0] * flip * sx * rigK;
   const oy = fit
-    ? (fit.pos[1] + shift * rigK - bob) * sy
+    ? (fit.pos[1] + (fitShift ? fitShift[1] : shift * rigK) - bob) * sy
     : (anchor[1] + shift - bob / rigK) * sy * rigK;
   const sizeK = size * (fit?.size ?? 1);
   const rad = Phaser.Math.DegToRad(o.angleDeg);

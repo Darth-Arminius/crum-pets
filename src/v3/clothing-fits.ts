@@ -25,6 +25,13 @@ export interface BreedFit {
   pos: [number, number];
   /** Multiplier on the piece's own packSize, for breeds that need it (1). */
   size?: number;
+  /**
+   * Extra [dx, dy] applied on top of pos while the dog sleeps, in
+   * pack-frame pixels. Replaces the global sleep shift for this breed and
+   * slot; absent means the global shift still applies, so idle fits are
+   * never disturbed by sleep tuning.
+   */
+  sleep?: [number, number];
 }
 
 export const BREED_FITS: Record<string, Partial<Record<Slot, BreedFit>>> = {
