@@ -161,8 +161,9 @@ export class HomeScene extends Phaser.Scene {
     // a string of little flags across the top of the wall
     this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
     this.add.image(40, 58, 'window').setOrigin(0, 0).setScale(2);
-    // a little fern in a rose pot, tucked against the wall beneath the window
-    this.add.image(80, 224, 'fern').setOrigin(0.5, 1).setScale(2).setDepth(2);
+    // a little fern in a rose pot, perched on the chest of drawers so it soaks
+    // up the light from the window above
+    this.add.image(80, 176, 'fern').setOrigin(0.5, 1).setScale(1.5).setDepth(4);
     // framed heart — well right of the bond hearts, and it has a secret…
     this.frameImg = this.add
       .image(352, 72, 'frame')
@@ -181,12 +182,13 @@ export class HomeScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setScale(4)
       .setDepth(1);
-    // the chest of drawers — opens the wardrobe, tucked against the back wall
+    // the chest of drawers — opens the wardrobe, tucked under the window with
+    // the fern keeping it company on top
     ensureWardrobeTextures(this);
     this.chest = this.add
-      .image(262, 224, 'chest')
+      .image(80, 224, 'chest')
       .setOrigin(0.5, 1)
-      .setScale(2)
+      .setScale(2.5)
       .setDepth(3);
     this.chest.setInteractive({ useHandCursor: true });
     this.chest.on('pointerdown', () => {
