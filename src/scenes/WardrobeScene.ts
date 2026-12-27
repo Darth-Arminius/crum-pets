@@ -42,6 +42,12 @@ export class WardrobeScene extends Phaser.Scene {
   private tabs: { slot: Slot; text: Phaser.GameObjects.Text }[] = [];
   private gridLayer!: Phaser.GameObjects.Layer;
   private previews: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
+  // the preview dog and his equipped pieces, for the per-frame bob follow
+  private previewDog: Phaser.GameObjects.Sprite | undefined;
+  private previewItems: Partial<Record<Slot, WardrobeItem>> = {};
+  private previewAnimated = false;
+  private previewBreed = '';
+  private previewScale = PREV_SCALE;
 
   constructor() {
     super('Wardrobe');
@@ -67,6 +73,9 @@ export class WardrobeScene extends Phaser.Scene {
     this.slot = 'hat';
     this.tabs = [];
     this.previews = {};
+    this.previewDog = undefined;
+    this.previewItems = {};
+    this.previewAnimated = false;
 
     ensureAllTextures(this);
     ensureWardrobeTextures(this);
@@ -121,6 +130,10 @@ export class WardrobeScene extends Phaser.Scene {
         .setScale(dogScale(breed, PREV_SCALE / 4))
         .setDepth(5);
       sprite.play(dogIdleKey(breed), true);
+      this.previewDog = sprite;
+      this.previewAnimated = true;
+      this.previewBreed = breed;
+      this.previewScale = dogScale(breed, PREV_SCALE / 4);
     } else {
       const petTex = ensurePetTexture(this, save.coat);
       this.add
@@ -297,16 +310,19 @@ export class WardrobeScene extends Phaser.Scene {
   /** Re-dress the preview dog with the currently equipped pieces. */
   private refreshPreview(): void {
     const save = loadSave()!.save;
-    const animated = dogPackEnabled();
-    const breed = dogForSave(save.coat, save.dog);
-    const s = animated ? dogScale(breed, PREV_SCALE / 4) : PREV_SCALE;
+    const animated = this.previewAnimated;
+    const breed = this.previewBreed;
+    const s = this.previewScale;
+    this.previewItems = {};
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       this.previews[slot]?.destroy();
       delete this.previews[slot];
       const item = itemById(save.outfit[slot]);
       if (!item) continue;
+      this.previewItems[slot] = item;
       // the same placement maths the home rig uses, at the preview's own
-      // scale and a still idle pose, so what is fitted here is what is worn
+      // scale; update() glues each piece to the dog's live pose every frame
+      // so the clothes ride the idle bob instead of hovering still
       const p = outfitPlacement({
         breed: animated ? breed : '',
         item,
@@ -327,6 +343,38 @@ export class WardrobeScene extends Phaser.Scene {
         .setScale(p.scaleX, p.scaleY)
         .setVisible(p.visible)
         .setDepth(5 + layer[slot]);
+    }
+  }
+
+  /**
+   * Keep the preview clothes glued to the dog: the pack idle bakes a 1px
+   * rise into every other frame, and the piece offsets ride that bob
+   * (outfitPlacement's BOB table), exactly like the home rig and the #fit
+   * page preview do. Without this the pieces hang in the air while he
+   * breathes.
+   */
+  update(): void {
+    if (!this.previewDog) return;
+    const dog = this.previewDog;
+    const frameIndex = Number(dog.frame.name) || 0;
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      const img = this.previews[slot];
+      const item = this.previewItems[slot];
+      if (!img || !item) continue;
+      const p = outfitPlacement({
+        breed: this.previewBreed,
+        item,
+        animated: true,
+        motion: 'idle',
+        frameIndex,
+        dogX: dog.x,
+        dogY: dog.y,
+        sx: dog.scaleX,
+        sy: dog.scaleY,
+        angleDeg: dog.angle,
+        flip: dog.flipX,
+      });
+      img.setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setVisible(p.visible);
     }
   }
 }
