@@ -45,8 +45,11 @@ function isFilled(grid: SpriteGrid, x: number, y: number): boolean {
 }
 
 /**
- * Sticker-style treatment: pad the grid by 1px and wrap every sprite in an
- * outline character wherever a filled pixel has a filled neighbour (8-way).
+ * Sticker-style treatment: pad the grid by 1px and wrap the sprite in a thin
+ * 1px outline. Only orthogonal (4-way) neighbours count, so diagonal edges stay
+ * a clean single-pixel staircase instead of ballooning into a chunky 2px step
+ * the way an 8-way dilation would. This keeps clothing reading as a thin collar
+ * or hat that sits beside the dog's own hand-drawn one-pixel outline.
  */
 export function outlineGrid(grid: SpriteGrid, ch = 'O'): SpriteGrid {
   const h = grid.length;
@@ -58,13 +61,11 @@ export function outlineGrid(grid: SpriteGrid, ch = 'O'): SpriteGrid {
       if (isFilled(grid, x, y)) {
         row += grid[y][x];
       } else {
-        let near = false;
-        for (let dy = -1; dy <= 1 && !near; dy++) {
-          for (let dx = -1; dx <= 1 && !near; dx++) {
-            if (dx === 0 && dy === 0) continue;
-            if (isFilled(grid, x + dx, y + dy)) near = true;
-          }
-        }
+        const near =
+          isFilled(grid, x - 1, y) ||
+          isFilled(grid, x + 1, y) ||
+          isFilled(grid, x, y - 1) ||
+          isFilled(grid, x, y + 1);
         row += near ? ch : '.';
       }
     }
