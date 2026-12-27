@@ -140,47 +140,42 @@ const WALL: SpriteGrid = [
 ];
 
 /**
- * Floor tile 32x16: big warm tiles laid in a running bond with grout lines
- * and the odd sheen. Drawn at double scale in the rooms so the tiles read
- * large, the way the pack's playroom floor does.
+ * Floor tile 16x8: long thin floorboards in a staggered joint, with the odd
+ * sheen. Drawn at double scale in the rooms so the boards read long and
+ * low, planks rather than chunky bricks.
  */
 const FLOOR: SpriteGrid = [
-  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'LLLhLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'LLLLLLLSLLLLLLLLhLLLLLLSLLLLLLLL',
-  'LLLLLLLSLLLLLLLLLLLLLLLSLLLLLLLL',
-  'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLhLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'LLLLLLLLLLLLLLLSLLLLLLLLLLLLLLLS',
-  'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS',
+  'LLLLLLLLSLLLLLLL',
+  'LLLhLLLLSLLLLLLL',
+  'LLLLLLLLSLLLLLLL',
+  'SSSSSSSSSSSSSSSS',
+  'SLLLLLLLLLLLLLLL',
+  'SLLLLLLLhLLLLLLL',
+  'SLLLLLLLLLLLLLLL',
+  'SSSSSSSSSSSSSSSS',
 ];
 
-/** Window 24x16: warm wood frame, mint shutters, sun, cloud and hill view. */
+/**
+ * Window 20x16: just the window, a warm wood frame with a dark outline so
+ * it sits on the wall like the pack's furniture, sun, cloud and hill view.
+ */
 const WINDOW: SpriteGrid = [
-  'ssssjoooooooooooooojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjoykkkkkkkkkkoojssss',
-  'ssssjookkkkkWWkkkoojssss',
-  'ssssjookkkWWWWkkkoojssss',
-  'ssssjookkkkWWkkkkoojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjoooooooooooooojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjookkkkkkkkkkoojssss',
-  'ssssjoogGggggggGgoojssss',
-  'ssssjooggggggggggoojssss',
-  'ssssjoooooooooooooojssss',
-  'ssssjjjjjjjjjjjjjjjjssss',
+  'OOOOOOOOOOOOOOOOOOOO',
+  'OooooooooooooooooooO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OoykkkkkkkkkkkkkkkoO',
+  'OokkkkkWWWWkkkkkkkoO',
+  'OokkkkWWWWWWkkkkkkoO',
+  'OokkkkkWWWWkkkkkkkoO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OooooooooooooooooooO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OokkkkkkkkkkkkkkkkoO',
+  'OogGggggggggggGgggoO',
+  'OoggggggggggggggggoO',
+  'OOOOOOOOOOOOOOOOOOOO',
 ];
 
 /**

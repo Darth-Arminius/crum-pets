@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
+import { ensureHouseTextures, houseTexture } from '../game/house';
 import { bondProgress, loadSave, writeSave } from '../game/state';
 import {
   ensureWardrobeTextures,
@@ -84,11 +85,15 @@ export class WardrobeScene extends Phaser.Scene {
     ensureAllTextures(this);
     ensureWardrobeTextures(this);
 
-    // --- cosy backdrop ---
-    this.add.tileSprite(0, 0, 480, FLOOR_Y, 'wall').setOrigin(0, 0);
+    // --- cosy backdrop: the player's own house colours, same as Home ---
+    ensureHouseTextures(this);
+    const hh = loaded.save.house;
+    this.add
+      .tileSprite(0, 0, 480, FLOOR_Y, houseTexture('wall', hh.wall))
+      .setOrigin(0, 0);
     // double scale, same big tiles as the Home room
     this.add
-      .tileSprite(0, FLOOR_Y, 240, (320 - FLOOR_Y) / 2, 'floor')
+      .tileSprite(0, FLOOR_Y, 240, (320 - FLOOR_Y) / 2, houseTexture('floor', hh.floor))
       .setOrigin(0, 0)
       .setScale(2);
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);

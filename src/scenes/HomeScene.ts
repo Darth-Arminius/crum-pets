@@ -720,9 +720,13 @@ export class HomeScene extends Phaser.Scene {
       wrapWidth: 300,
       align: 'center',
     });
-    tx.y = 80 - tx.height / 2;
+    // during the tutorial the dialog card owns the top of the screen, so the
+    // toast drops below the card instead of covering the instructions
+    const cy =
+      this.tutCardBottom >= 0 ? this.tutCardBottom + 10 + (tx.height + 14) / 2 : 80;
+    tx.y = cy - tx.height / 2;
     const bg = this.add
-      .rectangle(240, 80, 320, tx.height + 14, 0xfff7ef, 0.97)
+      .rectangle(240, cy, 320, tx.height + 14, 0xfff7ef, 0.97)
       .setStrokeStyle(2, 0xc9a06a)
       .setDepth(70);
     tx.setDepth(71);
@@ -1050,6 +1054,8 @@ export class HomeScene extends Phaser.Scene {
   /** The full intro tour (-1 = not running). */
   private tutStep = -1;
   private tutObjs: Phaser.GameObjects.GameObject[] = [];
+  /** Where the tutorial card ends, so toasts can sit below it (-1 = none). */
+  private tutCardBottom = -1;
   private tutHighlight: {
     img: Phaser.GameObjects.Image;
     follow: boolean;
@@ -1077,6 +1083,7 @@ export class HomeScene extends Phaser.Scene {
     this.tutHighlight = null;
     for (const o of this.tutObjs) o.destroy();
     this.tutObjs = [];
+    this.tutCardBottom = -1;
   }
 
   private finishTutorial(): void {
@@ -1177,6 +1184,14 @@ export class HomeScene extends Phaser.Scene {
       })) {
         this.tutObjs.push(o);
       }
+      // Remember where the card ends so a toast can sit below it instead of
+      // covering the tutorial's instructions.
+      const card = this.tutObjs.find(
+        (o) =>
+          o.type === 'Rectangle' &&
+          (o as Phaser.GameObjects.Rectangle).width === 320,
+      ) as Phaser.GameObjects.Rectangle | undefined;
+      this.tutCardBottom = card ? card.y + card.height / 2 : -1;
     }
 
     // a pulsing icon over whatever the step asks for

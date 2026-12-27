@@ -157,6 +157,22 @@ export function fitCamera(scene: Phaser.Scene): void {
   cam.centerOn(VIEW_W / 2, VIEW_H / 2);
 }
 
+/**
+ * The room's furniture wears the same near-black sticker outline as the dog
+ * and the clothes, so everything in the scene shares one drawing style. The
+ * window is left out: its grid already carries a hand-drawn outline frame.
+ */
+const OUTLINED_FURNITURE = new Set([
+  'bed',
+  'bowl_food',
+  'bowl_food_empty',
+  'bowl_water',
+  'bowl_water_empty',
+  'chest',
+  'frame',
+  'plant',
+]);
+
 /** Register every base sprite texture (idempotent, global texture manager). */
 export function ensureAllTextures(scene: Phaser.Scene): void {
   for (const [key, grid] of Object.entries(SPRITES)) {
@@ -164,7 +180,8 @@ export function ensureAllTextures(scene: Phaser.Scene): void {
     // the dog's outline and per-item palette. Skip them here so this raw pass
     // does not win the idempotence race and flatten the outline away.
     if (key.endsWith('_pk')) continue;
-    addSprite(scene, key, grid, PALETTE);
+    const art = OUTLINED_FURNITURE.has(key) ? outlineGrid(grid) : grid;
+    addSprite(scene, key, art, PALETTE);
   }
   // dimmed copy of the heart for empty bond pips
   addSprite(scene, 'heart_empty', SPRITES.heart, { ...PALETTE, P: '#e3d9cf', H: '#f2ece6' });
