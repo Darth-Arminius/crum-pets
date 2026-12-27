@@ -1182,7 +1182,7 @@ export class HomeScene extends Phaser.Scene {
       case 'feed':
         return s < 2;
       case 'water':
-        return s < 4;
+        return s < 3;
       case 'wash':
         return s < 14;
       case 'play':
