@@ -61,6 +61,9 @@ export const PALETTE: Palette = {
   Y: '#f0b429', // deep yellow (moon icon)
   c: '#cf5f6c', // coral shade (bed rim, plant pot)
   A: '#9b7ede', // lavender (cuddle arms - the player's cosy sleeves)
+  a: '#c9b8f2', // lavender highlight (cuddle arm sleeve top)
+  l: '#7a5cb8', // lavender shade (cuddle arm sleeve underside)
+  z: '#e0c49c', // cream shade (cuddle arm hand)
   O: '#211b22', // near-black warm outline (pack-style clothing, dog eyes)
   x: '#a83e3e', // shade tone; per-item palette overrides set the real shade
   X: '#f2938f', // light coral (bowl rim, bed rim highlight)
@@ -586,15 +589,22 @@ const SPONGE: SpriteGrid = [
 ];
 
 /**
- * Cuddle arm 10x4: a lavender cosy sleeve (A) with a cream hand (m) at the
- * right end. Slides in from the screen edge to wrap around Crumpet. The
- * right-side arm is the same texture mirrored.
+ * Cuddle arm 20x8: a lavender cosy sleeve with a cream hand at the right
+ * end. The sleeve carries a light-lavender shine along the top and a
+ * deeper lavender shade hugging the underside, and the hand gets a white
+ * glint and a cream shade on its shaded side, so it sits with the rest of
+ * the shaded icon set. Slides in from the screen edge to wrap around
+ * Crumpet. The right-side arm is the same texture mirrored.
  */
 const ARM: SpriteGrid = [
-  '.AAAAAAmm.',
-  'AAAAAAAAmm',
-  'AAAAAAAAmm',
-  '.AAAAAAmm.',
+  '....aaaaaaaaaaaa....',
+  '...aaaaaaaaaaaaaa...',
+  '.AAAAAAAAAAAAAAWmmm.',
+  'AAAAAAAAAAAAAAAmmmmz',
+  'AAAAAAAAAAAAAAAmmmzz',
+  '.AAAAAAAAAAAAllmmmzz',
+  '..llllllllllllllll..',
+  '....llllllllllll....',
 ];
 
 /* ------------------------- wardrobe accessories ------------------------- */

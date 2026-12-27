@@ -845,8 +845,10 @@ export async function cuddleVisuals(
   // growth factor: 0.55 puppy → 1 adult, read off whichever rig is live
   const gs = pet.growth();
   const dogHalfW = pet.halfWidth();
-  const armScale = 4.2 * gs;
-  const armW = 10 * armScale;
+  // the 20x8 arm wears half the old 10x4 scale so the on-screen sleeve is
+  // unchanged
+  const armScale = 2.1 * gs;
+  const armW = 20 * armScale;
   const armY = py - 24 * gs;
 
   // eyes snuggly shut (the animated rig swaps to a wag instead of a
