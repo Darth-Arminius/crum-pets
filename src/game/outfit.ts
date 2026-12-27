@@ -109,14 +109,20 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
     ? (fit.pos[1] + (fitShift ? fitShift[1] : shift * rigK) - bob) * sy
     : (anchor[1] + shift - bob / rigK) * sy * rigK;
   const sizeK = size * (fit?.size ?? 1);
+  // a hand-fitted breed speaks pack-frame pixels everywhere, offsets and
+  // piece size alike, so the piece scales with the dog's own sprite scales
+  // alone (squash included); the legacy-anchor path still needs rigK to
+  // stretch old-dog sizes onto the bigger pack frame
+  const scaleKX = sx * (fit ? 1 : rigK) * sizeK;
+  const scaleKY = sy * (fit ? 1 : rigK) * sizeK;
   const rad = Phaser.Math.DegToRad(o.angleDeg);
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
   return {
     x: o.dogX + ox * cos - oy * sin,
     y: o.dogY + ox * sin + oy * cos,
-    scaleX: sx * rigK * sizeK,
-    scaleY: sy * rigK * sizeK,
+    scaleX: scaleKX,
+    scaleY: scaleKY,
     visible,
   };
 }
