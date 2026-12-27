@@ -31,6 +31,22 @@ export const NEED_META: Record<NeedKey, { label: string; color: number }> = {
   love: { label: 'Love', color: 0xf29ab2 },
 };
 
+/* ------------------------------ dirt ------------------------------ */
+/* Dirt runs the needs maths in reverse: higher is muddier, and the wash
+ * button rests when the bar is "full" of clean. One set of named
+ * constants, same per-hour shape as the needs decay. */
+
+/** The fly reminder appears from here on. */
+export const DIRT_VISIBLE = 55;
+/** Below this the wash button rests: no mud worth scrubbing. */
+export const DIRT_CLEAN = 5;
+/** The gentle home trickle: alive and adventuring, but not messy. */
+export const DIRT_HOME_PER_HOUR = 1;
+/** The park is mud country: the trickle runs ten times faster. */
+export const DIRT_PARK_PER_HOUR = 10;
+/** A park visit always leaves him at least this muddy, so a wash is owed. */
+export const DIRT_AFTER_PARK = 70;
+
 /** Accessories the pet is wearing (wardrobe scene). */
 export interface Outfit {
   hat: string | null;
@@ -244,15 +260,20 @@ export function writeSave(save: SaveData): void {
 }
 
 /** Gentle decay while the game is open. Can reach 0; nothing bad happens. */
-export function decayOnline(save: SaveData, dtMs: number): void {
+export function decayOnline(
+  save: SaveData,
+  dtMs: number,
+  dirtPerHour = DIRT_HOME_PER_HOUR
+): void {
   const hours = dtMs / 3_600_000;
   if (hours <= 0) return;
   const mult = decayMult(save);
   for (const k of NEED_ORDER) {
     save.needs[k] = clamp(save.needs[k] - ONLINE_PER_HOUR[k] * hours * mult, 0, 100);
   }
-  // slowly gets a bit muddy while alive and adventuring
-  save.dirt = clamp(save.dirt + hours * 3, 0, 100);
+  // slowly gets a bit muddy while alive and adventuring; the park passes a
+  // much faster rate
+  save.dirt = clamp(save.dirt + hours * dirtPerHour, 0, 100);
 }
 
 /** One care interaction: raises a need, earns bond XP, saves. */

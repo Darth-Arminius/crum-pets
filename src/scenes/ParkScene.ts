@@ -3,6 +3,8 @@ import { sfx } from '../game/audio';
 import { COATS } from '../pixelart/sprites';
 import {
   care,
+  DIRT_AFTER_PARK,
+  DIRT_PARK_PER_HOUR,
   decayOnline,
   growthScale,
   loadSave,
@@ -273,7 +275,7 @@ export class ParkScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.pet.update(time);
-    decayOnline(this.save, delta);
+    decayOnline(this.save, delta, DIRT_PARK_PER_HOUR);
 
     // the ball rides along at Crumpet's muzzle during a fetch: centred on
     // the face at mouth height, and shrunk a little so it reads as held in
@@ -646,6 +648,9 @@ export class ParkScene extends Phaser.Scene {
     if (this.tutStep === 12) {
       this.save.tutStep = 13;
     }
+    // the muddy goodbye: the park is mud country, so he always comes home
+    // visibly dirty and the wash is basically owed
+    this.save.dirt = Math.max(this.save.dirt, DIRT_AFTER_PARK);
     writeSave(this.save);
     sfx.click();
     this.scene.start('Transition', { to: 'Home' });

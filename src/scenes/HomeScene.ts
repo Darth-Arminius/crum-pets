@@ -6,6 +6,8 @@ import { ensureWardrobeTextures } from '../game/wardrobe';
 import { ensureHouseTextures, houseTexture } from '../game/house';
 import {
   care,
+  DIRT_CLEAN,
+  DIRT_VISIBLE,
   decayOnline,
   growthScale,
   loadSave,
@@ -621,7 +623,7 @@ export class HomeScene extends Phaser.Scene {
       this.bubble.setVisible(false);
     }
 
-    const dirty = this.save.dirt > 55;
+    const dirty = this.save.dirt > DIRT_VISIBLE;
     if (dirty && !this.fly) {
       this.fly = this.add.image(0, 0, 'icon_fly').setScale(3).setDepth(30);
     } else if (!dirty && this.fly) {
@@ -817,7 +819,7 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     const wasBusy = this.busy;
-    this.save.dirt = Math.min(100, this.save.dirt + 2);
+    this.save.dirt = Math.min(100, this.save.dirt + 1);
     void this.meal(
       this.foodBowl,
       'bowl_food',
@@ -860,7 +862,7 @@ export class HomeScene extends Phaser.Scene {
 
   private wash(): void {
     if (this.busy || this.scrubMode) return;
-    if (this.save.dirt < 5) {
+    if (this.save.dirt < DIRT_CLEAN) {
       // A clean dog needs no scrub, just a quick polish. The button rests
       // while there is no mud (see washBlocked), so this path only runs for
       // the tutorial's wash step, and it earns no bond for polishing.
@@ -935,7 +937,7 @@ export class HomeScene extends Phaser.Scene {
   private async play(): Promise<void> {
     if (this.busy || this.scrubMode) return;
     this.busy = true;
-    this.save.dirt = Math.min(100, this.save.dirt + 8);
+    this.save.dirt = Math.min(100, this.save.dirt + 4);
     sfx.play();
 
     // flick the ball off toward a random spot…
@@ -1130,7 +1132,7 @@ export class HomeScene extends Phaser.Scene {
    */
   private washBlocked(): boolean {
     if (this.tutBlocked('wash')) return true;
-    return this.save.dirt < 5 && this.tutStep !== 13;
+    return this.save.dirt < DIRT_CLEAN && this.tutStep !== 13;
   }
 
   /**
