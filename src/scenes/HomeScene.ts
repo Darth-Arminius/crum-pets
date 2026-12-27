@@ -934,7 +934,13 @@ export class HomeScene extends Phaser.Scene {
   private wipeAndAdopt(): void {
     this.saveWiped = true;
     deleteSave();
-    this.scene.start('Adoption', {});
+    // Restart the whole page rather than switch scenes: with the save gone
+    // the boot lands on the adoption screen, and every texture, timer and
+    // listener starts fresh. A mid-session switch would stream the entire
+    // dog pack in on top of the live home scene, leaving the old scene's
+    // frame lingering; the reload cannot. The save panel's load handler
+    // uses the same trick for the same reason.
+    window.setTimeout(() => window.location.reload(), 350);
   }
 
   private toastObjs: Phaser.GameObjects.GameObject[] = [];
