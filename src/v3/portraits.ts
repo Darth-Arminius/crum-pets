@@ -59,7 +59,8 @@ export function portraitPop(
   if (scene.textures.exists('heart')) {
     // the heart sits at the portrait's shoulder; the plus is a white cross
     // on a rose pad, drawn in the same chunky style as the pixel icons
-    c.add(scene.add.image(26, 12, 'heart').setScale(1.5));
+    // the 16x16 heart at 0.75 keeps the old shoulder-badge footprint
+    c.add(scene.add.image(26, 12, 'heart').setScale(0.75));
     c.add(scene.add.rectangle(40, 4, 12, 12, 0xb05a6a));
     c.add(scene.add.rectangle(40, 4, 8, 3, 0xfff6ec));
     c.add(scene.add.rectangle(40, 4, 3, 8, 0xfff6ec));

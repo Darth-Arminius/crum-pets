@@ -192,8 +192,8 @@ export class StylePreviewScene extends Phaser.Scene {
     c.add(this.add.rectangle(50, 108, 28, 6, 0xb05a6a).setOrigin(0, 0.5));
     // Bond hearts, same textures as BondHearts.
     for (let i = 0; i < 5; i++) {
-      c.add(this.add.image(24 + i * 16, 136, 'heart_empty').setScale(1.5));
-      if (i < 3) c.add(this.add.image(24 + i * 16, 136, 'heart').setScale(1.5));
+      c.add(this.add.image(24 + i * 16, 136, 'heart_empty').setScale(0.75));
+      if (i < 3) c.add(this.add.image(24 + i * 16, 136, 'heart').setScale(0.75));
     }
     c.add(this.caption(10, 156, 'Rect buttons, drawn bars,'));
     c.add(this.caption(10, 166, '16x16 pixel icons.'));
@@ -277,7 +277,7 @@ export class StylePreviewScene extends Phaser.Scene {
     playFx('pk_fx_mint_heart_hop', 30, 162);
     playFx('pk_fx_mint_sparkle', 108, 162);
     c.add(this.add.image(180, 162, 'icon_sparkle').setScale(2));
-    c.add(this.add.image(216, 162, 'heart').setScale(2));
+    c.add(this.add.image(216, 162, 'heart').setScale(1));
     c.add(this.caption(168, 186, 'sparkle'));
     c.add(this.caption(208, 186, 'heart'));
     c.add(this.caption(10, 216, '64 effects across four palettes; rose matches our accent.'));

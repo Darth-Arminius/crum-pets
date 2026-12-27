@@ -250,7 +250,7 @@ export class HomeScene extends Phaser.Scene {
       .setVisible(false);
     this.hintPet = this.add
       .image(0, 0, 'heart')
-      .setScale(2)
+      .setScale(1)
       .setDepth(30)
       .setVisible(false);
     const hover = (
@@ -375,7 +375,7 @@ export class HomeScene extends Phaser.Scene {
     // need reminder bubble + dirt fly (positioned every frame)
     this.bubble = this.add
       .image(0, 0, 'heart')
-      .setScale(2)
+      .setScale(1)
       .setOrigin(0.5)
       .setDepth(30)
       .setVisible(false);
@@ -496,9 +496,9 @@ export class HomeScene extends Phaser.Scene {
 
     const dream = this.add
       .image(BED_X + 34, BED_Y - 70, dreamTex[0])
-      // the 16x16 icons sit at native scale; the little hearts and the
-      // flower still wear their 2x
-      .setScale(dreamTex[0] === 'heart' || dreamTex[0] === 'flower' ? 2 : 1)
+      // everything in the dream is 16x16 at native scale except the flower,
+      // which is still a small 8x8 sprite
+      .setScale(dreamTex[0] === 'flower' ? 2 : 1)
       .setAlpha(0)
       .setDepth(30);
     const dreamTimer = this.time.addEvent({
@@ -508,11 +508,7 @@ export class HomeScene extends Phaser.Scene {
         dreamIdx = (dreamIdx + 1) % dreamTex.length;
         dream
           .setTexture(dreamTex[dreamIdx])
-          .setScale(
-            dreamTex[dreamIdx] === 'heart' || dreamTex[dreamIdx] === 'flower'
-              ? 2
-              : 1,
-          )
+          .setScale(dreamTex[dreamIdx] === 'flower' ? 2 : 1)
           .setAlpha(0.95)
           .setY(BED_Y - 70);
         this.tweens.add({
@@ -633,11 +629,8 @@ export class HomeScene extends Phaser.Scene {
     const low = lowestNeed(this.save.needs);
     if (low) {
       const tex = NEED_ICONS[low.key];
-      // the 16x16 icons and the ball sit at 1x; the little hearts keep 2x
-      this.bubble
-        .setTexture(tex)
-        .setScale(tex === 'heart' || tex === 'heart_yellow' ? 2 : 1)
-        .setVisible(true);
+      // every need icon is 16x16 now, so they all sit at native scale
+      this.bubble.setTexture(tex).setScale(1).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
@@ -1240,7 +1233,7 @@ export class HomeScene extends Phaser.Scene {
     > = {
       2: { tex: 'icon_feed', x: 64, y: 230, follow: false, scale: 1 },
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
-      4: { tex: 'heart', x: 0, y: 0, follow: true },
+      4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       6: { tex: 'ball', x: 240, y: 272, follow: false, scale: 1 },
       7: { tex: 'icon_tree', x: 305, y: 272, follow: false, scale: 1 },
       13: { tex: 'icon_wash', x: 175, y: 272, follow: false, scale: 1 },

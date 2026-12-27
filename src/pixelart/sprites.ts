@@ -30,6 +30,7 @@ export const PALETTE: Palette = {
   T: '#e86a8a', // tongue
   P: '#f29ab2', // pink (cheeks, hearts)
   H: '#ffd3e0', // heart highlight
+  C: '#d97a94', // heart shade (variants override this per heart colour)
   W: '#ffffff', // white (clouds, eye sparkle)
 
   w: '#fde8d7', // wall - soft peach
@@ -117,14 +118,28 @@ const DOG_WAG: SpriteGrid = [
   '.....BmmmBBBBmmmB.....',
 ];
 
-/** Little pink heart with a shine pixel, for petting. 8x6 */
+/**
+ * Little pink heart 16x16 for petting and the bond row: pale-pink shine
+ * down the upper left, a deeper rose shade hugging the right and the tip,
+ * so it sits with the rest of the shaded icon set.
+ */
 const HEART: SpriteGrid = [
-  '.PP..PP.',
-  'PHPPPPPP',
-  'PPPPPPPP',
-  '.PPPPPP.',
-  '..PPPP..',
-  '...PP...',
+  '................',
+  '...PPP....PPP...',
+  '..PHHPPPPPPPCC..',
+  '.HHPPPPPPPPPPCC.',
+  '.HPPPPPPPPPPCCC.',
+  '.PPPPPPPPPPPCCC.',
+  '..PPPPPPPPPCCC..',
+  '...PPPPPPPCCC...',
+  '....PPPPPCCC....',
+  '.....PPPCCC.....',
+  '......PPCC......',
+  '.......PC.......',
+  '................',
+  '................',
+  '................',
+  '................',
 ];
 
 /** Wall tile 16x16: soft vertical panelling stripes, like the pack's room. */

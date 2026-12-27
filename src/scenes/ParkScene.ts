@@ -64,6 +64,7 @@ export class ParkScene extends Phaser.Scene {
   private bubble!: Phaser.GameObjects.Image;
   private hintFriend!: Phaser.GameObjects.Image;
   private hintPlay!: Phaser.GameObjects.Image;
+  private hintPet!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
   private friends: {
@@ -192,9 +193,11 @@ export class ParkScene extends Phaser.Scene {
       });
     });
 
-    // hover hints: a heart over the visiting dog, a bone over the playmates
-    this.hintFriend = this.add.image(188, 116, 'heart_yellow').setScale(2).setDepth(30).setVisible(false);
+    // hover hints: a heart over the visiting dog and over Crumpet himself,
+    // a bone over the playmates
+    this.hintFriend = this.add.image(188, 116, 'heart_yellow').setScale(1).setDepth(30).setVisible(false);
     this.hintPlay = this.add.image(0, 0, 'icon_bone').setScale(1).setDepth(30).setVisible(false);
+    this.hintPet = this.add.image(0, 0, 'heart').setScale(1).setDepth(30).setVisible(false);
     const hover = (img: Phaser.GameObjects.Image, hint: Phaser.GameObjects.Image, hx: number, hy: number) => {
       img.on('pointerover', () => {
         hint.setPosition(hx, hy).setVisible(true);
@@ -220,6 +223,9 @@ export class ParkScene extends Phaser.Scene {
     if (usePack) this.pet.setFacing(1);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
+    // same cue as home: a heart pops over him while the pointer rests on him
+    this.pet.img.on('pointerover', () => this.hintPet.setVisible(true));
+    this.pet.img.on('pointerout', () => this.hintPet.setVisible(false));
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
@@ -234,10 +240,11 @@ export class ParkScene extends Phaser.Scene {
     this.hearts = new BondHearts(this, 240, 46, () => this.bondUp());
     // mute toggle: right end of the need-bar row, vertically centred on it
     const touch = window.matchMedia('(pointer: coarse)').matches;
-    new MuteToggle(this, 477, 13, touch ? 2.6 : 2);
+    // same footprint as home: the 16x16 icon at 1x, or 1.3x on touch screens
+    new MuteToggle(this, 477, 13, touch ? 1.3 : 1);
     this.bubble = this.add
       .image(0, 0, 'heart')
-      .setScale(2)
+      .setScale(1)
       .setOrigin(0.5)
       .setDepth(30)
       .setVisible(false);
@@ -305,6 +312,10 @@ export class ParkScene extends Phaser.Scene {
     }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
+    // the cuddle hint rides along with him while the pointer rests on him
+    if (this.hintPet.visible) {
+      this.hintPet.setPosition(this.pet.img.x + 52, this.pet.img.y - 64);
+    }
     // the tutorial's cuddle highlight follows him too
     if (this.tutHighlight?.follow) {
       this.tutHighlight.img.setPosition(this.pet.img.x + 52, this.pet.img.y - 64);
@@ -335,7 +346,7 @@ export class ParkScene extends Phaser.Scene {
     if (low) {
       const tex = NEED_ICONS[low.key];
       // the ball is a 16x16 grid: it halved so it sits with the 8x8 icons
-      this.bubble.setTexture(tex).setScale(tex === 'ball' ? 1 : 2).setVisible(true);
+      this.bubble.setTexture(tex).setScale(1).setVisible(true);
     } else {
       this.bubble.setVisible(false);
     }
@@ -708,8 +719,8 @@ export class ParkScene extends Phaser.Scene {
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
       8: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
-      9: { tex: 'heart', x: 0, y: 0, follow: true },
-      10: { tex: 'heart_yellow', x: 188, y: 116, follow: false },
+      9: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
+      10: { tex: 'heart_yellow', x: 188, y: 116, follow: false, scale: 1 },
       11: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
       12: { tex: 'icon_house', x: 279, y: 272, follow: false, scale: 1 },
     };

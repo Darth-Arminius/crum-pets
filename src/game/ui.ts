@@ -184,9 +184,9 @@ export function ensureAllTextures(scene: Phaser.Scene): void {
     addSprite(scene, key, art, PALETTE);
   }
   // dimmed copy of the heart for empty bond pips
-  addSprite(scene, 'heart_empty', SPRITES.heart, { ...PALETTE, P: '#e3d9cf', H: '#f2ece6' });
+  addSprite(scene, 'heart_empty', SPRITES.heart, { ...PALETTE, P: '#e3d9cf', H: '#f2ece6', C: '#c9bcae' });
   // golden heart: the social need and the park's Friends button
-  addSprite(scene, 'heart_yellow', SPRITES.heart, { ...PALETTE, P: '#f0b429', H: '#ffe9a8' });
+  addSprite(scene, 'heart_yellow', SPRITES.heart, { ...PALETTE, P: '#f0b429', H: '#ffe9a8', C: '#c98d1b' });
 }
 
 /** The player's dachshund in the chosen coat, with its sticker outline. */
@@ -266,11 +266,9 @@ export class NeedBars extends Phaser.GameObjects.Container {
       const icon = scene.add
         .image(bx + 6, 4, NEED_ICONS[k])
         .setOrigin(0.5)
-        // the 16x16 icons (and the 16x16 ball) are halved so they match the
-        // old 8x8 footprint; the little hearts stay native-sized
-        .setScale(
-          NEED_ICONS[k].startsWith('icon_') || NEED_ICONS[k] === 'ball' ? 0.5 : 1,
-        );
+        // every need icon is a 16x16 grid now, halved to keep the old
+        // 8x8-at-2x footprint
+        .setScale(0.5);
       const bg = scene.add
         .rectangle(bx + 15, 1, BAR_W, BAR_H, 0x000000, 0.18)
         .setOrigin(0, 0)
@@ -315,8 +313,9 @@ export class BondHearts extends Phaser.GameObjects.Container {
     this.onLevelUp = onLevelUp;
     for (let i = 0; i < MAX_LEVEL; i++) {
       const bx = (i - (MAX_LEVEL - 1) / 2) * 14;
-      const base = scene.add.image(bx, 0, 'heart_empty').setScale(1.5).setOrigin(0.5);
-      const fill = scene.add.image(bx, 0, 'heart').setScale(1.5).setOrigin(0.5).setVisible(false);
+      // the 16x16 heart wears 0.75 to keep the old 8x6-at-1.5 footprint
+      const base = scene.add.image(bx, 0, 'heart_empty').setScale(0.75).setOrigin(0.5);
+      const fill = scene.add.image(bx, 0, 'heart').setScale(0.75).setOrigin(0.5).setVisible(false);
       this.fills.push(fill);
       this.add([base, fill]);
     }
@@ -329,10 +328,10 @@ export class BondHearts extends Phaser.GameObjects.Container {
     this.fills.forEach((fill, i) => {
       const lvl = i + 1;
       if (lvl <= bp.level) {
-        fill.setVisible(true).setCrop(0, 0, 8, 6);
+        fill.setVisible(true).setCrop(0, 0, 16, 16);
       } else if (lvl === bp.level + 1 && bp.frac > 0) {
-        const h = Math.max(1, Math.round(6 * bp.frac));
-        fill.setVisible(true).setCrop(0, 6 - h, 8, h);
+        const h = Math.max(1, Math.round(16 * bp.frac));
+        fill.setVisible(true).setCrop(0, 16 - h, 16, h);
       } else {
         fill.setVisible(false);
       }
@@ -759,7 +758,8 @@ export class PetController {
     for (let i = 0; i < n; i++) {
       const heart = this.scene.add
         .image(this.baseX + Phaser.Math.Between(-26, 26), this.baseY - 60 - i * 10, tex)
-        .setScale(3)
+        // the 16x16 heart at 1.5 keeps the old 8x6-at-3 size
+        .setScale(1.5)
         .setDepth(30)
         .setAlpha(0);
       this.scene.tweens.add({
