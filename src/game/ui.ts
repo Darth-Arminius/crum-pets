@@ -347,6 +347,15 @@ export interface PetRigOpts {
   breed?: string;
 }
 
+/**
+ * Per-motion anchor nudges in old-dog pixels. The pack poses move the body
+ * (the sleep loaf tucks the head down and flattens the back), so the clothes
+ * slide with the pose instead of floating above it.
+ */
+const MOTION_SHIFT: Record<string, Partial<Record<'hat' | 'jumper' | 'collar', number>>> = {
+  sleep: { hat: 8.6, jumper: 2.9, collar: 3.6 },
+};
+
 export class PetController {
   readonly img: Phaser.GameObjects.Image;
   private readonly scene: Phaser.Scene;
@@ -364,6 +373,8 @@ export class PetController {
   private faceHint = 0;
   private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
   private wiggling = false; // happy head-bounce during cuddles
+  /** Current pack motion, for pose-aware clothing anchors. */
+  private motion = 'idle';
   private lastDust = 0;
   /** Wardrobe overlays (hat/jumper/collar), re-anchored every frame. */
   private outfit: Outfit = { hat: null, jumper: null, collar: null };
@@ -413,6 +424,7 @@ export class PetController {
   /** Switch motion (animated rigs only); one-shots replay from frame 0. */
   setMotion(motion: string): void {
     if (!this.animated) return;
+    this.motion = motion;
     const key = `dog_${this.breed}_${motion}`;
     const current = (this.img as Phaser.GameObjects.Sprite).anims.currentAnim?.key;
     if (current !== key) (this.img as Phaser.GameObjects.Sprite).play(key, true);
@@ -567,8 +579,11 @@ export class PetController {
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
       const { anchor, size } = placementFor(item, this.animated);
+      // poses move the body (the sleep loaf tucks the head and flattens the
+      // back), so the clothes slide down with him instead of floating
+      const shift = this.animated ? (MOTION_SHIFT[this.motion]?.[slot] ?? 0) : 0;
       const ox = anchor[0] * flip * sx * rigK;
-      const oy = anchor[1] * sy * rigK;
+      const oy = (anchor[1] + shift) * sy * rigK;
       img
         .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
         .setScale(sx * rigK * size, sy * rigK * size)

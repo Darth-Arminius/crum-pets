@@ -55,6 +55,8 @@ export const PALETTE: Palette = {
   Y: '#f0b429', // deep yellow (moon icon)
   c: '#cf5f6c', // coral shade (bed rim, plant pot)
   A: '#9b7ede', // lavender (cuddle arms - the player's cosy sleeves)
+  O: '#211b22', // near-black warm outline (pack-style clothing, dog eyes)
+  x: '#a83e3e', // shade tone; per-item palette overrides set the real shade
 };
 
 /**
@@ -541,19 +543,19 @@ const ACC_BOWTIE: SpriteGrid = [
 /* ----------------- pack-style (side-on) wardrobe shapes ------------------ */
 /*
  * The Ultimate-pack dog is drawn side-on, so the worn pieces get their own
- * silhouettes: jumpers are torso barrels rather than front-facing squares,
- * and collars are a short neck band with the tag dangling under the throat.
- * Every pack piece is wrapped in the dog's own outline colour at register
- * time (see game/wardrobe.ts), which is what stitches them into the pack's
- * art style. Hats and the bow tie read fine from the side and reuse the
- * grids above.
+ * silhouettes and shading: jumpers are torso barrels that wrap over the
+ * back, collars are a neck band seen from the side with the tag dangling
+ * under the throat, and every piece carries a darker shade row (x) plus the
+ * pack's near-black outline, applied at register time via outlineGrid so the
+ * clothes sit in the same art family as the dogs. Hats and the bow tie read
+ * fine from the side and keep their front-view silhouettes, shaded the same
+ * way.
  */
 
-/** Side-on jumper: rounded torso barrel with two cream stripes. 16x11 */
+/** Side-on jumper: torso barrel over the back, cream stripes, shaded belly. 16x15 */
 export const ACC_JUMPER_RED_PK: SpriteGrid = [
   '...FFFFFFFFFF...',
   '..FFFFFFFFFFFF..',
-  '..FFFFFFFFFFFF..',
   '..WWWWWWWWWWWW..',
   '..FFFFFFFFFFFF..',
   '..FFFFFFFFFFFF..',
@@ -561,10 +563,15 @@ export const ACC_JUMPER_RED_PK: SpriteGrid = [
   '..FFFFFFFFFFFF..',
   '..FFFFFFFFFFFF..',
   '..FFFFFFFFFFFF..',
-  '...FFFFFFFFFF...',
+  '..FFFFFFFFFFFF..',
+  '..FFFFFFFFFFFF..',
+  '..xxxxxxxxxxxx..',
+  '..xxxxxxxxxxxx..',
+  '..xxxxxxxxxxxx..',
+  '...xxxxxxxxxx...',
 ];
 
-/** Side-on Christmas jumper: forest barrel with holly-red dots. 16x11 */
+/** Side-on Christmas jumper: forest barrel, holly dots, shaded belly. 16x15 */
 export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
   '...gggggggggg...',
   '..gggggggggggg..',
@@ -576,21 +583,83 @@ export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
   '..gggggggggggg..',
   '..gggFggFggggg..',
   '..gggggggggggg..',
-  '...gggggggggg...',
+  '..gggggggggggg..',
+  '..xxxxxxxxxxxx..',
+  '..xxxxxxxxxxxx..',
+  '..xxxxxxxxxxxx..',
+  '...xxxxxxxxxx...',
 ];
 
-/** Side-on collar: a neck band with the tag dangling under the throat. 6x3 */
+/** Side-on collar: a neck band seen edge-on, tag dangling under the throat. 3x9 */
 export const ACC_COLLAR_RED_PK: SpriteGrid = [
-  'FFFFFF',
-  '.yy...',
-  '.yy...',
+  'FFF',
+  'FFF',
+  'FFF',
+  'FFx',
+  'FFx',
+  'FFx',
+  'FFx',
+  '.y.',
+  '.y.',
 ];
 
-/** Side-on blue collar: same band, white bone tag. 6x3 */
+/** Side-on blue collar: same band, white bone tag. 3x9 */
 export const ACC_COLLAR_BLUE_PK: SpriteGrid = [
-  'uuuuuu',
-  '.WW...',
-  '.WW...',
+  'uuu',
+  'uuu',
+  'uuu',
+  'uux',
+  'uux',
+  'uux',
+  'uux',
+  '.W.',
+  '.W.',
+];
+
+/** Side-on Santa hat: cone with shaded underside, trim and pompom. 10x5 */
+export const ACC_SANTA_PK: SpriteGrid = [
+  '....WW....',
+  '...FFFF...',
+  '..FFFFFF..',
+  '.FFxxxxFF.',
+  'WWWWWWWWWW',
+];
+
+/** Side-on beanie: lavender crown, shaded under the band, cream trim. 10x5 */
+export const ACC_BEANIE_PK: SpriteGrid = [
+  '....mm....',
+  '...AAAA...',
+  '..AAAAAA..',
+  '.AAxxxxAA.',
+  'mmmmmmmmmm',
+];
+
+/** Side-on party hat: sunny cone with sprinkles and shaded side. 9x7 */
+export const ACC_PARTY_PK: SpriteGrid = [
+  '....P....',
+  '...yyy...',
+  '..yyyyy..',
+  '..yKyyy..',
+  '.yyyxyyy.',
+  '.yyyyyKy.',
+  'yyyyyyyyy',
+];
+
+/** Side-on flower crown: blossoms on a leafy vine with shaded underside. 12x4 */
+export const ACC_CROWN_PK: SpriteGrid = [
+  '..P...y...P.',
+  '.PPP.yyy.PPP',
+  'gggggggggggg',
+  'xxggxxggxxgg',
+];
+
+/** Side-on sun hat: straw dome with shaded side, coral ribbon, brim. 10x5 */
+export const ACC_SUNHAT_PK: SpriteGrid = [
+  '...yyyy...',
+  '..yyyyyy..',
+  '.yyyxxyyy.',
+  '.FFFFFFFF.',
+  'hhhhhhhhhh',
 ];
 
 /** Chest of drawers 10x12: three knobs, opens the wardrobe. */
@@ -932,6 +1001,11 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_jumper_xmas_pk: ACC_JUMPER_XMAS_PK,
   acc_collar_red_pk: ACC_COLLAR_RED_PK,
   acc_collar_blue_pk: ACC_COLLAR_BLUE_PK,
+  acc_santa_pk: ACC_SANTA_PK,
+  acc_beanie_pk: ACC_BEANIE_PK,
+  acc_party_pk: ACC_PARTY_PK,
+  acc_crown_pk: ACC_CROWN_PK,
+  acc_sunhat_pk: ACC_SUNHAT_PK,
   chest: CHEST,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,
