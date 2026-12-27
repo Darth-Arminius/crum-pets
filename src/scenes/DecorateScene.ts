@@ -69,6 +69,7 @@ export class DecorateScene extends Phaser.Scene {
     this.add.image(80, 224, 'chest').setOrigin(0.5, 1).setScale(2.5).setDepth(3);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(2).setDepth(2);
     this.add.image(440, 208, 'door').setOrigin(0.5, 1).setScale(3).setDepth(2);
+    this.add.image(340, 290, 'pull_toy').setScale(2).setDepth(4);
 
     uiText(this, 240, 14, 'Decorate', {
       fontFamily: 'monospace',
@@ -171,7 +172,9 @@ export class DecorateScene extends Phaser.Scene {
       () => {
         writeSave(loadSave()!.save);
         sfx.click();
-        this.scene.start('Home');
+        // explicit empty data clears any arrival flag left over from a
+        // previous start (Phaser keeps the last data otherwise)
+        this.scene.start('Home', {});
       }
     ).setDepth(60);
 

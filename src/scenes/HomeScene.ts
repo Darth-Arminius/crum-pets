@@ -58,6 +58,16 @@ const PET_HOME_X = 200;
 const PET_HOME_Y = 270;
 const BED_X = 396; // bed centre
 const BED_Y = 258; // feet level — nestled into the bed, not floating over it
+// the wooden duck waits on the floor just left of the bed, and is the play
+// action made flesh: click it and Crumpet comes over to fetch it
+const DUCK_X = 340;
+const DUCK_Y = 290;
+// where Crumpet parks himself in front of the door before going out
+const DOOR_X = 440;
+const DOOR_WALK_Y = 232;
+// and in front of the chest of drawers before the wardrobe opens
+const CHEST_WALK_X = 128;
+const CHEST_WALK_Y = 244;
 /** World-pixels of scrubbing motion needed for a full wash. */
 const SCRUB_PX = 260;
 /** A need at or above this reads as "already looked after". */
@@ -82,14 +92,15 @@ export class HomeScene extends Phaser.Scene {
   private hintWater!: Phaser.GameObjects.Image;
   private hintBed!: Phaser.GameObjects.Image;
   private hintDoor!: Phaser.GameObjects.Image;
+  private hintDuck!: Phaser.GameObjects.Image;
   private hintShirt!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Image | null = null;
   private saveBtn!: Phaser.GameObjects.Image;
   private decorBtn!: Phaser.GameObjects.Image;
   private washBtn!: Phaser.GameObjects.Container;
-  private playBtn!: Phaser.GameObjects.Container;
   private treatBtn!: Phaser.GameObjects.Container;
+  private duckImg!: Phaser.GameObjects.Image;
   private busy = false;
   private uiAccum = 0;
   // press-and-hold scrub washing
@@ -126,6 +137,18 @@ export class HomeScene extends Phaser.Scene {
     // the pack's effect strips and the dog's portrait ride along
     preloadPackFx(this);
     preloadPortraits(this, dogs, ['happy']);
+  }
+
+  /**
+   * How Crumpet arrives in the room: through the door from the park, or
+   * from the chest after the wardrobe. Set from the scene data on every
+   * start, and cleared by any start that passes its own (empty) data,
+   * because Phaser keeps the last data when a start passes none.
+   */
+  private arrive: 'none' | 'door' | 'chest' = 'none';
+
+  init(data?: { fromDoor?: boolean; fromChest?: boolean }): void {
+    this.arrive = data?.fromDoor ? 'door' : data?.fromChest ? 'chest' : 'none';
   }
 
   create(): void {
@@ -192,12 +215,20 @@ export class HomeScene extends Phaser.Scene {
       .setScale(3)
       .setDepth(2);
     this.doorImg.setInteractive({ useHandCursor: true });
-    this.doorImg.on('pointerdown', () => this.goPark());
+    this.doorImg.on('pointerdown', () => this.goDoor());
     this.bedImg = this.add
       .image(396, 272, 'bed')
       .setOrigin(0.5, 1)
       .setScale(2)
       .setDepth(2);
+    // the wooden duck lives in the room now, parked on the floor to the
+    // left of the bed: it is the play action, no button required
+    this.duckImg = this.add
+      .image(DUCK_X, DUCK_Y, 'pull_toy')
+      .setScale(2)
+      .setDepth(4);
+    this.duckImg.setInteractive({ useHandCursor: true });
+    this.duckImg.on('pointerdown', () => this.play());
     this.add
       .image(PET_HOME_X, 276, houseTexture('rug', hh.rug))
       .setOrigin(0.5, 0.5)
@@ -214,9 +245,15 @@ export class HomeScene extends Phaser.Scene {
     this.chest.setInteractive({ useHandCursor: true });
     this.chest.on('pointerdown', () => {
       if (this.busy || this.scrubMode) return;
-      writeSave(this.save);
-      sfx.click();
-      this.scene.start('Wardrobe');
+      // Crumpet trots over to the chest first, so opening the wardrobe
+      // reads as him fetching the clothes, not a menu popping up
+      void (async () => {
+        this.busy = true;
+        await this.pet.walkTo(CHEST_WALK_X, CHEST_WALK_Y, 800);
+        writeSave(this.save);
+        sfx.click();
+        this.scene.start('Wardrobe');
+      })();
     });
     // Bowls start empty; Feed/Water fill them and Crumpet comes over.
     this.foodBowl = this.add
@@ -268,6 +305,13 @@ export class HomeScene extends Phaser.Scene {
       .setScale(1)
       .setDepth(30)
       .setVisible(false);
+    // the duck pops the ball over its head on hover, the game's little
+    // promise of play, the same one the old Play button carried
+    this.hintDuck = this.add
+      .image(DUCK_X, DUCK_Y - 26, 'ball')
+      .setScale(1)
+      .setDepth(30)
+      .setVisible(false);
     // the chest opens the wardrobe: a rose t-shirt pops over it on hover,
     // tucked beside the chest so the fern on top never blocks it
     this.hintShirt = this.add
@@ -291,18 +335,36 @@ export class HomeScene extends Phaser.Scene {
     hover(this.waterBowl, this.hintWater);
     hover(this.bedImg, this.hintBed);
     hover(this.doorImg, this.hintDoor);
+    hover(this.duckImg, this.hintDuck);
     hover(this.chest, this.hintShirt);
 
     // --- Crumpet! ---
+    // arrivals: coming back from the park he starts at the door, and back
+    // from the wardrobe at the chest, then trots to his corner, so both
+    // trips bookend with a little walk
+    const start =
+      this.arrive === 'door'
+        ? { x: DOOR_X, y: DOOR_WALK_Y }
+        : this.arrive === 'chest'
+          ? { x: CHEST_WALK_X, y: CHEST_WALK_Y }
+          : { x: PET_HOME_X, y: PET_HOME_Y };
     this.pet = new PetController(
       this,
-      PET_HOME_X,
-      PET_HOME_Y,
+      start.x,
+      start.y,
       petTex,
       usePack ? dogScale(breed, growthScale(this.save)) : 4 * growthScale(this.save),
       { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save.outfit);
+    if (this.arrive !== 'none') {
+      this.busy = true;
+      void this.pet
+        .walkTo(PET_HOME_X, PET_HOME_Y, 1200)
+        .then(() => {
+          this.busy = false;
+        });
+    }
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => {
       if (!this.scrubMode) this.cuddle();
@@ -410,18 +472,17 @@ export class HomeScene extends Phaser.Scene {
 
     // --- action buttons ---
     // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
-    // himself), and so does the park: the door on the right wall. These
-    // three stay as buttons, centred in their spot on the floor.
+    // himself), and so do the park (the door on the right wall) and play
+    // (the wooden duck by the bed). Only Wash and Treat stay as buttons,
+    // re-centred as a pair.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
-      [{ texture: 'pull_toy', scale: 1.5 }, 'Play', () => this.play()],
       [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      const btn = makeButton(this, 143 + i * 65, 300, 62, 32, icon, label, fn);
+      const btn = makeButton(this, 208 + i * 65, 300, 62, 32, icon, label, fn);
       if (i === 0) this.washBtn = btn;
-      if (i === 1) this.playBtn = btn;
-      if (i === 2) this.treatBtn = btn;
+      if (i === 1) this.treatBtn = btn;
     });
 
     // --- persistence ---
@@ -1022,22 +1083,19 @@ export class HomeScene extends Phaser.Scene {
     this.save.dirt = Math.min(100, this.save.dirt + 4);
     sfx.play();
 
-    // the wooden duck appears on its string just ahead of his nose…
-    const dir = this.pet.x > 240 ? -1 : 1;
-    const toyY = Phaser.Math.Clamp(
-      PET_HOME_Y + Phaser.Math.Between(-4, 8),
-      FLOOR_Y + 30,
-      290
-    );
-    // the trot plays out in front of the bowls (depth 6): the dog and his
-    // clothes go to 8/9-11, the duck to 8, and the string to 12 so it stays
-    // visible over his jaws. Feeding keeps the old tucked-behind layering.
+    // the duck waits by the bed. Crumpet trots over from his corner, hooks
+    // the string in his jaws… and they are off.
+    const duck = this.duckImg;
+    const toyY = duck.y;
+    // the trot plays out across the room (depth 6): the dog and his clothes
+    // go to 8/9-11, the duck to 8, and the string to 12 so it stays visible
+    // over his jaws. Feeding keeps the old tucked-behind layering.
     this.pet.setDepth(8);
-    const toy = this.add
-      .image(this.pet.x + dir * 26, toyY - 10, 'pull_toy')
-      .setScale(2)
-      .setDepth(8);
-    this.pullToy = toy;
+    duck.setDepth(8);
+    // he comes at the duck from the left, so the pull heads for the open
+    // floor instead of the wall
+    await this.pet.walkTo(DUCK_X - 32, toyY + 4, 900);
+    this.pullToy = duck;
     this.pullString = this.add
       .line(0, 0, 0, 0, 0, 0, 0x8a5a3b)
       // above the dog and his clothes, so the string reads as coming from
@@ -1046,16 +1104,16 @@ export class HomeScene extends Phaser.Scene {
       .setLineWidth(1);
 
     await this.wait(340);
-    // …he hooks the string, gives a pleased yip, and off they go: out to
-    // one end of the room, then back the other way, before winding down
+    // …a pleased yip, then off they go: out to one end of the room, then
+    // back the other way, before winding down
     this.toyHooked = true;
     const outX = Phaser.Math.Clamp(
-      this.pet.x + dir * Phaser.Math.Between(110, 160),
+      this.pet.x - Phaser.Math.Between(110, 160),
       44,
       436
     );
     const backX = Phaser.Math.Clamp(
-      this.pet.x - dir * Phaser.Math.Between(90, 140),
+      this.pet.x + Phaser.Math.Between(90, 140),
       44,
       436
     );
@@ -1066,33 +1124,44 @@ export class HomeScene extends Phaser.Scene {
     sfx.pant(3); // winded but delighted
     this.pet.happy();
 
-    // let the string go: the duck rocks to a stop, then tidies itself away.
-    // All of this happens before the walk home, so nothing is left hovering
+    // let the string go: it goes slack and fades, the duck rocks to a stop,
+    // and then the duck trundles home to its spot by the bed on its own.
+    // All of this happens before his walk home, so nothing is left hovering
     // in mid air while he trots back to his corner.
     this.toyHooked = false;
     const str = this.pullString;
     this.pullToy = null;
     this.pullString = null;
     this.tweens.add({
-      targets: toy,
+      targets: duck,
       angle: 0,
       duration: 300,
       ease: 'Sine.easeOut',
     });
-    await this.wait(550);
     this.tweens.add({
-      targets: [toy, str],
+      targets: str,
       alpha: 0,
       duration: 250,
-      onComplete: () => {
-        toy.destroy();
-        str?.destroy();
-      },
+      onComplete: () => str?.destroy(),
     });
+    await this.wait(350);
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: duck,
+        x: DUCK_X,
+        y: DUCK_Y,
+        duration: 600,
+        ease: 'Sine.easeInOut',
+        onComplete: () => resolve(),
+      });
+    });
+    duck.setFlipX(false);
+    duck.setAngle(0);
 
     // and a trot back to his cosy corner, where the whole game ends
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 950);
     this.pet.setDepth(5); // back to his default layer, bowls in front
+    duck.setDepth(4);
 
     care(this.save, { play: 25, love: 5 });
     this.pet.hearts(2);
@@ -1253,7 +1322,7 @@ export class HomeScene extends Phaser.Scene {
 
   private applyTutGating(): void {
     this.setGate(this.washBtn, this.washBlocked());
-    this.setGate(this.playBtn, this.tutBlocked('play'));
+    this.setGate(this.duckImg, this.tutBlocked('play'));
     this.setGate(this.treatBtn, this.treatBlocked());
     this.setGate(this.doorImg, this.tutBlocked('park'));
     this.setGate(this.bedImg, this.tutBlocked('bed'));
@@ -1296,8 +1365,8 @@ export class HomeScene extends Phaser.Scene {
     }
 
     // a pulsing icon over whatever the step asks for. The button-row icons
-    // sit over the three-button centres (143, 208, 273) at y 300, and the
-    // park step points at the door instead of a button
+    // sit over the two-button centres (208, 273) at y 300, the park step
+    // points at the door, and the play step points at the duck by the bed
     const targets: Record<
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
@@ -1306,9 +1375,9 @@ export class HomeScene extends Phaser.Scene {
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       5: { tex: 'icon_treat', x: 273, y: 272, follow: false, scale: 1 },
-      7: { tex: 'pull_toy', x: 208, y: 272, follow: false, scale: 1 },
+      7: { tex: 'pull_toy', x: DUCK_X, y: DUCK_Y - 26, follow: false, scale: 1 },
       8: { tex: 'icon_tree', x: 440, y: 150, follow: false, scale: 1 },
-      14: { tex: 'icon_wash', x: 143, y: 272, follow: false, scale: 1 },
+      14: { tex: 'icon_wash', x: 208, y: 272, follow: false, scale: 1 },
       15: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
     };
     const t = targets[step];
@@ -1336,6 +1405,19 @@ export class HomeScene extends Phaser.Scene {
       this.tutStep = 5;
       this.showTutStep();
     }
+  }
+
+  /**
+   * The door is the park button, but clicking it is not a menu press:
+   * Crumpet trots over and stands in front of it first, so going out
+   * reads as an event in the room rather than a scene change.
+   */
+  private async goDoor(): Promise<void> {
+    if (this.busy || this.scrubMode) return;
+    this.busy = true;
+    await this.pet.walkTo(DOOR_X, DOOR_WALK_Y, 1000);
+    this.busy = false;
+    this.goPark();
   }
 
   private goPark(): void {

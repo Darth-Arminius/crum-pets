@@ -199,7 +199,9 @@ export class WardrobeScene extends Phaser.Scene {
       () => {
         writeSave(loadSave()!.save);
         sfx.click();
-        this.scene.start('Home');
+        // explicit data: Phaser keeps a scene's last data when a start
+        // passes none, so this must say "no door arrival" out loud
+        this.scene.start('Home', { fromChest: true });
       }
     );
 

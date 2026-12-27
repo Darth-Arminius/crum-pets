@@ -83,7 +83,7 @@ export class AdoptionScene extends Phaser.Scene {
   create(): void {
     // Already have a pet? Skip straight home.
     if (loadSave()) {
-      this.scene.start('Home');
+      this.scene.start('Home', {});
       return;
     }
 
@@ -368,7 +368,7 @@ export class AdoptionScene extends Phaser.Scene {
     fxBurst(this, 'heart-hop', 240, 170, { count: 4, spread: 140, scale: 2.5, depth: 60 });
     this.time.delayedCall(1500, () => {
       if (this.nameInput) this.nameInput.blur();
-      this.scene.start('Home');
+      this.scene.start('Home', {});
     });
   }
 }

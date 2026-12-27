@@ -87,9 +87,11 @@ export class TransitionScene extends Phaser.Scene {
     );
     this.pet.setOutfit(save.outfit);
     sfx.bark();
+    // homecoming: the walk finishes, and Crumpet steps in through the
+    // door rather than popping into his corner
     void this.pet.walkTo(goingRight ? 510 : -30, y, 1700).then(() => {
       writeSave(save);
-      this.scene.start(this.dest);
+      this.scene.start(this.dest, this.dest === 'Home' ? { fromDoor: true } : undefined);
     });
 
     fitCamera(this);
