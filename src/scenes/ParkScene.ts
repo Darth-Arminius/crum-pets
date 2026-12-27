@@ -284,18 +284,21 @@ export class ParkScene extends Phaser.Scene {
     // it lives in the world now: resting on the grass a little right of his
     // usual spot, clickable to start a game. At the end of a fetch it comes
     // back to rest here again, ready for the next round.
-    this.ball = this.add.image(BALL_X, BALL_Y, 'ball').setScale(1).setDepth(4);
-    // a padded frame-local hit box: the ball is only 16px, and a target a
-    // touch bigger than it reads far better, on mouse and on glass
+    // a touch smaller than the old 16px: the ball read huge cradled in the
+    // small breeds' jaws, so it now rests at three-quarters size
+    this.ball = this.add.image(BALL_X, BALL_Y, 'ball').setScale(0.75).setDepth(4);
+    // a padded frame-local hit box keeps the tap target comfortable even
+    // though the ball itself is small; the rect scales with the image, so it
+    // stays a generous ~33px on screen for mouse and glass alike
     this.ball.setInteractive({
       useHandCursor: true,
-      hitArea: new Phaser.Geom.Rectangle(-10, -10, 36, 36),
+      hitArea: new Phaser.Geom.Rectangle(-14, -14, 44, 44),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
     });
     this.ball.on('pointerdown', () => void this.fetch());
     // the same hover promise as everywhere else: a little ball bobbing over
     // it while the pointer rests on it, a touch smaller than the ball itself
-    this.hintBall = this.add.image(0, 0, 'ball').setScale(0.65).setDepth(30).setVisible(false);
+    this.hintBall = this.add.image(0, 0, 'ball').setScale(0.5).setDepth(30).setVisible(false);
     hover(this.ball, this.hintBall, BALL_X, BALL_Y - 22);
 
     // --- Crumpet! ---
