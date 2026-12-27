@@ -446,7 +446,7 @@ export class HomeScene extends Phaser.Scene {
 
   private async sleep(): Promise<void> {
     if (this.busy || this.scrubMode) return;
-    if (this.needResting('sleep', 14)) {
+    if (this.needResting('sleep', 15)) {
       this.showToast('{name} isn’t sleepy right now');
       return;
     }
@@ -585,9 +585,9 @@ export class HomeScene extends Phaser.Scene {
     this.pet.happy();
     this.refreshUI();
     await this.pet.walkTo(PET_HOME_X, PET_HOME_Y, 800);
-    // intro step 15: the nap was the last care task to learn
-    if (this.tutStep === 14) {
-      this.tutStep = 15;
+    // intro step 16: the nap was the last care task to learn
+    if (this.tutStep === 15) {
+      this.tutStep = 16;
       this.showTutStep();
     }
     this.busy = false;
@@ -685,9 +685,10 @@ export class HomeScene extends Phaser.Scene {
     // the wash button dims and sleeps once the mud is gone, and wakes again
     // as soon as there is something to scrub
     this.setGate(this.washBtn, this.washBlocked());
-    // the treat stays locked and dim until the intro is done and enough
-    // care actions have landed since the last one
-    this.setGate(this.treatBtn, !this.save.tutorialDone || !treatReady(this.save));
+    // the treat stays locked and dim until the intro's treat step or,
+    // once the tour is done, enough care actions have landed since the
+    // last one
+    this.setGate(this.treatBtn, this.treatBlocked());
   }
 
   /**
@@ -934,8 +935,8 @@ export class HomeScene extends Phaser.Scene {
       this.pet.sparkles(4);
       this.pet.happy();
       this.refreshUI();
-      if (this.tutStep === 13) {
-        this.tutStep = 14;
+      if (this.tutStep === 14) {
+        this.tutStep = 15;
         this.showTutStep();
       }
       return;
@@ -964,9 +965,9 @@ export class HomeScene extends Phaser.Scene {
     this.endScrub();
     this.showToast('{name} is squeaky clean!');
     this.refreshUI();
-    // intro step 14: a proper scrub was the task
-    if (this.tutStep === 13) {
-      this.tutStep = 14;
+    // intro step 15: a proper scrub was the task
+    if (this.tutStep === 14) {
+      this.tutStep = 15;
       this.showTutStep();
     }
   }
@@ -1080,9 +1081,9 @@ export class HomeScene extends Phaser.Scene {
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
-    // intro step 7: a game with the pull toy was the task
-    if (this.tutStep === 6) {
-      this.tutStep = 7;
+    // intro step 8: a game with the pull toy was the task
+    if (this.tutStep === 7) {
+      this.tutStep = 8;
       this.showTutStep();
     }
   }
@@ -1090,16 +1091,33 @@ export class HomeScene extends Phaser.Scene {
   /**
    * A treat, earned not handed out: the button only wakes after enough
    * care actions, and the moment itself lives in the shared giveTreat so
-   * home and park play it the same way.
+   * home and park play it the same way. The tutorial's treat step (5) is
+   * the one intro moment where the button wakes early, right after the
+   * three care actions have naturally landed.
    */
   private async treat(): Promise<void> {
     if (this.busy || this.scrubMode) return;
-    if (!this.save.tutorialDone || !treatReady(this.save)) return;
+    if (this.treatBlocked()) return;
     this.busy = true;
     await giveTreat(this, this.pet, this.save);
     this.refreshUI();
     await this.wait(300);
     this.busy = false;
+    // intro step 6: the treat was the task
+    if (this.tutStep === 5) {
+      this.tutStep = 6;
+      this.showTutStep();
+    }
+  }
+
+  /**
+   * When the Treat button may be clicked: outside the intro it is the
+   * usual earned gate (enough care actions since the last treat); during
+   * the intro it wakes only for the treat step itself.
+   */
+  private treatBlocked(): boolean {
+    if (this.save.tutorialDone) return !treatReady(this.save);
+    return this.tutStep !== 5;
   }
 
   private petTexKey!: string;
@@ -1152,8 +1170,8 @@ export class HomeScene extends Phaser.Scene {
 
   /**
    * While the tour runs, everything it hasn't reached yet stays dimmed and
-   * unclickable: no skipping ahead to the park before step 8, no washing
-   * before step 14. Mute and save stay live throughout.
+   * unclickable: no skipping ahead to the park before step 9, no washing
+   * before step 15. Mute and save stay live throughout.
    */
   private tutBlocked(
     what: 'feed' | 'water' | 'wash' | 'play' | 'park' | 'bed' | 'side',
@@ -1164,15 +1182,15 @@ export class HomeScene extends Phaser.Scene {
       case 'feed':
         return s < 2;
       case 'water':
-        return s < 3;
+        return s < 4;
       case 'wash':
-        return s < 13;
-      case 'play':
-        return s < 6;
-      case 'park':
-        return s < 7 || (s >= PARK_STEP_FROM && s <= PARK_STEP_TO);
-      case 'bed':
         return s < 14;
+      case 'play':
+        return s < 7;
+      case 'park':
+        return s < 8 || (s >= PARK_STEP_FROM && s <= PARK_STEP_TO);
+      case 'bed':
+        return s < 15;
       case 'side':
         return true;
     }
@@ -1199,7 +1217,7 @@ export class HomeScene extends Phaser.Scene {
    */
   private washBlocked(): boolean {
     if (this.tutBlocked('wash')) return true;
-    return this.save.dirt < DIRT_CLEAN && this.tutStep !== 13;
+    return this.save.dirt < DIRT_CLEAN && this.tutStep !== 14;
   }
 
   /**
@@ -1219,6 +1237,7 @@ export class HomeScene extends Phaser.Scene {
   private applyTutGating(): void {
     this.setGate(this.washBtn, this.washBlocked());
     this.setGate(this.playBtn, this.tutBlocked('play'));
+    this.setGate(this.treatBtn, this.treatBlocked());
     this.setGate(this.parkBtn, this.tutBlocked('park'));
     this.setGate(this.bedImg, this.tutBlocked('bed'));
     this.setGate(this.chest, this.tutBlocked('side'));
@@ -1259,7 +1278,8 @@ export class HomeScene extends Phaser.Scene {
       this.tutCardBottom = card ? card.y + card.height / 2 : -1;
     }
 
-    // a pulsing icon over whatever the step asks for
+    // a pulsing icon over whatever the step asks for. The button-row icons
+    // sit over the new four-button centres (143, 208, 273, 338) at y 300
     const targets: Record<
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
@@ -1267,10 +1287,11 @@ export class HomeScene extends Phaser.Scene {
       2: { tex: 'icon_feed', x: 64, y: 230, follow: false, scale: 1 },
       3: { tex: 'icon_water', x: 116, y: 236, follow: false, scale: 1 },
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
-      6: { tex: 'pull_toy', x: 240, y: 272, follow: false, scale: 1 },
-      7: { tex: 'icon_tree', x: 305, y: 272, follow: false, scale: 1 },
-      13: { tex: 'icon_wash', x: 175, y: 272, follow: false, scale: 1 },
-      14: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
+      5: { tex: 'icon_treat', x: 273, y: 272, follow: false, scale: 1 },
+      7: { tex: 'pull_toy', x: 208, y: 272, follow: false, scale: 1 },
+      8: { tex: 'icon_tree', x: 338, y: 272, follow: false, scale: 1 },
+      14: { tex: 'icon_wash', x: 143, y: 272, follow: false, scale: 1 },
+      15: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);
@@ -1301,9 +1322,9 @@ export class HomeScene extends Phaser.Scene {
 
   private goPark(): void {
     if (this.busy || this.scrubMode) return;
-    // intro step 8: the park leg begins in ParkScene
-    if (this.tutStep === 7) {
-      this.save.tutStep = 8;
+    // intro step 9: the park leg begins in ParkScene
+    if (this.tutStep === 8) {
+      this.save.tutStep = 9;
       writeSave(this.save);
     }
     writeSave(this.save);

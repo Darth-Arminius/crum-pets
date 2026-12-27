@@ -514,9 +514,9 @@ export class ParkScene extends Phaser.Scene {
     this.busy = false;
     // back at his spot after the carry: face the field again
     if (dogPackEnabled()) this.pet.setFacing(1);
-    // intro step 9: fetch was the task
-    if (this.tutStep === 8) {
-      this.tutStep = 9;
+    // intro step 10: fetch was the task
+    if (this.tutStep === 9) {
+      this.tutStep = 10;
       this.showTutStep();
     }
   }
@@ -577,9 +577,9 @@ export class ParkScene extends Phaser.Scene {
     // back at his spot: face the field again, not the way he came
     if (usePack) this.pet.setFacing(1);
     this.busy = false;
-    // intro step 11: saying hello was the task
-    if (this.tutStep === 10) {
-      this.tutStep = 11;
+    // intro step 12: saying hello was the task
+    if (this.tutStep === 11) {
+      this.tutStep = 12;
       this.showTutStep();
     }
   }
@@ -711,9 +711,9 @@ export class ParkScene extends Phaser.Scene {
     this.pet.happy();
     this.refreshUI();
     this.busy = false;
-    // intro step 12: the chase was the task
-    if (this.tutStep === 11) {
-      this.tutStep = 12;
+    // intro step 13: the chase was the task
+    if (this.tutStep === 12) {
+      this.tutStep = 13;
       this.showTutStep();
     }
   }
@@ -728,10 +728,10 @@ export class ParkScene extends Phaser.Scene {
     this.refreshUI();
     await this.wait(340);
     this.busy = false;
-    // intro step 10: the park cuddle was the task, and the tour waits for
+    // intro step 11: the park cuddle was the task, and the tour waits for
     // the sleeves to finish their wrap before it moves on
-    if (this.tutStep === 9) {
-      this.tutStep = 10;
+    if (this.tutStep === 10) {
+      this.tutStep = 11;
       this.showTutStep();
     }
   }
@@ -753,9 +753,9 @@ export class ParkScene extends Phaser.Scene {
 
   private goHome(): void {
     if (this.busy) return;
-    // intro step 13: the tour continues back home
-    if (this.tutStep === 12) {
-      this.save.tutStep = 13;
+    // intro step 14: the tour continues back home
+    if (this.tutStep === 13) {
+      this.save.tutStep = 14;
     }
     // the muddy goodbye: the park is mud country, so he always comes home
     // visibly dirty and the wash is basically owed
@@ -784,10 +784,10 @@ export class ParkScene extends Phaser.Scene {
     this.applyTutGate();
   }
 
-  /** The Home button stays dimmed and unclickable until step 12 asks for it. */
+  /** The Home button stays dimmed and unclickable until step 13 asks for it. */
   private applyTutGate(): void {
     const blocked =
-      !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= 11;
+      !this.save.tutorialDone && this.tutStep >= PARK_STEP_FROM && this.tutStep <= 12;
     this.homeBtn.setAlpha(blocked ? 0.45 : 1);
     if (blocked) this.homeBtn.disableInteractive();
     else this.homeBtn.setInteractive({ useHandCursor: true });
@@ -810,11 +810,11 @@ export class ParkScene extends Phaser.Scene {
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
     > = {
-      8: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
-      9: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
-      10: { tex: 'heart_yellow', x: 188, y: 116, follow: false, scale: 1 },
-      11: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
-      12: { tex: 'icon_house', x: 279, y: 272, follow: false, scale: 1 },
+      9: { tex: 'ball', x: 201, y: 272, follow: false, scale: 1 },
+      10: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
+      11: { tex: 'heart_yellow', x: 188, y: 116, follow: false, scale: 1 },
+      12: { tex: 'icon_bone', x: 262, y: 128, follow: false, scale: 1 },
+      13: { tex: 'icon_house', x: 279, y: 272, follow: false, scale: 1 },
     };
     const t = targets[step];
     if (t) this.tutHighlight = addTutHighlight(this, t);

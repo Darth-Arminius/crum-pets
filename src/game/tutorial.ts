@@ -3,10 +3,11 @@ import { sfx } from './audio';
 import { uiText, uiTextRich, type RichPart } from './ui';
 
 /**
- * The first-time intro: sixteen steps that walk a new player through every
- * corner of the game, from the need bars to a chase in the park and back.
- * Steps live in save.tutStep so the tour can survive scene switches (home
- * to park and home again); steps 8-12 happen in the park, the rest at home.
+ * The first-time intro: seventeen steps that walk a new player through
+ * every corner of the game, from the need bars to a chase in the park and
+ * back. Steps live in save.tutStep so the tour can survive scene switches
+ * (home to park and home again); steps 9-13 happen in the park, the rest
+ * at home.
  */
 
 /** The pet's name is painted in this rose accent inside tutorial text. */
@@ -47,6 +48,11 @@ export const TUT_STEPS: TutStepDef[] = [
   {
     title: '',
     body: 'Now that {name} is all full up, time for cuddles! Click {name} for a cuddle.',
+    mode: 'action',
+  },
+  {
+    title: '',
+    body: "{name} is such a good doggy! Let's give {name} a little treat for being so good. Click on the Treat button.",
     mode: 'action',
   },
   {
@@ -109,8 +115,8 @@ export const TUT_STEPS: TutStepDef[] = [
 ];
 
 /** Steps that live in the park scene (the tour crosses over and back). */
-export const PARK_STEP_FROM = 8;
-export const PARK_STEP_TO = 12;
+export const PARK_STEP_FROM = 9;
+export const PARK_STEP_TO = 13;
 
 /** Split a body string on {name} into coloured parts for uiTextRich. */
 export function nameParts(body: string, name: string): RichPart[] {
