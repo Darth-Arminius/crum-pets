@@ -13,7 +13,7 @@ import {
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
-import { fxBurst, preloadPackFx } from '../v3/packfx';
+import { ensurePackFxAnims, fxBurst, preloadPackFx } from '../v3/packfx';
 import { preloadPortraits, portraitKey } from '../v3/portraits';
 
 const INK = '#5a4032';
@@ -89,6 +89,8 @@ export class AdoptionScene extends Phaser.Scene {
 
     ensureAllTextures(this);
     ensureDogAnims(this, [...ALL_DOG_IDS], ['idle']);
+    // the goodbye bursts need the effect strips sliced into anims
+    ensurePackFxAnims(this);
     this.add.rectangle(0, 0, 480, 320, 0xf7e8f0).setOrigin(0, 0).setDepth(-10);
 
     uiText(this, 240, 20, 'A new friend awaits!', {

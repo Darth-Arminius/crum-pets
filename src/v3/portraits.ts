@@ -40,7 +40,8 @@ export function preloadPortraits(
 }
 
 /**
- * A portrait pops in over (x, y), holds for a beat, then drifts away. Used
+ * A portrait pops in over (x, y), holds for a beat, then drifts away, with
+ * a little heart-and-plus badge tucked beside it: you just hearted up. Used
  * for the bond level-up moment; a no-op when the texture is not loaded.
  */
 export function portraitPop(
@@ -52,14 +53,24 @@ export function portraitPop(
 ): void {
   const key = portraitKey(dogId, mood);
   if (!scene.textures.exists(key)) return;
-  const p = scene.add.image(x, y, key).setScale(0).setDepth(35);
-  scene.tweens.add({ targets: p, scale: 1.5, duration: 240, ease: 'Back.easeOut' });
+  // a container so the badge pops and drifts in step with the portrait
+  const c = scene.add.container(x, y).setDepth(35).setScale(0);
+  c.add(scene.add.image(0, 0, key));
+  if (scene.textures.exists('heart')) {
+    // the heart sits at the portrait's shoulder; the plus is a white cross
+    // on a rose pad, drawn in the same chunky style as the pixel icons
+    c.add(scene.add.image(26, 12, 'heart').setScale(1.5));
+    c.add(scene.add.rectangle(40, 4, 12, 12, 0xb05a6a));
+    c.add(scene.add.rectangle(40, 4, 8, 3, 0xfff6ec));
+    c.add(scene.add.rectangle(40, 4, 3, 8, 0xfff6ec));
+  }
+  scene.tweens.add({ targets: c, scale: 1.15, duration: 240, ease: 'Back.easeOut' });
   scene.tweens.add({
-    targets: p,
+    targets: c,
     alpha: 0,
     y: y - 18,
     duration: 420,
     delay: 1000,
-    onComplete: () => p.destroy(),
+    onComplete: () => c.destroy(),
   });
 }

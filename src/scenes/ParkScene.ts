@@ -320,8 +320,8 @@ export class ParkScene extends Phaser.Scene {
     const x = this.pet.img.x;
     const y = this.pet.img.y;
     fxBurst(this, 'heart-hop', x, y - 56, { count: 3, spread: 32 });
-    fxBurst(this, 'confetti', x, y - 66, { count: 2, spread: 44 });
-    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 60);
+    fxBurst(this, 'confetti', x, y - 70, { count: 2, spread: 44 });
+    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 82);
     sfx.love();
   }
 

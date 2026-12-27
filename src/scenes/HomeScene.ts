@@ -414,8 +414,8 @@ export class HomeScene extends Phaser.Scene {
     const x = this.pet.img.x;
     const y = this.pet.img.y;
     fxBurst(this, 'heart-hop', x, y - 56, { count: 3, spread: 32 });
-    fxBurst(this, 'confetti', x, y - 66, { count: 2, spread: 44 });
-    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 60);
+    fxBurst(this, 'confetti', x, y - 70, { count: 2, spread: 44 });
+    portraitPop(this, dogForSave(this.save.coat, this.save.dog), x, y - 82);
     sfx.love();
   }
 
@@ -620,6 +620,10 @@ export class HomeScene extends Phaser.Scene {
       this.fly.destroy();
       this.fly = null;
     }
+
+    // the wash button dims and sleeps once the mud is gone, and wakes again
+    // as soon as there is something to scrub
+    this.setGate(this.washBtn, this.washBlocked());
   }
 
   /**
@@ -777,11 +781,13 @@ export class HomeScene extends Phaser.Scene {
     care(this.save, changes, 1);
     this.pet.happy();
     // The pack's strips carry the meal moment: a treat pop for food, a mint
-    // splash for water; the hand-made sparkles stay as the fallback
+    // splash for water, played over the dog's head so it reads as the dog
+    // being fed rather than the bowl; the hand-made sparkles stay as the
+    // fallback
     if (sparkle === 'icon_feed' && this.anims.exists(packFxAnimKey('rose', 'treat-pop'))) {
-      fxBurst(this, 'treat-pop', bowl.x, bowl.y - 26, { count: 2, spread: 12 });
+      fxBurst(this, 'treat-pop', this.pet.x, this.pet.y - 44, { count: 2, spread: 12 });
     } else if (sparkle === 'icon_water' && this.anims.exists(packFxAnimKey('mint', 'splash'))) {
-      fxBurst(this, 'splash', bowl.x, bowl.y - 20, { count: 2, spread: 12, pal: 'mint' });
+      fxBurst(this, 'splash', this.pet.x, this.pet.y - 40, { count: 2, spread: 12, pal: 'mint' });
     } else {
       this.pet.sparkles(3, sparkle);
     }
@@ -833,8 +839,9 @@ export class HomeScene extends Phaser.Scene {
   private wash(): void {
     if (this.busy || this.scrubMode) return;
     if (this.save.dirt < 5) {
-      // already sparkly — a quick polish instead of a whole scrub
-      care(this.save, {}, 1);
+      // A clean dog needs no scrub, just a quick polish. The button rests
+      // while there is no mud (see washBlocked), so this path only runs for
+      // the tutorial's wash step, and it earns no bond for polishing.
       sfx.wash();
       this.pet.sparkles(4);
       this.pet.happy();
@@ -1093,8 +1100,19 @@ export class HomeScene extends Phaser.Scene {
     else g.setInteractive({ useHandCursor: true });
   }
 
+  /**
+   * The wash button rests when there is no mud to scrub off: scrubbing a
+   * clean dog was a bond xp farm that looked like nothing happened. The one
+   * exception is the tutorial's wash step, which accepts a quick polish on
+   * a clean dog so the intro can always finish.
+   */
+  private washBlocked(): boolean {
+    if (this.tutBlocked('wash')) return true;
+    return this.save.dirt < 5 && this.tutStep !== 13;
+  }
+
   private applyTutGating(): void {
-    this.setGate(this.washBtn, this.tutBlocked('wash'));
+    this.setGate(this.washBtn, this.washBlocked());
     this.setGate(this.playBtn, this.tutBlocked('play'));
     this.setGate(this.parkBtn, this.tutBlocked('park'));
     this.setGate(this.bedImg, this.tutBlocked('bed'));
