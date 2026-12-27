@@ -1163,6 +1163,30 @@ const ICON_BONE: SpriteGrid = [
 ];
 
 /**
+ * Treat 16x16: a golden bone biscuit, pale shine along the top knobs,
+ * deep-gold shade under the bar and two dark-brown chips, so it reads as
+ * a bakery treat rather than the plain bone icon.
+ */
+const ICON_TREAT: SpriteGrid = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '.yyy........yyy.',
+  '.yYYYYYYYYYYYYy.',
+  '...YYYYYYYYYY...',
+  '...YYeYYYYeYY...',
+  '..YYYYYYYYYYYM..',
+  '.MMM........MMM.',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+];
+
+/**
  * Sound on 16x16: a little near-black speaker with a warm highlight on its
  * box, sending out two pale-blue sound-wave arcs.
  */
@@ -1438,6 +1462,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_save: ICON_SAVE,
   icon_palette: ICON_PALETTE,
   icon_bone: ICON_BONE,
+  icon_treat: ICON_TREAT,
   icon_sound_on: ICON_SOUND_ON,
   icon_sound_off: ICON_SOUND_OFF,
   icon_sparkle: ICON_SPARKLE,

@@ -79,6 +79,11 @@ export interface SaveData {
   bondXp: number;
   outfit: Outfit;
   house: HousePrefs;
+  /**
+   * Care actions completed since the last treat. Treats unlock at
+   * TREAT_AFTER and reset the counter, so they can never be spammed.
+   */
+  treatsSince?: number;
   /** The two-minute intro, done once per new game. */
   tutorialDone: boolean;
   /** Which intro step a fresh game is on (resumable across scene switches). */
@@ -165,6 +170,7 @@ export function newSave(name: string, coat: string, dog?: string): SaveData {
     bondXp: 0,
     outfit: { hat: null, jumper: null, collar: null },
     house: { wall: 'peach', floor: 'oak', rug: 'blush' },
+    treatsSince: 0,
     tutorialDone: false,
     tutStep: 0,
   };
@@ -282,7 +288,27 @@ export function care(save: SaveData, changes: Partial<Needs>, xp = 5): void {
     save.needs[k] = clamp(save.needs[k] + v, 0, 100);
   }
   save.bondXp = Math.max(0, save.bondXp + xp);
+  // every completed action earns a step towards the next treat
+  save.treatsSince = Math.min(TREAT_AFTER, (save.treatsSince ?? 0) + 1);
   writeSave(save);
+}
+
+/* ------------------------------- treats -------------------------------- */
+
+/** Care actions needed before a treat is allowed. */
+export const TREAT_AFTER = 3;
+/** The treat's bonus bond XP: a little extra, never the point. */
+export const TREAT_XP = 3;
+
+/** True once TREAT_AFTER actions have landed since the last treat. */
+export function treatReady(save: SaveData): boolean {
+  return (save.treatsSince ?? 0) >= TREAT_AFTER;
+}
+
+/** Hand over a treat: the little bonus XP, and the counter starts again. */
+export function eatTreat(save: SaveData): void {
+  save.treatsSince = 0;
+  save.bondXp = Math.max(0, save.bondXp + TREAT_XP);
 }
 
 /** The need Crumpet is reminding you about right now, if any. */

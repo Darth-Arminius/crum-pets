@@ -12,6 +12,7 @@ import {
   growthScale,
   loadSave,
   lowestNeed,
+  treatReady,
   writeSave,
   type Needs,
   type SaveData,
@@ -24,6 +25,7 @@ import {
   ensurePetSleepTexture,
   ensurePetTexture,
   fitCamera,
+  giveTreat,
   makeButton,
   MuteToggle,
   NEED_ICONS,
@@ -85,6 +87,7 @@ export class HomeScene extends Phaser.Scene {
   private decorBtn!: Phaser.GameObjects.Image;
   private washBtn!: Phaser.GameObjects.Container;
   private playBtn!: Phaser.GameObjects.Container;
+  private treatBtn!: Phaser.GameObjects.Container;
   private parkBtn!: Phaser.GameObjects.Container;
   private busy = false;
   private uiAccum = 0;
@@ -382,17 +385,20 @@ export class HomeScene extends Phaser.Scene {
 
     // --- action buttons ---
     // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
-    // himself); these three stay as buttons.
+    // himself); these stay as buttons, Treat between Play and Park so the
+    // scene buttons keep the right-hand end.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
       [{ texture: 'ball', scale: 1 }, 'Play', () => this.play()],
+      [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
       [{ texture: 'icon_tree', scale: 1 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      const btn = makeButton(this, 175 + i * 65, 300, 62, 32, icon, label, fn);
+      const btn = makeButton(this, 143 + i * 65, 300, 62, 32, icon, label, fn);
       if (i === 0) this.washBtn = btn;
       if (i === 1) this.playBtn = btn;
-      if (i === 2) this.parkBtn = btn;
+      if (i === 2) this.treatBtn = btn;
+      if (i === 3) this.parkBtn = btn;
     });
 
     // --- persistence ---
@@ -463,7 +469,7 @@ export class HomeScene extends Phaser.Scene {
     const NAP_MS = 8000;
     const gainPerTick = 50 / (NAP_MS / 250);
     // dream bubbles: what a dog dreams about, in pixel art
-    const dreamTex = ['icon_feed', 'ball', 'heart', 'icon_bone', 'flower'];
+    const dreamTex = ['icon_feed', 'ball', 'heart', 'icon_bone', 'icon_treat', 'flower'];
     let dreamIdx = 0;
 
     const zzzTimer = this.time.addEvent({
@@ -647,6 +653,9 @@ export class HomeScene extends Phaser.Scene {
     // the wash button dims and sleeps once the mud is gone, and wakes again
     // as soon as there is something to scrub
     this.setGate(this.washBtn, this.washBlocked());
+    // the treat stays locked and dim until the intro is done and enough
+    // care actions have landed since the last one
+    this.setGate(this.treatBtn, !this.save.tutorialDone || !treatReady(this.save));
   }
 
   /**
@@ -1067,6 +1076,21 @@ export class HomeScene extends Phaser.Scene {
       this.tutStep = 7;
       this.showTutStep();
     }
+  }
+
+  /**
+   * A treat, earned not handed out: the button only wakes after enough
+   * care actions, and the moment itself lives in the shared giveTreat so
+   * home and park play it the same way.
+   */
+  private async treat(): Promise<void> {
+    if (this.busy || this.scrubMode) return;
+    if (!this.save.tutorialDone || !treatReady(this.save)) return;
+    this.busy = true;
+    await giveTreat(this, this.pet, this.save);
+    this.refreshUI();
+    await this.wait(300);
+    this.busy = false;
   }
 
   private petTexKey!: string;

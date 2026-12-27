@@ -9,6 +9,7 @@ import {
   growthScale,
   loadSave,
   lowestNeed,
+  treatReady,
   writeSave,
   type SaveData,
 } from '../game/state';
@@ -19,6 +20,7 @@ import {
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
+  giveTreat,
   makeButton,
   MuteToggle,
   NEED_ICONS,
@@ -94,6 +96,7 @@ export class ParkScene extends Phaser.Scene {
     tween: Phaser.Tweens.Tween;
   } | null = null;
   private homeBtn!: Phaser.GameObjects.Container;
+  private treatBtn!: Phaser.GameObjects.Container;
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
   };
@@ -305,15 +308,17 @@ export class ParkScene extends Phaser.Scene {
 
     // --- actions ---
     // Friends and Play moved into the world: click a neighbour dog (hover
-    // shows a heart or a bone). Fetch and Home stay as buttons — two of
-    // them, centred on 240.
+    // shows a heart or a bone). Fetch and Home stay as buttons, Treat joins
+    // them on the left so Home keeps the right-hand end.
     const actions: [ButtonIcon, string, () => void][] = [
+      [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
       [{ texture: 'ball', scale: 1 }, 'Fetch', () => this.fetch()],
       [{ texture: 'icon_house', scale: 1 }, 'Home', () => this.goHome()],
     ];
     actions.forEach(([icon, label, fn], i) => {
-      const btn = makeButton(this, 201 + i * 78, 300, 70, 32, icon, label, fn);
-      if (i === 1) this.homeBtn = btn;
+      const btn = makeButton(this, 123 + i * 78, 300, 70, 32, icon, label, fn);
+      if (i === 0) this.treatBtn = btn;
+      if (i === 2) this.homeBtn = btn;
     });
 
     // --- persistence ---
@@ -408,6 +413,12 @@ export class ParkScene extends Phaser.Scene {
     this.nameText.setText(this.save.name);
     this.petTag.setText(this.save.name);
     this.hearts.update(this.save.bondXp);
+    // the treat stays locked and dim until the intro is done and enough
+    // care actions have landed since the last one
+    const treatLocked = !this.save.tutorialDone || !treatReady(this.save);
+    this.treatBtn.setAlpha(treatLocked ? 0.45 : 1);
+    if (treatLocked) this.treatBtn.disableInteractive();
+    else this.treatBtn.setInteractive({ useHandCursor: true });
     const low = lowestNeed(this.save.needs);
     if (low) {
       const tex = NEED_ICONS[low.key];
@@ -723,6 +734,21 @@ export class ParkScene extends Phaser.Scene {
       this.tutStep = 10;
       this.showTutStep();
     }
+  }
+
+  /**
+   * A treat, earned not handed out: the button only wakes after enough
+   * care actions, and the moment itself lives in the shared giveTreat so
+   * home and park play it the same way.
+   */
+  private async treat(): Promise<void> {
+    if (this.busy) return;
+    if (!this.save.tutorialDone || !treatReady(this.save)) return;
+    this.busy = true;
+    await giveTreat(this, this.pet, this.save);
+    this.refreshUI();
+    await this.wait(300);
+    this.busy = false;
   }
 
   private goHome(): void {

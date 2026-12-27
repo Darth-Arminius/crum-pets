@@ -16,9 +16,12 @@ import {
   NEED_META,
   NEED_ORDER,
   bondProgress,
+  eatTreat,
+  writeSave,
   type NeedKey,
   type Needs,
   type Outfit,
+  type SaveData,
 } from './state';
 
 /** The game's logical world size. Every scene is authored against this. */
@@ -378,6 +381,63 @@ export function makeButton(
   c.on('pointerout', () => bg.setFillStyle(0xfffaf2, 0.95));
   c.on('pointerdown', () => onClick());
   return c;
+}
+
+/**
+ * The treat moment, shared by home and park: the biscuit pops up to the
+ * muzzle, takes a couple of happy nibbles and crumbles away, and the
+ * little bonus bond XP lands with the counter reset (inside eatTreat).
+ * Callers gate the button, so this only ever runs when a treat is earned.
+ */
+export async function giveTreat(
+  scene: Phaser.Scene,
+  pet: PetController,
+  save: SaveData,
+): Promise<void> {
+  eatTreat(save);
+  writeSave(save);
+  // the muzzle sits ahead of the frame centre on the pack rigs and high on
+  // the hand-made one; same maths as the fetch ball carry
+  let tx: number;
+  let ty: number;
+  if (pet.isAnimated) {
+    const s = pet.img.scaleX;
+    const dir = pet.img.flipX ? 1 : -1;
+    tx = pet.img.x + dir * 17 * s;
+    ty = pet.y - 20 * s;
+  } else {
+    const k = pet.img.scaleX / 4;
+    tx = pet.img.x + 2 * k;
+    ty = pet.y - 50 * k;
+  }
+  const treat = scene.add.image(tx, ty, 'icon_treat').setScale(1.5).setDepth(9);
+  // two quick nibbles: the biscuit rocks in the jaws, then goes
+  for (let i = 0; i < 2; i++) {
+    sfx.eat();
+    await new Promise<void>((resolve) => {
+      scene.tweens.add({
+        targets: treat,
+        angle: i === 0 ? -14 : 14,
+        duration: 130,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+        onComplete: () => resolve(),
+      });
+    });
+  }
+  pet.happy();
+  // bond-colour hearts: the treat is a bond bonus
+  pet.hearts(2, 'heart_yellow');
+  scene.tweens.add({
+    targets: treat,
+    scaleX: 0.4,
+    scaleY: 0.4,
+    alpha: 0,
+    y: ty + 8,
+    duration: 260,
+    ease: 'Quad.easeIn',
+    onComplete: () => treat.destroy(),
+  });
 }
 
 /**
