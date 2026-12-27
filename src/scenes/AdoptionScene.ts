@@ -8,6 +8,7 @@ import {
   DOG_BREED_IDS,
   DOG_META,
   DOG_ORIGIN_Y,
+  breedSize,
   coatForVariant,
   dogIdleKey,
   ensureDogAnims,
@@ -202,7 +203,7 @@ export class AdoptionScene extends Phaser.Scene {
     this.preview = this.add
       .sprite(240, PREV_Y, dogIdleKey(this.dog))
       .setOrigin(0.5, DOG_ORIGIN_Y)
-      .setScale(PREV_H / DOG_BODIES[this.dog].h)
+      .setScale(((PREV_H / DOG_BODIES[this.dog].h) * breedSize(this.dog)))
       .play(dogIdleKey(this.dog), true);
 
     // coat chips follow the chosen breed; variant 1 sits left of centre

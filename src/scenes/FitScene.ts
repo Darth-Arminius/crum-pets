@@ -14,6 +14,7 @@ import {
   DOG_BREED_IDS,
   DOG_ORIGIN_Y,
   breedOf,
+  breedSize,
   dogScale,
   ensureDogAnims,
   preloadDogPack,
@@ -427,7 +428,7 @@ export class FitScene extends Phaser.Scene {
     this.focusLayer.add(this.focusBg);
 
     const dog = `${breed}-1`;
-    const scale = (23 * 4 * FOCUS_GROWTH) / DOG_BODIES[dog].h;
+    const scale = ((23 * 4 * FOCUS_GROWTH) / DOG_BODIES[dog].h) * breedSize(dog);
     // parked left of centre: the DOM tuning panel sits over the right side
     this.focusDog = this.add
       .sprite(160, 224, `dog_${dog}_${this.motion}`)
@@ -474,7 +475,7 @@ export class FitScene extends Phaser.Scene {
 
   private placeFocus(): void {
     if (!this.focusDog || !this.focusBreed) return;
-    const scale = (23 * 4 * FOCUS_GROWTH) / DOG_BODIES[`${this.focusBreed}-1`].h;
+    const scale = ((23 * 4 * FOCUS_GROWTH) / DOG_BODIES[`${this.focusBreed}-1`].h) * breedSize(`${this.focusBreed}-1`);
     const frameIndex = Number(this.focusDog.frame.name) || 0;
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
     this.crossLayer.removeAll(true);

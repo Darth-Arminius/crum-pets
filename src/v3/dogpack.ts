@@ -82,6 +82,23 @@ export const DOG_BODIES: Record<string, { w: number; h: number }> = {
   'doberman-3': { w: 38, h: 44 },
 };
 
+/**
+ * Per-breed on-screen size multiplier. Height-normalising every breed to the
+ * same body height made the long-and-low dachshund the widest dog in the
+ * park (its short 32px body earned it a bigger scale than any other breed),
+ * so the small, low-slung breeds carry a factor that reads them as small.
+ */
+export const DOG_SIZE: Record<string, number> = {
+  'dachshund-1': 0.7,
+  'dachshund-2': 0.7,
+  'dachshund-3': 0.7,
+};
+
+/** On-screen size multiplier for a breed (1 when it has no override). */
+export function breedSize(breed: string): number {
+  return DOG_SIZE[breed] ?? 1;
+}
+
 /** The 16 breeds, in adoption picker order (small and long first). */
 export const DOG_BREED_IDS: readonly string[] = [
   'dachshund',
@@ -355,20 +372,21 @@ export function ensureDogAnims(
 
 /**
  * Sprite scale that makes a dog match the old dog's on-screen size at a
- * growth factor g (the old rig was 4 * g over a 23px-tall body).
+ * growth factor g (the old rig was 4 * g over a 23px-tall body), shrunk or
+ * grown by the breed's size factor so small breeds read as small.
  */
 export function dogScale(breed: string, growth: number): number {
-  return (23 * 4 * growth) / DOG_BODIES[breed].h;
+  return (23 * 4 * growth * breedSize(breed)) / DOG_BODIES[breed].h;
 }
 
 /**
  * Pack scale that matches an arbitrary old-rig scale (the old dog's body
- * is 23px tall, so an old scale s meant 23*s pixels of dog on screen).
- * Used for choreography that hardcodes old scales, like the chase's
- * "shrink to pack size" moment.
+ * is 23px tall, so an old scale s meant 23*s pixels of dog on screen), with
+ * the breed's size factor applied. Used for choreography that hardcodes old
+ * scales, like the chase's "shrink to pack size" moment.
  */
 export function packScaleFor(breed: string, oldScale: number): number {
-  return (23 * oldScale) / DOG_BODIES[breed].h;
+  return (23 * oldScale * breedSize(breed)) / DOG_BODIES[breed].h;
 }
 
 /** Base breed id from a pack dog id ('corgi-2' becomes 'corgi'). */
