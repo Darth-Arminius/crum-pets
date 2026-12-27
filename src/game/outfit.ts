@@ -22,8 +22,11 @@ import { placementFor, type Slot, type WardrobeItem } from './wardrobe';
  * (the sleep loaf tucks the head down and flattens the back), so the clothes
  * slide with the pose instead of floating above it.
  */
-const MOTION_SHIFT: Record<string, Partial<Record<Slot, number>>> = {
-  sleep: { hat: 8.6, jumper: 2.9, collar: 3.6 },
+export const MOTION_SHIFT: Record<string, Partial<Record<Slot, number>>> = {
+  // the sleep loaf tucks the head further down than the old 8.6 covered,
+  // which left hats hovering; tuned on the #fit page against the doberman
+  // (the tallest rig) and checked down to the dachshund
+  sleep: { hat: 17.5, jumper: 5, collar: 3.6 },
 };
 
 /**

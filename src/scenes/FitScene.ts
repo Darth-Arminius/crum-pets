@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { outfitPlacement } from '../game/outfit';
+import { outfitPlacement, MOTION_SHIFT } from '../game/outfit';
 import {
   ensureWardrobeTextures,
   itemById,
@@ -14,6 +14,7 @@ import {
   DOG_BREED_IDS,
   DOG_ORIGIN_Y,
   breedOf,
+  dogScale,
   ensureDogAnims,
   preloadDogPack,
 } from '../v3/dogpack';
@@ -44,12 +45,20 @@ const PROBE_ITEMS: Record<Slot, string> = {
   collar: 'acc_collar_red',
 };
 
-const GRID_SCALE = 1.2;
+/**
+ * Grid growth factor. Every grid dog is drawn through dogScale(), the same
+ * normalisation the game uses, so all breeds share one on-screen body height
+ * and the fits look exactly as they do in play, just smaller. A uniform
+ * sprite scale instead made tall breeds loom and short ones shrink, which
+ * threw every fit off by eye.
+ */
+const GRID_GROWTH = 0.55;
 const FOCUS_GROWTH = 1.2;
 
 interface FitCell {
   breed: string;
   dog: string;
+  scale: number;
   sprite: Phaser.GameObjects.Sprite;
   items: Partial<Record<Slot, Phaser.GameObjects.Image>>;
 }
@@ -91,10 +100,11 @@ export class FitScene extends Phaser.Scene {
       const cx = 60 + col * 120;
       const feetY = 66 + row * 80;
       const dog = `${breed}-1`;
+      const scale = dogScale(dog, GRID_GROWTH);
       const sprite = this.add
         .sprite(cx, feetY, `dog_${dog}_idle`)
         .setOrigin(0.5, DOG_ORIGIN_Y)
-        .setScale(GRID_SCALE)
+        .setScale(scale)
         .setDepth(5)
         .setInteractive({ useHandCursor: true });
       sprite.play(`dog_${dog}_idle`, true);
@@ -114,7 +124,7 @@ export class FitScene extends Phaser.Scene {
         .setOrigin(0.5, 0)
         .setDepth(7);
       sprite.on('pointerdown', () => this.setFocus(breed));
-      this.cells.push({ breed, dog, sprite, items });
+      this.cells.push({ breed, dog, scale, sprite, items });
     });
 
     this.focusLayer = this.add.layer().setDepth(50);
@@ -266,7 +276,7 @@ export class FitScene extends Phaser.Scene {
       cell.dog,
       cell.sprite.x,
       cell.sprite.y,
-      GRID_SCALE,
+      cell.scale,
       cell.items,
       5,
       Number(cell.sprite.frame.name) || 0,
@@ -455,6 +465,12 @@ export class FitScene extends Phaser.Scene {
           }),
         ),
       }),
+      shifts: (): typeof MOTION_SHIFT => MOTION_SHIFT,
+      setShift: (motion: string, slot: Slot, v: number): void => {
+        const row = (MOTION_SHIFT[motion] ??= {});
+        row[slot] = v;
+        this.refresh();
+      },
       motion: (m: string): void => {
         this.motion = m;
         for (const cell of this.cells) {
