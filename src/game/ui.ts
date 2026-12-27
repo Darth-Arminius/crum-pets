@@ -5,9 +5,9 @@ import {
   itemById,
   ensureWardrobeTextures,
   textureFor,
-  placementFor,
   type WardrobeItem,
 } from './wardrobe';
+import { outfitPlacement } from './outfit';
 import { sfx } from './audio';
 import { DOG_BODIES, DOG_ORIGIN_Y } from '../v3/dogpack';
 import {
@@ -351,28 +351,6 @@ export interface PetRigOpts {
   breed?: string;
 }
 
-/**
- * Per-motion anchor nudges in old-dog pixels. The pack poses move the body
- * (the sleep loaf tucks the head down and flattens the back), so the clothes
- * slide with the pose instead of floating above it.
- */
-const MOTION_SHIFT: Record<string, Partial<Record<'hat' | 'jumper' | 'collar', number>>> = {
-  sleep: { hat: 8.6, jumper: 2.9, collar: 3.6 },
-};
-
-/**
- * Per-frame vertical bob, in pack-frame pixels, positive = body raised. The
- * pack bakes a 1px rise into every other frame of the idle/walk cycle (and a
- * bigger bounce into run), while the clothes are anchored to the feet, so the
- * overlays have to rise and fall with the body or they lag a pixel behind.
- * Index is the sprite's current animation frame (0-7).
- */
-const BOB: Record<string, number[]> = {
-  idle: [0, 0, 1, 1, 0, 0, 1, 1],
-  walk: [0, 0, 1, 1, 0, 0, 1, 1],
-  run: [3, 2, 0, -1, 0, 0, 1, 3],
-};
-
 export class PetController {
   readonly img: Phaser.GameObjects.Image;
   private readonly scene: Phaser.Scene;
@@ -576,43 +554,36 @@ export class PetController {
    */
   private positionOutfit(): void {
     // follow the dog's live pose, squash included (a dozing loaf squashes
-    // scaleY, so the hat has to squash with him or it floats off his head)
+    // scaleY, so the hat has to squash with him or it floats off his head);
+    // the maths itself lives in game/outfit.ts so the wardrobe preview and
+    // the #fit tuning page place pieces identically
     const sx = this.img.scaleX;
     const sy = this.img.scaleY;
-    const rad = Phaser.Math.DegToRad(this.img.angle);
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
-    // Anchors are in old-dog pixels (34x23 body); the animated rig is a
-    // bigger frame at a smaller scale, so offsets and piece sizes scale by
-    // the body-height ratio to land in the same on-screen spot. The pack
-    // rig gets its own side-on anchors (head left, torso right of centre).
-    const rigK = this.animated ? DOG_BODIES[this.breed].h / 23 : 1;
-    // The pack art faces left and flips to walk right, so horizontal
-    // offsets (and the piece itself) mirror with him.
-    const flip = this.img.flipX ? -1 : 1;
+    const frameIndex = this.animated
+      ? Number((this.img as Phaser.GameObjects.Sprite).frame.name)
+      : 0;
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
-      // the sleep loaf tucks the head so far down that no collar position
-      // reads right, so the collar simply vanishes while he dozes
-      const dozing = this.animated && this.motion === 'sleep';
-      img.setVisible(!(slot === 'collar' && dozing));
-      const { anchor, size } = placementFor(item, this.animated);
-      // poses move the body (the sleep loaf tucks the head and flattens the
-      // back), so the clothes slide down with him instead of floating
-      const shift = this.animated ? (MOTION_SHIFT[this.motion]?.[slot] ?? 0) : 0;
-      const ox = anchor[0] * flip * sx * rigK;
-      // the baked-in bob lifts the body a pixel every other frame; the clothes
-      // ride along (bob is in frame px, converted to the anchor's old-dog px)
-      const bob = this.animated
-        ? BOB[this.motion]?.[Number((this.img as Phaser.GameObjects.Sprite).frame.name)] ?? 0
-        : 0;
-      const oy = (anchor[1] + shift - bob / rigK) * sy * rigK;
+      const p = outfitPlacement({
+        breed: this.breed,
+        item,
+        animated: this.animated,
+        motion: this.motion,
+        frameIndex,
+        dogX: this.img.x,
+        dogY: this.img.y,
+        sx,
+        sy,
+        angleDeg: this.img.angle,
+        flip: this.img.flipX,
+      });
       img
-        .setPosition(this.img.x + ox * cos - oy * sin, this.img.y + ox * sin + oy * cos)
-        .setScale(sx * rigK * size, sy * rigK * size)
+        .setPosition(p.x, p.y)
+        .setScale(p.scaleX, p.scaleY)
+        .setVisible(p.visible)
         .setFlipX(this.img.flipX)
         .setAngle(this.img.angle)
         .setDepth(this.img.depth + layer[slot]);

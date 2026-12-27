@@ -307,6 +307,11 @@ export function packScaleFor(breed: string, oldScale: number): number {
   return (23 * oldScale) / DOG_BODIES[breed].h;
 }
 
+/** Base breed id from a pack dog id ('corgi-2' becomes 'corgi'). */
+export function breedOf(dogId: string): string {
+  return dogId.replace(/-\d+$/, '');
+}
+
 /** Texture (and animation) key for a dog's idle strip. */
 export function dogIdleKey(breed: string): string {
   return `dog_${breed}_idle`;

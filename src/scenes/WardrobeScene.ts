@@ -5,11 +5,11 @@ import {
   ensureWardrobeTextures,
   itemById,
   itemsForSlot,
-  placementFor,
   textureFor,
   type Slot,
   type WardrobeItem,
 } from '../game/wardrobe';
+import { outfitPlacement } from '../game/outfit';
 import {
   ensureAllTextures,
   ensurePetTexture,
@@ -298,21 +298,34 @@ export class WardrobeScene extends Phaser.Scene {
   private refreshPreview(): void {
     const save = loadSave()!.save;
     const animated = dogPackEnabled();
+    const breed = dogForSave(save.coat, save.dog);
+    const s = animated ? dogScale(breed, PREV_SCALE / 4) : PREV_SCALE;
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       this.previews[slot]?.destroy();
       delete this.previews[slot];
       const item = itemById(save.outfit[slot]);
       if (!item) continue;
-      const { anchor, size } = placementFor(item, animated);
+      // the same placement maths the home rig uses, at the preview's own
+      // scale and a still idle pose, so what is fitted here is what is worn
+      const p = outfitPlacement({
+        breed: animated ? breed : '',
+        item,
+        animated,
+        motion: 'idle',
+        frameIndex: 0,
+        dogX: PREV_X,
+        dogY: PREV_Y,
+        sx: s,
+        sy: s,
+        angleDeg: 0,
+        flip: false,
+      });
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
-        .image(
-          PREV_X + anchor[0] * PREV_SCALE,
-          PREV_Y + anchor[1] * PREV_SCALE,
-          textureFor(item, animated)
-        )
+        .image(p.x, p.y, textureFor(item, animated))
         .setOrigin(0.5, 1)
-        .setScale(PREV_SCALE * size)
+        .setScale(p.scaleX, p.scaleY)
+        .setVisible(p.visible)
         .setDepth(5 + layer[slot]);
     }
   }

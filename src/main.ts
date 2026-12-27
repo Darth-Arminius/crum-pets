@@ -9,6 +9,7 @@ import { StyleV2Scene } from './scenes/StyleV2Scene';
 import { StyleV3Scene } from './scenes/StyleV3Scene';
 import { WardrobeScene } from './scenes/WardrobeScene';
 import { DecorateScene } from './scenes/DecorateScene';
+import { FitScene } from './scenes/FitScene';
 import { setFavicon } from './game/favicon';
 import { sfx } from './game/audio';
 import { fitCamera } from './game/ui';
@@ -29,7 +30,8 @@ const config: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   // The game boots into Adoption (or straight Home if a save exists).
-  // #test / #gallery / #v2 / #v3 open the earlier art mockups for reference.
+  // #test / #gallery / #v2 / #v3 open the earlier art mockups for reference;
+  // #fit opens the dev-only clothing fitting grid (scenes/FitScene.ts).
   scene:
     window.location.hash === '#gallery'
       ? [StyleGalleryScene]
@@ -39,7 +41,9 @@ const config: Phaser.Types.Core.GameConfig = {
           ? [StyleV2Scene]
           : window.location.hash === '#v3'
             ? [StyleV3Scene]
-            : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene],
+            : window.location.hash === '#fit'
+              ? [FitScene]
+              : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).
