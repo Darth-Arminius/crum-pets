@@ -4,6 +4,7 @@ import { loadSave, newSave, writeSave } from '../game/state';
 import { ensureAllTextures, fitCamera, makeButton, uiText } from '../game/ui';
 import {
   ALL_DOG_IDS,
+  DOG_BODIES,
   DOG_BREED_IDS,
   DOG_META,
   DOG_ORIGIN_Y,
@@ -18,10 +19,14 @@ const INK = '#5a4032';
 const ROSE = '#b05a6a';
 
 // layout constants (world is 480x320)
-const NAME_X = 398;
-const NAME_Y = 46;
-const NAME_W = 104;
+// the name row sits at the bottom: input left of centre, Adopt right
+const NAME_X = 154;
+const NAME_Y = 294;
+const NAME_W = 112;
+const ADOPT_X = 328;
+const ADOPT_Y = 294;
 const PREV_Y = 134;
+const LABEL_Y = 146;
 const COAT_Y = 184;
 const BREED_ROWS = [216, 252];
 const BREED_PITCH = 52;
@@ -79,7 +84,7 @@ export class AdoptionScene extends Phaser.Scene {
     this.mountNameInput();
 
     // --- the big animated preview ---
-    this.label = uiText(this, 240, 150, '', {
+    this.label = uiText(this, 240, LABEL_Y, '', {
       fontFamily: 'monospace',
       fontSize: '11px',
       color: ROSE,
@@ -98,7 +103,7 @@ export class AdoptionScene extends Phaser.Scene {
       this.coatChips.push({ img });
     }
     this.coatRing = this.add
-      .rectangle(240, COAT_Y - 6, 50, 38)
+      .rectangle(0, 0, 10, 10)
       .setStrokeStyle(3, 0xe8737c)
       .setDepth(-5);
 
@@ -118,15 +123,15 @@ export class AdoptionScene extends Phaser.Scene {
       this.breedChips.push({ id, img });
     });
     this.breedRing = this.add
-      .rectangle(0, 0, 50, 42)
+      .rectangle(0, 0, 10, 10)
       .setStrokeStyle(3, 0xe8737c)
       .setDepth(-5);
 
     // --- adopt! ---
     makeButton(
       this,
-      240,
-      294,
+      ADOPT_X,
+      ADOPT_Y,
       150,
       38,
       { texture: 'icon_house', scale: 2 },
@@ -172,7 +177,8 @@ export class AdoptionScene extends Phaser.Scene {
       c.img.setTexture(dogIdleKey(id), 0);
       c.img.setAlpha(id === this.dog ? 1 : 0.7);
     });
-    this.coatRing.x = 240 + (Number(this.dog.split('-')[1]) - 2) * 64;
+    const variant = Number(this.dog.split('-')[1]);
+    this.ringAround(this.coatRing, this.dog, 240 + (variant - 2) * 64, COAT_Y, 0.62);
 
     // breed ring sits under the chosen breed's first-variant chip
     const chip = this.breedChips.find((c) => c.id.startsWith(`${breed}-`));
@@ -180,22 +186,48 @@ export class AdoptionScene extends Phaser.Scene {
       const i = this.breedChips.indexOf(chip);
       const row = Math.floor(i / 8);
       const col = i % 8;
-      this.breedRing.setPosition(
-        240 - ((DOG_BREED_IDS.length / 2 - 1) * BREED_PITCH) / 2 + col * BREED_PITCH,
-        BREED_ROWS[row] - 4
-      );
+      const x = 240 - ((DOG_BREED_IDS.length / 2 - 1) * BREED_PITCH) / 2 + col * BREED_PITCH;
+      this.ringAround(this.breedRing, chip.id, x, BREED_ROWS[row], 0.5);
     }
     for (const c of this.breedChips) {
       c.img.setAlpha(c.id.startsWith(`${breed}-`) ? 1 : 0.7);
     }
   }
 
+  /**
+   * Size and centre a selection ring around the dog drawn at (x, y) with
+   * scale s: the feet sit on y and the body grows upwards, so the ring
+   * hugs the measured body box instead of guessing one size for all.
+   */
+  private ringAround(
+    ring: Phaser.GameObjects.Rectangle,
+    dogId: string,
+    x: number,
+    y: number,
+    s: number
+  ): void {
+    const body = DOG_BODIES[dogId];
+    const pad = 4;
+    ring
+      .setSize(body.w * s + pad * 2, body.h * s + pad * 2)
+      .setPosition(x, y - (body.h * s) / 2);
+  }
+
   /** Fixed-position input layered over the canvas, re-placed on resize. */
   private mountNameInput(): void {
     const input = document.createElement('input');
     input.type = 'text';
-    input.value = 'Crumpet';
+    // empty by default: the grey italic placeholder invites typing
+    input.value = '';
+    input.placeholder = 'Crumpet';
     input.maxLength = 12;
+    input.className = 'crum-name';
+    // letters (any script), spaces, hyphens and apostrophes only: names
+    // stay creative, but nothing here can break the game's text rendering
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/[^\p{L} \-'’]/gu, '');
+    });
+    this.injectPlaceholderStyle();
     input.style.cssText = [
       'position:fixed',
       'z-index:50',
@@ -219,6 +251,16 @@ export class AdoptionScene extends Phaser.Scene {
     });
   }
 
+  /** One-off stylesheet so the placeholder reads grey and italic. */
+  private injectPlaceholderStyle(): void {
+    if (document.getElementById('crum-name-style')) return;
+    const style = document.createElement('style');
+    style.id = 'crum-name-style';
+    style.textContent =
+      '.crum-name::placeholder { color: #c3b2a4; font-style: italic; }';
+    document.head.appendChild(style);
+  }
+
   private onResize = (): void => {
     // Let Phaser finish its own resize handling before re-measuring.
     requestAnimationFrame(() => this.positionNameInput());
@@ -229,8 +271,11 @@ export class AdoptionScene extends Phaser.Scene {
     if (!input) return;
     const rect = this.game.canvas.getBoundingClientRect();
     // The fitted camera keeps the 480x320 world centered on (240, 160), so
-    // a world point maps to page coords as: canvas center + (world - center) * zoom.
-    const zoom = this.cameras.main.zoom;
+    // a world point maps to page coords as: canvas center + (world - center)
+    // * zoom. The canvas can also be CSS-scaled against the game size, so
+    // the zoom is corrected by the rect-to-game-size ratio.
+    const zoom = this.cameras.main.zoom * (rect.width / this.scale.width);
+    if (!isFinite(zoom) || zoom <= 0) return;
     const w = NAME_W * zoom;
     const h = 30 * zoom;
     const sx = rect.left + rect.width / 2 + (NAME_X - 240) * zoom;
