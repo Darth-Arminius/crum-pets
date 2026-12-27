@@ -201,6 +201,9 @@ export class ParkScene extends Phaser.Scene {
       { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save.outfit);
+    // the pack art faces left by default; in the park every friend is off
+    // to his right, so he faces the field, not the fence
+    if (usePack) this.pet.setFacing(1);
     this.pet.img.setInteractive({ useHandCursor: true });
     this.pet.img.on('pointerdown', () => this.cuddle());
 
@@ -392,6 +395,8 @@ export class ParkScene extends Phaser.Scene {
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
+    // back at his spot after the carry: face the field again
+    if (dogPackEnabled()) this.pet.setFacing(1);
     // intro step 9: fetch was the task
     if (this.tutStep === 8) {
       this.tutStep = 9;
@@ -406,6 +411,7 @@ export class ParkScene extends Phaser.Scene {
   private async playFriends(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    const usePack = dogPackEnabled();
     this.save.dirt = Math.min(100, this.save.dirt + 5);
 
     // nearest friend by x distance
@@ -416,7 +422,14 @@ export class ParkScene extends Phaser.Scene {
     // friends live further off on the horizon and read smaller — shrink *as*
     // he trots over, so it reads as covering distance, not shrinking in place
     // (walkTo tweens the base position; the scale tween runs alongside it)
-    void this.pet.walkTo(f.img.x - 40, f.baseY + 10, 1200);
+    // the face hint keeps him looking at the friend even when the walk is
+    // mostly vertical
+    void this.pet.walkTo(
+      f.img.x - 40,
+      f.baseY + 10,
+      1200,
+      Math.sign(f.img.x - this.pet.x) || 1,
+    );
     await this.pet.setScaleUniform(f.img.scaleX, 1200);
     sfx.bark();
 
@@ -443,6 +456,8 @@ export class ParkScene extends Phaser.Scene {
     // and grow back *as* he trots home — same trick, reversed
     void this.pet.walkTo(PET_X, PET_Y, 1200);
     await this.pet.restoreScale(1200);
+    // back at his spot: face the field again, not the way he came
+    if (usePack) this.pet.setFacing(1);
     this.busy = false;
     // intro step 11: saying hello was the task
     if (this.tutStep === 10) {
@@ -567,6 +582,8 @@ export class ParkScene extends Phaser.Scene {
       for (const f of this.friends) {
         (f.img as Phaser.GameObjects.Sprite).play(dogAnimKey(f.breed, 'idle'), true);
       }
+      // home at his spot: facing the field, as ever
+      this.pet.setFacing(1);
     }
 
     care(this.save, { social: 25, play: 15 });

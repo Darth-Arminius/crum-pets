@@ -354,6 +354,8 @@ export class PetController {
   private lastX: number;
   private hopping = false;
   private walking = false;
+  /** Facing override for the current walk (0 = follow movement). */
+  private faceHint = 0;
   private eating = 0; // 0 = not eating, otherwise -1 (left) / 1 (right) lean
   private wiggling = false; // happy head-bounce during cuddles
   private lastDust = 0;
@@ -473,8 +475,12 @@ export class PetController {
     return this.baseY;
   }
 
-  walkTo(x: number, y: number, dur = 700): Promise<void> {
+  walkTo(x: number, y: number, dur = 700, face = 0): Promise<void> {
     this.walking = true;
+    // an explicit facing hint beats the movement-derived one: a greeting
+    // walk can be almost pure vertical, and dx alone would leave the dog
+    // facing whichever way it last drifted
+    this.faceHint = face;
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: this,
@@ -484,6 +490,7 @@ export class PetController {
         ease: 'Sine.easeInOut',
         onComplete: () => {
           this.walking = false;
+          this.faceHint = 0;
           this.img.setAngle(0);
           resolve();
         },
@@ -598,10 +605,11 @@ export class PetController {
       this.shadow.x = this.img.x;
     } else if (this.walking) {
       if (this.animated) {
-        // the walk cycle carries the motion now: just face the way he is
-        // heading and let the sprite do the trotting
+        // the walk cycle carries the motion now: face the way he is heading
+        // (or the explicit hint, when there is one) and let the sprite trot
         const dx = this.baseX - this.lastX;
-        if (Math.abs(dx) > 0.01) this.setFacing(dx);
+        if (this.faceHint !== 0) this.setFacing(this.faceHint);
+        else if (Math.abs(dx) > 0.01) this.setFacing(dx);
         this.setMotion('walk');
         this.img.x = this.baseX;
         this.img.y = this.baseY;
