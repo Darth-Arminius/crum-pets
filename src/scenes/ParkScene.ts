@@ -61,6 +61,8 @@ export class ParkScene extends Phaser.Scene {
   private bars!: NeedBars;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
+  /** Our dog's own name tag, overhead in the park like the locals'. */
+  private petTag!: Phaser.GameObjects.Text;
   private hearts!: BondHearts;
   private bubble!: Phaser.GameObjects.Image;
   private hintFriend!: Phaser.GameObjects.Image;
@@ -267,6 +269,17 @@ export class ParkScene extends Phaser.Scene {
     // same cue as home: a heart pops over him while the pointer rests on him
     this.pet.img.on('pointerover', () => this.hintPet.setVisible(true));
     this.pet.img.on('pointerout', () => this.hintPet.setVisible(false));
+    // our own dog wears the same tag as the locals: it would read oddly if
+    // every visitor had a name overhead and he alone didn't
+    this.petTag = uiText(this, PET_X, PET_Y, this.save.name, {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#ffffff',
+      stroke: '#4a3428',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5, 1)
+      .setDepth(28);
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
@@ -359,6 +372,11 @@ export class ParkScene extends Phaser.Scene {
     }
 
     this.bubble.setPosition(this.pet.img.x, this.pet.y - 104);
+    // his tag rides above the head too, through fetches, cuddles and laps
+    this.petTag.setPosition(
+      this.pet.img.x,
+      this.pet.img.y - this.pet.img.originY * this.pet.img.displayHeight - 3,
+    );
     // the cuddle hint rides along with him while the pointer rests on him
     if (this.hintPet.visible) {
       this.hintPet.setPosition(this.pet.img.x + 52, this.pet.img.y - 64);
@@ -388,6 +406,7 @@ export class ParkScene extends Phaser.Scene {
   private refreshUI(): void {
     this.bars.update(this.save.needs);
     this.nameText.setText(this.save.name);
+    this.petTag.setText(this.save.name);
     this.hearts.update(this.save.bondXp);
     const low = lowestNeed(this.save.needs);
     if (low) {
