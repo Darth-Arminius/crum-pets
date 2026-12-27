@@ -66,6 +66,8 @@ export const PALETTE: Palette = {
   Z: '#b04a4a', // coral shade (empty food bowl interior)
   U: '#a7cdf2', // light blue (water bowl rim highlight)
   J: '#3e639e', // blue shade (empty water bowl interior)
+  r: '#b05a6a', // rose (fern pot)
+  Q: '#8a4150', // rose shade (fern pot)
 };
 
 /**
@@ -160,45 +162,62 @@ const FLOOR: SpriteGrid = [
 ];
 
 /**
- * Window 20x16: just the window, a warm wood frame with a dark outline so
- * it sits on the wall like the pack's furniture, sun, cloud and hill view.
+ * Window 40x32: warm wood frame with a bevelled edge, sun, cloud and
+ * rolling hills beyond the mullions. Double resolution so it carries the same
+ * shading as the rest of the furniture.
  */
 const WINDOW: SpriteGrid = [
-  'OOOOOOOOOOOOOOOOOOOO',
-  'OooooooooooooooooooO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OoykkkkkkkkkkkkkkkoO',
-  'OokkkkkWWWWkkkkkkkoO',
-  'OokkkkWWWWWWkkkkkkoO',
-  'OokkkkkWWWWkkkkkkkoO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OooooooooooooooooooO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OokkkkkkkkkkkkkkkkoO',
-  'OogGggggggggggGgggoO',
-  'OoggggggggggggggggoO',
-  'OOOOOOOOOOOOOOOOOOOO',
+  'oooooooooooooooooooooooooooooooooooooooo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkWykkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkWyyykkkkkkkkkkojkkkkkkWWWkkkkkkkkjo',
+  'ojkkyyyyyykkkkkkkkkojkkkkWWWWWWWkkkkkkjo',
+  'ojkkyyyyyYkkkkkkkkkojkkkWWWWWWWWWWkkkkjo',
+  'ojkkkyyyYkkkkkkkkkkojkkkkUUUUUUUUkkkkkjo',
+  'ojkkkkyYkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojoooooooooooooooooojooooooooooooooooojo',
+  'ojjjjjjjjjjjjjjjjjjojjjjjjjjjjjjjjjjjjjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkkkkkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkkkgggkkkkkkkojkkkkkkkkkkkkkkkkkjo',
+  'ojkkkkkggGGGggkkkkkojkkkkkggggkkkkkkkkjo',
+  'ojkkkggGGGGGGGggkkkojkkkggGGGGggkkkkkkjo',
+  'ojkggGGGGGGGGGGGggkojkggGGGGGGGGggkkkkjo',
+  'ojgGGGGGGGGGGGGGGGgojgGGGGGGGGGGGGggggjo',
+  'ojGGGGGGGGGGGGGGGGGojGGGGGGGGGGGGGGGGGjo',
+  'ojGGGGGGGGGGGGGGGGGojGGGGGGGGGGGGGGGGGjo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooooooooooooooooooooooooo',
 ];
 
 /**
- * Rug 40x14: a big soft oval with a darker rim and a paw print stamped in
- * the middle, straight out of the pack's playroom.
+ * Rug 40x14: a big soft oval with a darker rim and a four-toe paw print
+ * stamped in the middle, straight out of the pack's playroom.
  */
 const RUG: SpriteGrid = [
   '............RRRRRRRRRRRRRRRR............',
   '........RRRRRRRRRRRRRRRRRRRRRRRR........',
   '.....RRPPPPPPPPPPPPPPPPPPPPPPPPPPRR.....',
   '...RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR...',
-  '..RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR..',
-  '.RPPPPPPPPPPPPPPPPPPPRRPPPPPPPPPPPPPPPR.',
-  '.RPPPPPPPPPPPPPPRRPPPPRRPPPPPPPPPPPPPPR.',
-  '.RPPPPPPPPPPPPPPPRRRRRRPPPPPPPPPPPPPPPR.',
-  '.RPPPPPPPPPPPPPPRRRRRRRRPPPPPPPPPPPPPPR.',
-  '.RPPPPPPPPPPPPPPPRRRRRRPPPPPPPPPPPPPPPR.',
-  '..RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR..',
-  '...RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR...',
+  '..RPPPPPPPPPPPPPRRPPPPRRPPPPPPPPPPPPPR..',
+  '.RPPPPPPPPPPRRPPRRPPPPRRPPRRPPPPPPPPPPR.',
+  '.RPPPPPPPPPPRRPPPPPPPPPPPPRRPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPPRRRRRRRRRRPPPPPPPPPPPPPR.',
+  '.RPPPPPPPPPPPPRRRRRRRRRRRRPPPPPPPPPPPPR.',
+  '..RPPPPPPPPPPPRRRRRRRRRRRRPPPPPPPPPPPR..',
+  '...RPPPPPPPPPPPPRRRRRRRRPPPPPPPPPPPPR...',
   '.....RRPPPPPPPPPPPPPPPPPPPPPPPPPPRR.....',
   '........RRRRRRRRRRRRRRRRRRRRRRRR........',
 ];
@@ -301,12 +320,12 @@ const FRAME: SpriteGrid = [
   'ojjjjjjjjjjjjjjjjo',
   'ojmmmmmmmmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
-  'ojmmm.PP..PP.mmmjo',
+  'ojmmmmPPmmPPmmmmjo',
   'ojmmmPHPPPPPPmmmjo',
   'ojmmmPPPPPPPPmmmjo',
-  'ojmmm.PPPPPP.mmmjo',
-  'ojmmm..PPPP..mmmjo',
-  'ojmmm...PP...mmmjo',
+  'ojmmmmPPPPPPmmmmjo',
+  'ojmmmmmPPPPmmmmmjo',
+  'ojmmmmmPPmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
   'ojmmmmmmmmmmmmmmjo',
@@ -328,6 +347,37 @@ const PLANT: SpriteGrid = [
   '..bccccb..',
   '..bbccbb..',
   '...bbbb...',
+];
+
+/**
+ * Fern 20x24: a fountain of arcing fronds in a rose pot, for the wall
+ * under the window. Double resolution, sticker-outlined like the rest.
+ */
+const FERN: SpriteGrid = [
+  '....................',
+  '....................',
+  '.........gg.........',
+  '.......gvvGgv.......',
+  '......gGvvGgGgg.....',
+  '.....ggGvvGgGvv.....',
+  '....ggggvvGgvvvv....',
+  '...gGGGGvvGgGGGGv...',
+  '...gvvGvvvGggGgggg..',
+  '...gggggvvGgvvvvv...',
+  '..g.GGGgvvGgvGGG.v..',
+  '.gggGGGvGggGgGGGvvv.',
+  'ggGGGGGGGggGGGGGGGvv',
+  '.gGvvvvvGggGgggggGg.',
+  '.gvvvvvv.gg.gggggggg',
+  '.....KKKvgggKKK.....',
+  '.rrrrrrrrrrrrrrrrrr.',
+  '.PPPrrrrrrrrrrrrQQQ.',
+  '..PrrrrrrrrrrrrrQQ..',
+  '..PrrrrrrrrrrrrrQQ..',
+  '...PrrrrrrrrrrrQQ...',
+  '...PrrrrrrrrrrrQQ...',
+  '....PrrrrrrrrrQQ....',
+  '.....PrrrrrrrQQ.....',
 ];
 
 /**
@@ -1107,4 +1157,5 @@ export const SPRITES: Record<string, SpriteGrid> = {
   bowl_water_empty: BOWL_WATER_EMPTY,
   frame: FRAME,
   plant: PLANT,
+  fern: FERN,
 };
