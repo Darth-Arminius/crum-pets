@@ -77,9 +77,11 @@ export class HomeScene extends Phaser.Scene {
   private foodBowl!: Phaser.GameObjects.Image;
   private waterBowl!: Phaser.GameObjects.Image;
   private bedImg!: Phaser.GameObjects.Image;
+  private doorImg!: Phaser.GameObjects.Image;
   private hintFood!: Phaser.GameObjects.Image;
   private hintWater!: Phaser.GameObjects.Image;
   private hintBed!: Phaser.GameObjects.Image;
+  private hintDoor!: Phaser.GameObjects.Image;
   private hintShirt!: Phaser.GameObjects.Image;
   private hintPet!: Phaser.GameObjects.Image;
   private fly: Phaser.GameObjects.Image | null = null;
@@ -88,7 +90,6 @@ export class HomeScene extends Phaser.Scene {
   private washBtn!: Phaser.GameObjects.Container;
   private playBtn!: Phaser.GameObjects.Container;
   private treatBtn!: Phaser.GameObjects.Container;
-  private parkBtn!: Phaser.GameObjects.Container;
   private busy = false;
   private uiAccum = 0;
   // press-and-hold scrub washing
@@ -182,6 +183,16 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(2);
     this.frameImg.setInteractive({ useHandCursor: true });
     this.frameImg.on('pointerdown', () => this.showPoem());
+    // the door to the park, set into the wall at the far right with a gap
+    // at the edge so the wall still breathes. Taller than the window, the
+    // way a real door is. Clicking it is walkies.
+    this.doorImg = this.add
+      .image(440, 208, 'door')
+      .setOrigin(0.5, 1)
+      .setScale(3)
+      .setDepth(2);
+    this.doorImg.setInteractive({ useHandCursor: true });
+    this.doorImg.on('pointerdown', () => this.goPark());
     this.bedImg = this.add
       .image(396, 272, 'bed')
       .setOrigin(0.5, 1)
@@ -250,6 +261,13 @@ export class HomeScene extends Phaser.Scene {
       .setScale(1)
       .setDepth(30)
       .setVisible(false);
+    // the door pops a little tree on hover, the same promise the Park
+    // button used to make
+    this.hintDoor = this.add
+      .image(440, 90, 'icon_tree')
+      .setScale(1)
+      .setDepth(30)
+      .setVisible(false);
     // the chest opens the wardrobe: a rose t-shirt pops over it on hover,
     // tucked beside the chest so the fern on top never blocks it
     this.hintShirt = this.add
@@ -272,6 +290,7 @@ export class HomeScene extends Phaser.Scene {
     hover(this.foodBowl, this.hintFood);
     hover(this.waterBowl, this.hintWater);
     hover(this.bedImg, this.hintBed);
+    hover(this.doorImg, this.hintDoor);
     hover(this.chest, this.hintShirt);
 
     // --- Crumpet! ---
@@ -391,20 +410,18 @@ export class HomeScene extends Phaser.Scene {
 
     // --- action buttons ---
     // Feed/Water/Cuddle/Sleep live in the room now (bowls, bed, the dog
-    // himself); these stay as buttons, Treat between Play and Park so the
-    // scene buttons keep the right-hand end.
+    // himself), and so does the park: the door on the right wall. These
+    // three stay as buttons, centred in their spot on the floor.
     const actions: [ButtonIcon, string, () => void][] = [
       [{ texture: 'icon_wash', scale: 1 }, 'Wash', () => this.wash()],
       [{ texture: 'pull_toy', scale: 1.5 }, 'Play', () => this.play()],
       [{ texture: 'icon_treat', scale: 1 }, 'Treat', () => this.treat()],
-      [{ texture: 'icon_tree', scale: 1 }, 'Park', () => this.goPark()],
     ];
     actions.forEach(([icon, label, fn], i) => {
       const btn = makeButton(this, 143 + i * 65, 300, 62, 32, icon, label, fn);
       if (i === 0) this.washBtn = btn;
       if (i === 1) this.playBtn = btn;
       if (i === 2) this.treatBtn = btn;
-      if (i === 3) this.parkBtn = btn;
     });
 
     // --- persistence ---
@@ -1142,7 +1159,7 @@ export class HomeScene extends Phaser.Scene {
     this.tutStep = this.save.tutStep;
     // the tour can be interrupted mid-park-leg (reload, crash): pick the
     // tour back up where it left off instead of stranding the player here
-    // with the Park button gated and no dialog to skip from
+    // with the door gated and no dialog to skip from
     if (this.tutStep >= PARK_STEP_FROM && this.tutStep <= PARK_STEP_TO) {
       this.scene.start('Transition', { to: 'Park' });
       return;
@@ -1238,7 +1255,7 @@ export class HomeScene extends Phaser.Scene {
     this.setGate(this.washBtn, this.washBlocked());
     this.setGate(this.playBtn, this.tutBlocked('play'));
     this.setGate(this.treatBtn, this.treatBlocked());
-    this.setGate(this.parkBtn, this.tutBlocked('park'));
+    this.setGate(this.doorImg, this.tutBlocked('park'));
     this.setGate(this.bedImg, this.tutBlocked('bed'));
     this.setGate(this.chest, this.tutBlocked('side'));
     this.setGate(this.decorBtn, this.tutBlocked('side'));
@@ -1279,7 +1296,8 @@ export class HomeScene extends Phaser.Scene {
     }
 
     // a pulsing icon over whatever the step asks for. The button-row icons
-    // sit over the new four-button centres (143, 208, 273, 338) at y 300
+    // sit over the three-button centres (143, 208, 273) at y 300, and the
+    // park step points at the door instead of a button
     const targets: Record<
       number,
       { tex: string; x: number; y: number; follow: boolean; scale?: number }
@@ -1289,7 +1307,7 @@ export class HomeScene extends Phaser.Scene {
       4: { tex: 'heart', x: 0, y: 0, follow: true, scale: 1 },
       5: { tex: 'icon_treat', x: 273, y: 272, follow: false, scale: 1 },
       7: { tex: 'pull_toy', x: 208, y: 272, follow: false, scale: 1 },
-      8: { tex: 'icon_tree', x: 338, y: 272, follow: false, scale: 1 },
+      8: { tex: 'icon_tree', x: 440, y: 150, follow: false, scale: 1 },
       14: { tex: 'icon_wash', x: 143, y: 272, follow: false, scale: 1 },
       15: { tex: 'icon_sleep', x: 396, y: 204, follow: false, scale: 1 },
     };

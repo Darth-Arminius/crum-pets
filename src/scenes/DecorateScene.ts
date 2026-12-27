@@ -68,6 +68,7 @@ export class DecorateScene extends Phaser.Scene {
       .setDepth(1);
     this.add.image(80, 224, 'chest').setOrigin(0.5, 1).setScale(2.5).setDepth(3);
     this.add.image(396, 272, 'bed').setOrigin(0.5, 1).setScale(2).setDepth(2);
+    this.add.image(440, 208, 'door').setOrigin(0.5, 1).setScale(3).setDepth(2);
 
     uiText(this, 240, 14, 'Decorate', {
       fontFamily: 'monospace',

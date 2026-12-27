@@ -68,7 +68,7 @@ export const TUT_STEPS: TutStepDef[] = [
   },
   {
     title: '',
-    body: "Time for walkies! Click the Park button to take {name} out to the park.",
+    body: "Time for walkies! Click the door to take {name} out to the park.",
     mode: 'action',
   },
   {

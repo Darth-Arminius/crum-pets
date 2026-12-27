@@ -353,6 +353,50 @@ const FRAME: SpriteGrid = [
   'oooooooooooooooooo',
 ];
 
+/**
+ * The door to the park 20x34: a rose door in a wooden frame, two recessed
+ * panels (shaded along their top edges, lit along the bottom where the light
+ * catches), and a gold knob. Rose body with an H highlight, r mid and Q
+ * shade, the same three-tone language as the rest of the furniture. It
+ * carries its own hand-drawn frame, so no sticker outline.
+ */
+const DOOR: SpriteGrid = [
+  'oooooooooooooooooooo',
+  'ojjjjjjjjjjjjjjjjjjo',
+  'ojHHHHHHHHHHHHHHHHjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrQQQQQQQQQQQQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrHHHHHHHHHHHHrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrYYQjo',
+  'ojHrrrrrrrrrrrrMMQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrQQQQQQQQQQQQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrQrrrrrrrrrrQrQjo',
+  'ojHrHHHHHHHHHHHHrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojHrrrrrrrrrrrrrrQjo',
+  'ojQQQQQQQQQQQQQQQQjo',
+  'ojjjjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooooo',
+];
+
 /** Potted plant 10x12: leafy bush in a shaded coral pot. */
 const PLANT: SpriteGrid = [
   '...gggg...',
@@ -1506,6 +1550,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   bowl_water: BOWL_WATER,
   bowl_water_empty: BOWL_WATER_EMPTY,
   frame: FRAME,
+  door: DOOR,
   plant: PLANT,
   fern: FERN,
 };
