@@ -54,6 +54,7 @@ export class BathroomScene extends Phaser.Scene {
   private lastPX: number | null = null;
   private lastPY: number | null = null;
   private sponge: Phaser.GameObjects.Image | null = null;
+  private doorImg!: Phaser.GameObjects.Image;
   private card: Phaser.GameObjects.GameObject[] = [];
   private onVis = (): void => {
     if (document.visibilityState === 'hidden') writeSave(this.save);
@@ -95,11 +96,17 @@ export class BathroomScene extends Phaser.Scene {
     });
     // the indoor door: the same door grid, but its rose panels are painted
     // white so the washroom door never reads as the front door back home
-    addSprite(this, 'door_white', SPRITES.door, {
-      ...PALETTE,
-      r: '#f4f1ea',
-      H: '#fdfcf8',
-      Q: '#cfc8ba',
+    const whitePanels = { ...PALETTE, r: '#f4f1ea', H: '#fdfcf8', Q: '#cfc8ba' };
+    addSprite(this, 'door_white', SPRITES.door, whitePanels);
+    // the ajar copy, and through its sliver the outside is the house itself:
+    // the peach wall over the tiled floor, with the grout shade at the
+    // threshold, so the gap reads as "back into the house"
+    addSprite(this, 'door_white_open', SPRITES.door_open, {
+      ...whitePanels,
+      k: '#fde8d7', // the sky slot becomes the house wall
+      W: '#f3d2ba', // the cloud speck becomes a wall stripe shade
+      g: '#dda46b', // the grass slot becomes the floor tile
+      G: '#b98049', // the grass shade becomes the grout line
     });
 
     const usePack = dogPackEnabled();
@@ -121,8 +128,13 @@ export class BathroomScene extends Phaser.Scene {
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0x9fc4d8).setOrigin(0, 0);
     // the door home, set into the right wall with a gap at the edge so the
     // wall still breathes, the mirror of the home's own door, and painted
-    // white so it never reads as the outdoor door
-    this.add.image(EXIT_X, 208, 'door_white').setOrigin(0.5, 1).setScale(3).setDepth(2);
+    // white so it never reads as the outdoor door. It stands ajar for his
+    // entrance, the way the park door stands ajar for his return home
+    this.doorImg = this.add
+      .image(EXIT_X, 208, 'door_white_open')
+      .setOrigin(0.5, 1)
+      .setScale(3)
+      .setDepth(2);
     // the shower cubicle, centre stage: blue tiles, a brass head on a pipe,
     // a puddle and a drain at the base
     this.add.image(SHOWER_X, FLOOR_Y, 'shower').setOrigin(0.5, 1).setScale(3).setDepth(2);
@@ -168,8 +180,13 @@ export class BathroomScene extends Phaser.Scene {
     );
     this.pet.setOutfit(this.save.outfit);
     this.busy = true;
+    // the creak announces him stepping in, and the door clicks shut behind
+    // him once he is settled in the stall
+    sfx.doorOpen();
     void this.pet.walkTo(SHOWER_X, SHOWER_Y, 1100).then(() => {
       this.busy = false;
+      this.doorImg.setTexture('door_white');
+      sfx.doorClose();
     });
 
     // the scrub sponge follows the pointer once the rub begins
@@ -341,8 +358,14 @@ export class BathroomScene extends Phaser.Scene {
     void (async () => {
       this.busy = true;
       await this.wait(500);
+      // the door he leaves by creaks open before he sets off, the same way
+      // the park door announced his trip, and clicks shut behind him as the
+      // walk home begins
+      this.doorImg.setTexture('door_white_open');
+      sfx.doorOpen();
       await this.pet.walkTo(EXIT_X, EXIT_Y, 1000);
       writeSave(this.save);
+      sfx.doorClose();
       this.scene.start('Home', { fromBath: true });
     })();
   }
