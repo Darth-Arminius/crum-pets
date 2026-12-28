@@ -133,7 +133,9 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
   let oxTrim = ox;
   let scaleX = scaleKX;
   if (sleepJumper) {
-    const grid = SPRITES[`${item.id}_pk`];
+    // the recolour jumpers borrow the red barrel's grid via packBase, so
+    // the lookup follows the same fallback the texture registration uses
+    const grid = SPRITES[item.packBase ?? `${item.id}_pk`];
     const texH = grid?.length ?? 0;
     const texW = grid ? Math.max(...grid.map((row) => row.length)) : 0;
     if (texH > 8) {

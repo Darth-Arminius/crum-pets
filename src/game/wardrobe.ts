@@ -6,6 +6,7 @@ import {
   type Palette,
   type SpriteGrid,
 } from '../pixelart/sprites';
+import { breedOf } from '../v3/dogpack';
 
 /**
  * The wardrobe: accessories for Crumpet, unlocked by bond level — each slot
@@ -284,11 +285,14 @@ export function textureFor(
   breed = '',
   motion = '',
 ): string {
+  // rigs speak in dog ids ('corgi-1'), the fitted silhouettes in base
+  // breeds ('corgi'), so the lookup narrows first
+  const base = breedOf(breed);
   if (animated && item.slot === 'jumper' && motion === 'sleep') {
     return hasPackArt(item) ? `${item.id}_pk` : item.id;
   }
-  if (animated && item.slot === 'jumper' && JUMPER_SHAPES[breed]) {
-    return `${item.id}_pk_${breed}`;
+  if (animated && item.slot === 'jumper' && JUMPER_SHAPES[base]) {
+    return `${item.id}_pk_${base}`;
   }
   if (animated && hasPackArt(item)) return `${item.id}_pk`;
   // a piece with no front-facing grid at all (the jumpers, whose front art

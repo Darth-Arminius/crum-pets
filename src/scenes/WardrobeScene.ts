@@ -253,12 +253,16 @@ export class WardrobeScene extends Phaser.Scene {
         });
       this.gridLayer.add(bg);
 
-      // accessory icon, scaled to fit the cell
+      // accessory icon, scaled to fit the cell. textureFor, not the raw id:
+      // the jumpers shed their front-facing grids, so their icon is the
+      // side-on pack art (a raw item.id lookup would hand back the missing
+      // texture placeholder)
+      const iconKey = textureFor(item, false);
       const src = this.textures
-        .get(item.id)
+        .get(iconKey)
         .getSourceImage() as HTMLCanvasElement;
       const icon = this.add
-        .image(cx, cy - 7, item.id)
+        .image(cx, cy - 7, iconKey)
         .setScale(Math.min(40 / src.width, 30 / src.height))
         .setAlpha(unlocked ? 1 : 0.35);
       this.gridLayer.add(icon);
