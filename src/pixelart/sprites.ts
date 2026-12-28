@@ -2239,6 +2239,258 @@ export const COATS: Record<
   },
 };
 
+/**
+ * Downtown storefront facade, 60x84, drawn once and recoloured per shop
+ * (the house-presets trick): cream parapet cap, a sign panel for the shop's
+ * name, a glazed display window with a mullion and glass shine, a panelled
+ * door with a brass knob, and a plinth with a step. The awning is a separate
+ * sprite so each shop can stripe it in its own colours.
+ */
+const TOWN_SHOP: SpriteGrid = [
+  'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwddddddddddddddddddddddddddddddddddddddddddddddddddwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdwwwww',
+  'wwwwwddddddddddddddddddddddddddddddddddddddddddddddddddwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',
+  'wwwwoooooooooooooooooooooooooooooooooowwwwooooooooooooooowww',
+  'wwwwoooooooooooooooooooooooooooooooooowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkWkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkWkkkkkkoowww',
+  'wwwwookkkkkkWkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkWkkkkkoowww',
+  'wwwwookkkkkkkWkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkWkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkWkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkWkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkWkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwookkkkkkkkkkkoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwooooooooooooooowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoowwwwwwwwwwwoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoowwwwwwwwwwwoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoowwwwwwwwwwwoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdddddddmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoomydwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoomMdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoowwwwoommdwwwwwdmmoowww',
+  'wwwwoooooooooooooooooooooooooooooooooowwwwookkkkkkkkkkkoowww',
+  'wwwoooooooooooooooooooooooooooooooooooowwwookkkkkkkkkkkoowww',
+  'wwwjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjwwwookkkkkkkkkkkoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdwwwwwdmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoommdddddddmmoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoowwwwwwwwwwwoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoowwwwwwwwwwwoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoowwwwwwwwwwwoowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwooooooooooooooowww',
+  'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwooooooooooooooowww',
+  'dddddddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmdd',
+  'dddddddddddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmmdd',
+  'dddddddddddddddddddddddddddddddddddddddddzzzzzzzzzzzzzzzzzdd',
+  'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+  'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+  'jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj',
+];
+
+/**
+ * Scalloped shop awning, 60x14: shadow line where it meets the wall, five-
+ * pixel stripes (mid colour per shop, white between), a shade under the
+ * canvas, and scalloped tabs with one-pixel tips along the hem.
+ */
+const TOWN_AWNING: SpriteGrid = [
+  'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+  'FFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWWFFFFFWWWWW',
+  '.FFF..WWW..FFF..WWW..FFF..WWW..FFF..WWW..FFF..WWW..FFF..WWW.',
+  '..F....W....F....W....F....W....F....W....F....W....F....W..',
+];
+
+/**
+ * Pavement slab tile, 16x16, for the high street: warm stone slabs in running
+ * bond with grout lines, worn specks and the odd pale sheen, so the street
+ * reads trodden and lived-in like the park path.
+ */
+const TOWN_PAVEMENT: SpriteGrid = [
+  'pppppppppppjppnp',
+  'ppnppppppppjpppp',
+  'pppppppppppjpphp',
+  'ppppnnpppppjpppp',
+  'pppppppppppjpppp',
+  'pnpppppppppjpppp',
+  'ppppppnppppjpphn',
+  'jjjjjjjjjjjjjjjj',
+  'pppjpppppppppppp',
+  'pppjppnpnppppppp',
+  'pppjpppppphppppp',
+  'nppjppppppppppnp',
+  'pppjpppppppppppp',
+  'pppjppppppnppphn',
+  'pppjpnpppppppppp',
+  'jjjjjjjjjjjjjjjj',
+];
+
+/**
+ * Street lamp, 10x40: a lit lantern (glass with a white sparkle on the lit
+ * side) on a pole shaded down its right edge, flaring to a base with a ground
+ * shadow.
+ */
+const TOWN_LAMP: SpriteGrid = [
+  '....OO....',
+  '...OOOO...',
+  '...OyWO...',
+  '...OyyO...',
+  '...OyyO...',
+  '...OyyO...',
+  '...OyyO...',
+  '...OyyO...',
+  '...OOOO...',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '....eO....',
+  '...OOOO...',
+  '..eOOOOe..',
+  '..eOOOOe..',
+  '.eeeeeeee.',
+];
+
+/**
+ * Flower planter box, 18x12: a plank wooden box with a shaded foot, two
+ * two-tone blooms with gold centres rising from a leafy mound.
+ */
+const TOWN_PLANTER: SpriteGrid = [
+  '...P........P.....',
+  '..PPP......PPP....',
+  '..PyP......PyP....',
+  '..gg...gggg...gg..',
+  '.gGg..gGgg..gGg...',
+  '.jjjjjjjjjjjjjjj..',
+  '.oooojooojooojooo.',
+  '.oooojooojooojooo.',
+  '.oooojooojooojooo.',
+  '.oooojooojooojooo.',
+  '.oooojooojooojooo.',
+  '..jjjjjjjjjjjjjj..',
+];
+
+/**
+ * Street bench, 26x14: two slatted backrest rails, a seat with its shaded
+ * underside, arm posts and four legs, all in the park's wood tones.
+ */
+const TOWN_BENCH: SpriteGrid = [
+  '..oooooooooooooooooooooo..',
+  '..jjjjjjjjjjjjjjjjjjjjjj..',
+  '..oooooooooooooooooooooo..',
+  '..jjjjjjjjjjjjjjjjjjjjjj..',
+  '.e......................e.',
+  'oooooooooooooooooooooooooo',
+  'jjjjjjjjjjjjjjjjjjjjjjjjjj',
+  '.ee....................ee.',
+  '..eO..................eO..',
+  '..eO..................eO..',
+  '..eO..................eO..',
+  '..eO..................eO..',
+  '..eO..................eO..',
+  '..ee..................ee..',
+];
+
+/**
+ * A-frame sandwich board, 14x16: the bakery's pavement sign, a cream panel
+ * framed in wood with a little cupcake painted on it, standing on splayed
+ * legs.
+ */
+const TOWN_BOARD: SpriteGrid = [
+  '...jjjjjjjj...',
+  '..oooooooooo..',
+  '..ommmmmmmdo..',
+  '..ommmFmmmdo..',
+  '..omHPmmmmdo..',
+  '..omPPPPmmdo..',
+  '..omBBBBBmdo..',
+  '..omBBBBDmdo..',
+  '..ommBBDmmdo..',
+  '..ommmmmmmdo..',
+  '..ommmmmmmdo..',
+  '..ommmmmmmdo..',
+  '..oooooooooo..',
+  '...j......j...',
+  '..j........j..',
+  '..j........j..',
+];
+
 export const SPRITES: Record<string, SpriteGrid> = {
   dach_idle: DACH_IDLE,
   cockapoo_idle: COCKAPOO_IDLE,
@@ -2321,4 +2573,11 @@ export const SPRITES: Record<string, SpriteGrid> = {
   signpost: SIGNPOST,
   plant: PLANT,
   fern: FERN,
+  town_shop: TOWN_SHOP,
+  town_awning: TOWN_AWNING,
+  town_pavement: TOWN_PAVEMENT,
+  town_lamp: TOWN_LAMP,
+  town_planter: TOWN_PLANTER,
+  town_bench: TOWN_BENCH,
+  town_board: TOWN_BOARD,
 };
