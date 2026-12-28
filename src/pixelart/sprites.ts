@@ -398,6 +398,50 @@ const DOOR: SpriteGrid = [
 ];
 
 /**
+ * The same door, just ajar 20x34: the panel swings a little towards the
+ * viewer, so it compresses towards its hinges on the left and a dark
+ * edge (the door's own thickness) opens up on the knob side. Through the
+ * gap, a two-pixel sliver of the outside: sky over grass, with one cloud
+ * speck. Same frame, same threshold, same three-tone rose language.
+ */
+const DOOR_OPEN: SpriteGrid = [
+  'oooooooooooooooooooo',
+  'ojjjjjjjjjjjjjjjjjjo',
+  'ojHHHHHHHHHHHHHekkjo',
+  'ojHrrrrrrrrrrrQekkjo',
+  'ojHrrrrrrrrrrrQekkjo',
+  'ojHrQQQQQQQQQrQekkjo',
+  'ojHrQrrrrrrrQrQekWjo',
+  'ojHrQrrrrrrrQrQekkjo',
+  'ojHrQrrrrrrrQrQekkjo',
+  'ojHrQrrrrrrrQrQekkjo',
+  'ojHrQrrrrrrrQrQekkjo',
+  'ojHrQrrrrrrrQrQekkjo',
+  'ojHrHHHHHHHHHrQekkjo',
+  'ojHrrrrrrrrrrrQekkjo',
+  'ojHrrrrrrrrrrrQekkjo',
+  'ojHrrrrrrrrrrYYekkjo',
+  'ojHrrrrrrrrrrMMekkjo',
+  'ojHrrrrrrrrrrrQekkjo',
+  'ojHrQQQQQQQQQrQeggjo',
+  'ojHrQrrrrrrrQrQeggjo',
+  'ojHrQrrrrrrrQrQeggjo',
+  'ojHrQrrrrrrrQrQeggjo',
+  'ojHrQrrrrrrrQrQeggjo',
+  'ojHrQrrrrrrrQrQeggjo',
+  'ojHrHHHHHHHHHrQeggjo',
+  'ojHrrrrrrrrrrrQeggjo',
+  'ojHrrrrrrrrrrrQeggjo',
+  'ojHrrrrrrrrrrrQeggjo',
+  'ojHrrrrrrrrrrrQeggjo',
+  'ojHrrrrrrrrrrrQeggjo',
+  'ojHrrrrrrrrrrrQeGGjo',
+  'ojQQQQQQQQQQQQQeGGjo',
+  'ojjjjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooooo',
+];
+
+/**
  * The bathroom sign 20x14: a little cream plaque on the home's left wall,
  * pointing the way to the washroom. A water-blue arrow (light on top, deep
  * shade beneath) drives left, with two soap bubbles trailing behind it.
@@ -1742,6 +1786,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   bowl_water_empty: BOWL_WATER_EMPTY,
   frame: FRAME,
   door: DOOR,
+  door_open: DOOR_OPEN,
   bath_sign: BATH_SIGN,
   shower: SHOWER,
   toilet: TOILET,

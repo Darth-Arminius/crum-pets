@@ -18,6 +18,9 @@
  *    The tapes are quiet and long, and some takes carry the handler's voice
  *    before/after the dog noise, so every clip is a spectrogram-verified
  *    dog-only segment, filtered and gain-boosted to sit over the music.
+ *  - door-open/door-close .m4a — a real wooden room door, opening and
+ *    closing takes from Iwan Gabovitch (qubodup), CC0 1.0, via OpenGameArt's
+ *    "Door open, door close". The first clean take of each, played whole.
  *
  * Downloads start at page load (fetch needs no gesture); decoding waits for
  * the first user gesture, per browser autoplay rules.
@@ -32,6 +35,8 @@ import park3MusicUrl from '../assets/audio/park3.m4a';
 import barkUrl from '../assets/audio/bark.mp3';
 import pantUrl from '../assets/audio/pant.mp3';
 import pantfastUrl from '../assets/audio/pantfast.mp3';
+import doorOpenUrl from '../assets/audio/door-open.m4a';
+import doorCloseUrl from '../assets/audio/door-close.m4a';
 
 type ToneOpts = { type?: OscillatorType; vol?: number; delay?: number; slide?: number };
 type MusicMode = 'home' | 'park';
@@ -45,7 +50,9 @@ type RawKey =
   | 'park3'
   | 'bark'
   | 'pant'
-  | 'pantfast';
+  | 'pantfast'
+  | 'dooropen'
+  | 'doorclose';
 
 /** Trimmed segment of a tape recording: start (s), length (s), gain boost. */
 type ClipSpec = { from: number; dur: number; vol: number; rate?: number };
@@ -119,6 +126,8 @@ class Sfx {
   /** Each scene's playlist: tracks play in order, then the set repeats. */
   private musicBufs: Partial<Record<MusicMode, AudioBuffer[]>> = {};
   private clipBufs: Partial<Record<'bark' | 'yip' | 'pant' | 'cuddle', AudioBuffer>> = {};
+  /** Whole-clip foley: the room door, opening and closing. */
+  private doorBufs: Partial<Record<'open' | 'close', AudioBuffer>> = {};
 
   /** The track the scenes asked for, and the source actually playing it. */
   private musicMode: MusicMode | null = null;
@@ -151,6 +160,8 @@ class Sfx {
       grab('bark', barkUrl),
       grab('pant', pantUrl),
       grab('pantfast', pantfastUrl),
+      grab('dooropen', doorOpenUrl),
+      grab('doorclose', doorCloseUrl),
     ]).then(() => undefined);
   }
 
@@ -390,12 +401,14 @@ class Sfx {
     };
     // wave one: the first track of each set plus the dog clips, so the bed
     // and the sounds can start while the companions are still decoding
-    const [home, park, dog, pant, pantfast] = await Promise.all([
+    const [home, park, dog, pant, pantfast, dooropen, doorclose] = await Promise.all([
       decode('home'),
       decode('park'),
       decode('bark'),
       decode('pant'),
       decode('pantfast'),
+      decode('dooropen'),
+      decode('doorclose'),
     ]);
     if (home) this.musicBufs.home = [trimEdges(home, ctx)];
     if (park) this.musicBufs.park = [trimEdges(park, ctx)];
@@ -405,6 +418,8 @@ class Sfx {
     }
     if (pant) this.clipBufs.pant = pant;
     if (pantfast) this.clipBufs.cuddle = pantfast;
+    if (dooropen) this.doorBufs.open = trimEdges(dooropen, ctx);
+    if (doorclose) this.doorBufs.close = trimEdges(doorclose, ctx);
     this.beginMusicIfPending();
     // wave two: the companions, appended to the playlists; the chain picks
     // them up at the next wrap, so a slow decode never delays the first note
@@ -488,6 +503,48 @@ class Sfx {
   /** A slow, contented pant — the "ahh, don't stop" sound while being cuddled. */
   cuddle(): void {
     this.playClip('cuddle');
+  }
+
+  /* ---------------------------- door foley ---------------------------- */
+
+  /**
+   * The room door, played whole: a real hinge creak and latch from a real
+   * wooden door. Trimming already happened at decode; all that is left is a
+   * soft edge fade so the clip never starts or ends with a tick.
+   */
+  private playDoor(kind: 'open' | 'close', vol: number): void {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const buf = this.doorBufs[kind];
+    if (!buf) {
+      void this.decodeAll(); // buffers arrive shortly; this instance is skipped
+      return;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    const t0 = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.setValueAtTime(vol, t0 + Math.max(0.03, buf.duration - 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + buf.duration);
+    src.connect(g);
+    g.connect(this.master);
+    src.start(t0);
+    src.onended = () => {
+      src.disconnect();
+      g.disconnect();
+    };
+  }
+
+  /** The door swings open: the creak before Crumpet heads out, or back in. */
+  doorOpen(): void {
+    this.playDoor('open', 0.3);
+  }
+
+  /** The door clicks shut behind him: a touch firmer than the open. */
+  doorClose(): void {
+    this.playDoor('close', 0.4);
   }
 
   /* ------------------------- UI blip synth ------------------------- */

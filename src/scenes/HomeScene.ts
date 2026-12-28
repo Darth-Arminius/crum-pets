@@ -233,6 +233,12 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(2);
     this.doorImg.setInteractive({ useHandCursor: true });
     this.doorImg.on('pointerdown', () => this.goDoor());
+    // coming back from the park, the door still stands open behind him; it
+    // clicks shut once he has trod home to his corner (see the arrival walk)
+    if (this.arrive === 'door') {
+      this.doorImg.setTexture('door_open');
+      sfx.doorOpen();
+    }
     this.bedImg = this.add
       .image(396, 272, 'bed')
       .setOrigin(0.5, 1)
@@ -390,6 +396,11 @@ export class HomeScene extends Phaser.Scene {
         .walkTo(PET_HOME_X, PET_HOME_Y, 1200)
         .then(() => {
           this.busy = false;
+          // home and settled: ease the door shut behind him
+          if (this.arrive === 'door') {
+            this.doorImg.setTexture('door');
+            sfx.doorClose();
+          }
         });
     }
     this.pet.setBodyInteractive();
@@ -1454,6 +1465,10 @@ export class HomeScene extends Phaser.Scene {
   private async goDoor(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    // the door opens on the click itself: the creak announces that he is
+    // coming, before he has even reached it
+    this.doorImg.setTexture('door_open');
+    sfx.doorOpen();
     await this.pet.walkTo(DOOR_X, DOOR_WALK_Y, 1000);
     this.busy = false;
     this.goPark();
@@ -1481,7 +1496,9 @@ export class HomeScene extends Phaser.Scene {
       writeSave(this.save);
     }
     writeSave(this.save);
-    sfx.click();
+    // the door clicks shut behind him as the walk begins; it stands as the
+    // only feedback, no separate blip on top
+    sfx.doorClose();
     this.scene.start('Transition', { to: 'Park' });
   }
 
