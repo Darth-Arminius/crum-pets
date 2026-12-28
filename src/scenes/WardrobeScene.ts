@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { ensureHouseTextures, houseTexture } from '../game/house';
-import { bondProgress, loadSave, writeSave } from '../game/state';
+import { bondProgress, loadSave, MAX_LEVEL, writeSave } from '../game/state';
 import {
   ensureWardrobeTextures,
   itemById,
@@ -117,7 +117,9 @@ export class WardrobeScene extends Phaser.Scene {
       this,
       240,
       35,
-      `Bond level ${lv}. More things unlock as you grow closer`,
+      lv >= MAX_LEVEL
+        ? 'Bond level 10. The entire wardrobe is yours to play with!'
+        : `Bond level ${lv}. More things unlock as you grow closer`,
       {
         fontFamily: 'monospace',
         fontSize: '9px',
