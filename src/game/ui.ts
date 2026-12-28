@@ -703,10 +703,10 @@ export class PetController {
         continue;
       }
       if (existing) {
-        existing.setTexture(textureFor(item, this.animated, this.breed));
+        existing.setTexture(textureFor(item, this.animated, this.breed, this.motion));
       } else {
         this.outfitImgs[slot] = this.scene.add
-          .image(this.baseX, this.baseY, textureFor(item, this.animated, this.breed))
+          .image(this.baseX, this.baseY, textureFor(item, this.animated, this.breed, this.motion))
           .setOrigin(0.5, 1)
           .setDepth(6);
       }
@@ -736,6 +736,10 @@ export class PetController {
       const img = this.outfitImgs[slot];
       const item: WardrobeItem | undefined = itemById(this.outfit[slot]);
       if (!img || !item) continue;
+      // the pose can change without a re-equip (bedtime swaps to the sleep
+      // loaf), so the texture follows the motion every frame
+      const key = textureFor(item, this.animated, this.breed, this.motion);
+      if (img.texture.key !== key) img.setTexture(key);
       const p = outfitPlacement({
         breed: this.breed,
         item,

@@ -76,4 +76,10 @@ describe('placement and textures', () => {
     expect(textureFor(withArt, false)).toBe(withArt.id);
     expect(textureFor(withoutArt, true)).toBe(withoutArt.id);
   });
+
+  it('a dozing jumper falls back to the barrel, never the fitted silhouette', () => {
+    const jumper = WARDROBE_ITEMS.find((i) => i.slot === 'jumper' && hasPackArt(i))!;
+    expect(textureFor(jumper, true, 'corgi')).toBe(`${jumper.id}_pk_corgi`);
+    expect(textureFor(jumper, true, 'corgi', 'sleep')).toBe(`${jumper.id}_pk`);
+  });
 });

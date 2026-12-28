@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { DOG_BODIES, breedOf } from '../v3/dogpack';
 import { BREED_FITS } from '../v3/clothing-fits';
 import { placementFor, type Slot, type WardrobeItem } from './wardrobe';
+import { SPRITES } from '../pixelart/sprites';
 
 /**
  * Where a wardrobe piece sits on the dog: the shared maths for every place
@@ -83,8 +84,12 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
   // the sleep loaf tucks the head so far down that no collar position
   // reads right, so the collar simply vanishes while he dozes
   const visible = !(animated && slot === 'collar' && motion === 'sleep');
-  // a hand-fitted breed speaks pack-frame pixels directly
-  const fit = animated ? BREED_FITS[breedOf(o.breed)]?.[slot] : undefined;
+  // a hand-fitted breed speaks pack-frame pixels directly, except while
+  // dozing: the sleep loaf tucks the head under the fitted silhouette's
+  // shoulders, so the jumper drops back to the barrel's shared anchors,
+  // the fit that never covered his face (and the texture matches)
+  const sleepJumper = animated && slot === 'jumper' && motion === 'sleep';
+  const fit = animated && !sleepJumper ? BREED_FITS[breedOf(o.breed)]?.[slot] : undefined;
   const { anchor, size } = placementFor(item, animated);
   // shared anchors are in old-dog pixels (34x23 body); the animated rig is
   // a bigger frame at a smaller scale, so offsets and piece sizes scale by
@@ -114,14 +119,39 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
   // alone (squash included); the legacy-anchor path still needs rigK to
   // stretch old-dog sizes onto the bigger pack frame
   const scaleKX = sx * (fit ? 1 : rigK) * sizeK;
-  const scaleKY = sy * (fit ? 1 : rigK) * sizeK;
+  let scaleKY = sy * (fit ? 1 : rigK) * sizeK;
+  // the sleeping jumper draws as the old barrel, and the loaf is a touch
+  // shorter than a full-height barrel wants to be, so it scales down by
+  // 4px at the top and bottom (8px of sprite px in total). The origin is
+  // bottom-centre, so the anchor rides up 4px as well and the trim lands
+  // evenly on both ends instead of all coming off the top. Horizontally
+  // it trims 2px off the left and 4px off the right (6px of sprite px):
+  // the centred scale covers 3px each side, so the piece shifts 1 sprite
+  // px toward the left to move the extra trim onto the right, mirroring
+  // with the dog like every other horizontal offset.
+  let oyTrim = oy;
+  let oxTrim = ox;
+  let scaleX = scaleKX;
+  if (sleepJumper) {
+    const grid = SPRITES[`${item.id}_pk`];
+    const texH = grid?.length ?? 0;
+    const texW = grid ? Math.max(...grid.map((row) => row.length)) : 0;
+    if (texH > 8) {
+      oyTrim = oy - 4 * scaleKY;
+      scaleKY *= (texH - 8) / texH;
+    }
+    if (texW > 6) {
+      oxTrim = ox - scaleKX * flip;
+      scaleX *= (texW - 6) / texW;
+    }
+  }
   const rad = Phaser.Math.DegToRad(o.angleDeg);
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
   return {
-    x: o.dogX + ox * cos - oy * sin,
-    y: o.dogY + ox * sin + oy * cos,
-    scaleX: scaleKX,
+    x: o.dogX + oxTrim * cos - oyTrim * sin,
+    y: o.dogY + oxTrim * sin + oyTrim * cos,
+    scaleX,
     scaleY: scaleKY,
     visible,
   };

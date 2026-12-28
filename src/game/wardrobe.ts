@@ -109,7 +109,8 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     anchor: [0, -4],
     packAnchor: [5, -3],
     packSize: 0.75,
-    palette: { x: '#5aa843' },
+    // the hem's cross checks against a darker green than x
+    palette: { x: '#5aa843', G: '#4c8f39' },
   },
   {
     id: 'acc_jumper_red',
@@ -226,12 +227,39 @@ export function hasPackArt(item: WardrobeItem): boolean {
 /**
  * The fitted silhouettes are drawn in the recolour language (F body, W
  * stripe, x shade). Pieces whose own grid speaks a different character set
- * remap onto it at register time, so the Christmas jumper's forest/cream
- * letters land on the shared shape without a second set of drawings.
+ * remap onto it at register time, so the Christmas jumper's forest letters
+ * land on the shared shape without a second set of drawings. The remap is
+ * one pass over the source characters, so the stripes' W can safely become
+ * F: that paints them the red jumper's red for a green-and-red Christmas
+ * look without the new F turning into body green.
  */
 const FITTED_SHAPE_CHAR_REMAP: Record<string, Record<string, string>> = {
-  acc_jumper_xmas: { F: 'g', W: 'm' },
+  acc_jumper_xmas: { F: 'g', W: 'F' },
 };
+
+/**
+ * Pieces that wear a cross-stitch pattern instead of a solid body: coloured
+ * pixels flip in 2x2 blocks, so the knit reads as little squares rather than
+ * noise at dog scale. Two families, like the garment: the body and stripe
+ * letters (g and F after the remap) check light green against red, and the
+ * hem shade (x) checks against the item's darker G so the hem stays the
+ * darker bit. The parity runs over both, so the blocks stay aligned.
+ */
+const FITTED_SHAPE_CROSS: readonly string[] = ['acc_jumper_xmas'];
+
+function crossGrid(grid: SpriteGrid): SpriteGrid {
+  return grid.map((row, y) =>
+    row
+      .split('')
+      .map((ch, x) => {
+        const flip = (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 1;
+        if (ch === 'g' || ch === 'F') return flip ? 'F' : 'g';
+        if (ch === 'x') return flip ? 'G' : 'x';
+        return ch;
+      })
+      .join(''),
+  );
+}
 
 function remapGridChars(grid: SpriteGrid, map: Record<string, string>): SpriteGrid {
   if (Object.keys(map).length === 0) return grid;
@@ -246,8 +274,19 @@ function remapGridChars(grid: SpriteGrid, map: Record<string, string>): SpriteGr
 /** Texture key to draw an item with: the `_pk` variant on the pack rig.
  *  The jumper slot additionally carries per-breed fitted silhouettes (see
  *  JUMPER_SHAPES); when the breed has one, that variant is worn instead of
- *  the shared barrel. */
-export function textureFor(item: WardrobeItem, animated: boolean, breed = ''): string {
+ *  the shared barrel. The sleep loaf is the exception: the fitted
+ *  silhouette, tuned for the upright poses, ends up over the dog's face,
+ *  so a dozing jumper falls back to the old barrel that draped over the
+ *  loaf nicely. */
+export function textureFor(
+  item: WardrobeItem,
+  animated: boolean,
+  breed = '',
+  motion = '',
+): string {
+  if (animated && item.slot === 'jumper' && motion === 'sleep') {
+    return hasPackArt(item) ? `${item.id}_pk` : item.id;
+  }
   if (animated && item.slot === 'jumper' && JUMPER_SHAPES[breed]) {
     return `${item.id}_pk_${breed}`;
   }
@@ -289,7 +328,8 @@ export function ensureWardrobeTextures(scene: Phaser.Scene): void {
     if (item.slot === 'jumper') {
       const remap = FITTED_SHAPE_CHAR_REMAP[item.id] ?? {};
       for (const breed of Object.keys(JUMPER_SHAPES)) {
-        const shape = remapGridChars(JUMPER_SHAPES[breed], remap);
+        let shape = remapGridChars(JUMPER_SHAPES[breed], remap);
+        if (FITTED_SHAPE_CROSS.includes(item.id)) shape = crossGrid(shape);
         addSprite(scene, `${item.id}_pk_${breed}`, outlineGrid(shape), palette);
       }
     }

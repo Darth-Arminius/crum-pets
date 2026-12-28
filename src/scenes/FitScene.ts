@@ -3,6 +3,7 @@ import { outfitPlacement, MOTION_SHIFT } from '../game/outfit';
 import {
   ensureWardrobeTextures,
   itemById,
+  itemsForSlot,
   placementFor,
   textureFor,
   type Slot,
@@ -23,16 +24,20 @@ import { BREED_FITS } from '../v3/clothing-fits';
 
 /**
  * Dev-only clothing fitting page, opened with the #fit hash. Renders every
- * breed with a hat, jumper and collar at once so the per-breed fits in
- * v3/clothing-fits.ts can be eyeballed and adjusted. Click a dog for a big
- * close-up with anchor crosshairs and live values. Not part of the game's
- * scene list unless the hash asks for it, so players never see it.
+ * breed so the per-breed fits in v3/clothing-fits.ts can be eyeballed and
+ * adjusted. Click a dog for a big close-up with anchor crosshairs and live
+ * values. Not part of the game's scene list unless the hash asks for it, so
+ * players never see it.
+ *
+ * The panel's wear rows toggle what each slot draws: one piece per slot,
+ * just like play, and tapping the worn piece again takes it off.
  *
  * A small console API drives tuning without reloads:
  *   __fit.dump()                        the whole table as JSON
  *   __fit.set('husky', 'hat', -15, -36) move one fit (optional size arg)
  *   __fit.focus('husky')                open the close-up for a breed
  *   __fit.motion('sleep')               check the clothes against a pose
+ *   __fit.wear('hat', 'acc_santa')      put a piece on, '' takes it off
  *
  * A DOM panel (built in buildPanel) sits beside the canvas: click a dog,
  * nudge each slot 1px per click with the arrow buttons, then copy the whole
@@ -49,11 +54,8 @@ const PROBE_ITEMS: Record<Slot, string> = {
   collar: 'acc_collar_red',
 };
 
-/**
- * Slots the page draws. Hat and collar are parked for now so the fitted
- * jumpers read without clutter; the tuning panel still lists all three.
- */
-const FIT_SLOTS: readonly Slot[] = ['jumper'];
+/** Every slot the page can draw; what a slot wears is a panel toggle. */
+const ALL_SLOTS: readonly Slot[] = ['hat', 'jumper', 'collar'];
 
 /**
  * Grid growth factor. Every grid dog is drawn through dogScale(), the same
@@ -91,6 +93,9 @@ export class FitScene extends Phaser.Scene {
   private nudgeMode: 'idle' | 'sleep' = 'idle';
   private poseBtns: HTMLButtonElement[] = [];
   private nudgeBtns: HTMLButtonElement[] = [];
+  /** What each slot wears on the page; absent or '' means bare. */
+  private worn: Partial<Record<Slot, string>> = { jumper: 'acc_jumper_red' };
+  private wearChips: HTMLButtonElement[] = [];
 
   constructor() {
     super('Fit');
@@ -123,12 +128,14 @@ export class FitScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
       sprite.play(`dog_${dog}_idle`, true);
       const items: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
-      for (const slot of FIT_SLOTS) {
-        const item = itemById(PROBE_ITEMS[slot])!;
+      for (const slot of ALL_SLOTS) {
+        // one image per slot; the wear toggles swap its texture and show it
+        const item = itemById(this.worn[slot] ?? PROBE_ITEMS[slot])!;
         items[slot] = this.add
-          .image(cx, feetY, textureFor(item, true, breed))
+          .image(cx, feetY, textureFor(item, true, breed, this.motion))
           .setOrigin(0.5, 1)
-          .setDepth(6);
+          .setDepth(6)
+          .setVisible(!!this.worn[slot]);
       }
       uiText(this, cx, feetY + 5, breed, {
         fontFamily: 'monospace',
@@ -212,6 +219,33 @@ export class FitScene extends Phaser.Scene {
       modeRow.appendChild(b);
     }
     panel.appendChild(modeRow);
+
+    // wear toggles: one chip per piece, one piece per slot like play, and
+    // tapping the worn chip again takes it off
+    const wearTitle = document.createElement('div');
+    wearTitle.textContent = 'wear (tap to toggle)';
+    wearTitle.style.cssText = 'font-weight:bold;margin-bottom:2px;';
+    panel.appendChild(wearTitle);
+    for (const slot of ALL_SLOTS) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-bottom:3px;';
+      const label = document.createElement('span');
+      label.textContent = slot;
+      label.style.cssText = 'width:44px;';
+      row.appendChild(label);
+      for (const item of itemsForSlot(slot)) {
+        const b = document.createElement('button');
+        b.textContent = item.label;
+        b.style.cssText = `${btnCss}font-size:10px;`;
+        b.dataset.slot = slot;
+        b.dataset.id = item.id;
+        b.addEventListener('click', () => this.setWear(slot, this.worn[slot] === item.id ? '' : item.id));
+        this.wearChips.push(b);
+        row.appendChild(b);
+      }
+      panel.appendChild(row);
+    }
+
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:4px;margin-bottom:4px;';
@@ -298,6 +332,32 @@ export class FitScene extends Phaser.Scene {
     this.updatePanel();
   }
 
+  /**
+   * Swap what a slot wears across the whole page; '' means bare. A slot
+   * only ever wears one piece at a time, exactly like play, so setting one
+   * replaces whatever else the slot had on.
+   */
+  private setWear(slot: Slot, id: string): void {
+    this.worn[slot] = id;
+    this.syncTextures();
+    this.refresh();
+    this.updatePanel();
+  }
+
+  /** Retexture and show/hide every slot image to match the wear state. */
+  private syncTextures(): void {
+    const apply = (slot: Slot, img: Phaser.GameObjects.Image | undefined, breed: string): void => {
+      if (!img) return;
+      const id = this.worn[slot];
+      const item = itemById(id ?? PROBE_ITEMS[slot])!;
+      img.setTexture(textureFor(item, true, breed, this.motion)).setVisible(!!id);
+    };
+    for (const cell of this.cells) {
+      for (const slot of ALL_SLOTS) apply(slot, cell.items[slot], cell.breed);
+    }
+    for (const slot of ALL_SLOTS) apply(slot, this.focusItems[slot], this.focusBreed);
+  }
+
   /** The paste-back format: one line per breed, slot then [x,y] in frame px. */
   private fitsText(): string {
     return DOG_BREED_IDS.map((b) => {
@@ -325,6 +385,11 @@ export class FitScene extends Phaser.Scene {
     }
     for (const b of this.nudgeBtns) {
       const on = b.dataset.mode === this.nudgeMode;
+      b.style.background = on ? '#8a5a30' : '';
+      b.style.color = on ? '#fff7ef' : '';
+    }
+    for (const b of this.wearChips) {
+      const on = this.worn[b.dataset.slot as Slot] === b.dataset.id;
       b.style.background = on ? '#8a5a30' : '';
       b.style.color = on ? '#fff7ef' : '';
     }
@@ -374,11 +439,20 @@ export class FitScene extends Phaser.Scene {
     frameIndex: number,
   ): void {
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
-    for (const slot of FIT_SLOTS) {
+    for (const slot of ALL_SLOTS) {
       const img = items[slot];
-      const item = itemById(PROBE_ITEMS[slot])!;
       if (!img) continue;
+      const id = this.worn[slot];
+      if (!id) {
+        img.setVisible(false);
+        continue;
+      }
+      const item = itemById(id)!;
       const p = this.place(dog, dogX, dogY, scale, item, frameIndex);
+      // the pose can change without a wear toggle (the pose buttons), and
+      // sleep swaps jumpers back to the barrel, so the texture follows too;
+      // the dog id ('corgi-1') is narrowed to the bare breed for the lookup
+      img.setTexture(textureFor(item, true, breedOf(dog), this.motion));
       img
         .setPosition(p.x, p.y)
         .setScale(p.scaleX, p.scaleY)
@@ -443,11 +517,12 @@ export class FitScene extends Phaser.Scene {
     this.focusDog.play(`dog_${dog}_${this.motion}`, true);
     this.focusLayer.add(this.focusDog);
 
-    for (const slot of FIT_SLOTS) {
-      const item = itemById(PROBE_ITEMS[slot])!;
+    for (const slot of ALL_SLOTS) {
+      const item = itemById(this.worn[slot] ?? PROBE_ITEMS[slot])!;
       this.focusItems[slot] = this.add
         .image(160, 224, textureFor(item, true, breed))
-        .setOrigin(0.5, 1);
+        .setOrigin(0.5, 1)
+        .setVisible(!!this.worn[slot]);
       this.focusLayer.add(this.focusItems[slot]);
     }
 
@@ -485,10 +560,15 @@ export class FitScene extends Phaser.Scene {
     const frameIndex = Number(this.focusDog.frame.name) || 0;
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
     this.crossLayer.removeAll(true);
-    for (const slot of FIT_SLOTS) {
+    for (const slot of ALL_SLOTS) {
       const img = this.focusItems[slot];
-      const item = itemById(PROBE_ITEMS[slot])!;
       if (!img) continue;
+      const id = this.worn[slot];
+      if (!id) {
+        img.setVisible(false);
+        continue;
+      }
+      const item = itemById(id)!;
       const p = this.place(this.focusBreed, this.focusDog.x, this.focusDog.y, scale, item, frameIndex);
       img
         .setPosition(p.x, p.y)
@@ -552,6 +632,8 @@ export class FitScene extends Phaser.Scene {
         this.refresh();
       },
       focus: (breed = ''): void => this.setFocus(breed),
+      /** Put a piece on a slot ('' takes the slot off), like the chips do. */
+      wear: (slot: Slot, id: string): void => this.setWear(slot, id),
       /** Live snapshot of the close-up dog's frame and piece positions. */
       probe: (): unknown => ({
         motion: this.motion,
