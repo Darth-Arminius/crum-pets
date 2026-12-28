@@ -167,8 +167,13 @@ export class WardrobeScene extends Phaser.Scene {
       ['jumper', 'Jumpers'],
       ['collar', 'Collars'],
     ];
-    slots.forEach(([s, label], i) => {
-      const text = uiText(this, 268 + i * 64, 62, label, {
+    // The tabs stack left-aligned to the grid's left edge (first cell
+    // centred at 268, 56 wide) with even gaps between them. Fixed centre
+    // spacing left ragged gaps, since the label widths differ.
+    const gridLeft = 268 - 28;
+    let tabLeft = gridLeft;
+    slots.forEach(([s, label]) => {
+      const text = uiText(this, 0, 62, label, {
         fontFamily: 'monospace',
         fontSize: '11px',
         color: '#5a4032',
@@ -179,6 +184,8 @@ export class WardrobeScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(40)
         .setInteractive({ useHandCursor: true });
+      text.setX(tabLeft + text.width / 2);
+      tabLeft += text.width + 8;
       text.on('pointerdown', () => {
         sfx.click();
         this.slot = s;
