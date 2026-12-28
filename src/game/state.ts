@@ -186,8 +186,12 @@ function xpForStandingAt(level: number): number {
 
 /* -------------------------------- saves -------------------------------- */
 
-/** Needs decay per hour while the game is open (slow and cozy). */
-const ONLINE_PER_HOUR: Needs = { hunger: 6, thirst: 7, sleep: 5, play: 6, social: 5, love: 4 };
+/**
+ * Needs decay per hour while the game is open (slow and cozy), in the
+ * order a real dog feels them: thirst first, then hunger, then sleep,
+ * with play, social and love drifting down behind them.
+ */
+const ONLINE_PER_HOUR: Needs = { hunger: 7, thirst: 8, sleep: 6, play: 5, social: 4, love: 3 };
 
 /** While closed: half speed, and never below this — Crumpet waits happily. */
 const OFFLINE_FLOOR = 5;
