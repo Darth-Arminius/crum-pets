@@ -1,6 +1,6 @@
 # Crum Pets
 
-![Crum Pets: a pixel-art dachshund standing on a pink rug](public/og-image.png)
+![Crum Pets: a pixel-art pet standing on a pink rug](public/og-image.png)
 
 A tiny, cosy, free 2D pixel-art pet-care game, built with love as a gift.
 
