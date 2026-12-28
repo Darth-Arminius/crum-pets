@@ -50,6 +50,12 @@ const PROBE_ITEMS: Record<Slot, string> = {
 };
 
 /**
+ * Slots the page draws. Hat and collar are parked for now so the fitted
+ * jumpers read without clutter; the tuning panel still lists all three.
+ */
+const FIT_SLOTS: readonly Slot[] = ['jumper'];
+
+/**
  * Grid growth factor. Every grid dog is drawn through dogScale(), the same
  * normalisation the game uses, so all breeds share one on-screen body height
  * and the fits look exactly as they do in play, just smaller. A uniform
@@ -117,10 +123,10 @@ export class FitScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
       sprite.play(`dog_${dog}_idle`, true);
       const items: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
-      for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      for (const slot of FIT_SLOTS) {
         const item = itemById(PROBE_ITEMS[slot])!;
         items[slot] = this.add
-          .image(cx, feetY, textureFor(item, true))
+          .image(cx, feetY, textureFor(item, true, breed))
           .setOrigin(0.5, 1)
           .setDepth(6);
       }
@@ -368,7 +374,7 @@ export class FitScene extends Phaser.Scene {
     frameIndex: number,
   ): void {
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
-    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+    for (const slot of FIT_SLOTS) {
       const img = items[slot];
       const item = itemById(PROBE_ITEMS[slot])!;
       if (!img) continue;
@@ -437,10 +443,10 @@ export class FitScene extends Phaser.Scene {
     this.focusDog.play(`dog_${dog}_${this.motion}`, true);
     this.focusLayer.add(this.focusDog);
 
-    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+    for (const slot of FIT_SLOTS) {
       const item = itemById(PROBE_ITEMS[slot])!;
       this.focusItems[slot] = this.add
-        .image(160, 224, textureFor(item, true))
+        .image(160, 224, textureFor(item, true, breed))
         .setOrigin(0.5, 1);
       this.focusLayer.add(this.focusItems[slot]);
     }
@@ -479,7 +485,7 @@ export class FitScene extends Phaser.Scene {
     const frameIndex = Number(this.focusDog.frame.name) || 0;
     const layer = { jumper: 1, collar: 2, hat: 3 } as const;
     this.crossLayer.removeAll(true);
-    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+    for (const slot of FIT_SLOTS) {
       const img = this.focusItems[slot];
       const item = itemById(PROBE_ITEMS[slot])!;
       if (!img) continue;

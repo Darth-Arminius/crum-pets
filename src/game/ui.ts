@@ -703,10 +703,10 @@ export class PetController {
         continue;
       }
       if (existing) {
-        existing.setTexture(textureFor(item, this.animated));
+        existing.setTexture(textureFor(item, this.animated, this.breed));
       } else {
         this.outfitImgs[slot] = this.scene.add
-          .image(this.baseX, this.baseY, textureFor(item, this.animated))
+          .image(this.baseX, this.baseY, textureFor(item, this.animated, this.breed))
           .setOrigin(0.5, 1)
           .setDepth(6);
       }

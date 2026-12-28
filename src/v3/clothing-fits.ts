@@ -41,82 +41,84 @@ export interface BreedFit {
 export const BREED_FITS: Record<string, Partial<Record<Slot, BreedFit>>> = {
   dachshund: {
     hat: { pos: [-11.8, -28.8], sleep: [2, 13.3] },
-    jumper: { pos: [6.5, -7.7] },
+    // the fitted silhouette is drawn 1:1 with the pack frame, so size 4/3
+    // cancels the 0.75 pack size and the pixels land exactly on the dog's
+    jumper: { pos: [1.5, -3], size: 4 / 3 },
     collar: { pos: [-11, -11.3] },
   },
   corgi: {
     hat: { pos: [-11, -31], sleep: [1, 13.9] },
-    jumper: { pos: [3.8, -8.5] },
+    jumper: { pos: [4.5, -4], size: 4 / 3 },
     collar: { pos: [-11.2, -12.4] },
   },
   shiba: {
     hat: { pos: [-10.8, -33.8], sleep: [1, 17.4] },
-    jumper: { pos: [4.2, -12.7], sleep: [0, 9.7] },
+    jumper: { pos: [4.5, -6], size: 4 / 3 },
     collar: { pos: [-10.9, -15.1] },
   },
   beagle: {
     hat: { pos: [-10.9, -31.4], sleep: [1, 15.6] },
-    jumper: { pos: [4.1, -11.1], sleep: [1, 7.6] },
+    jumper: { pos: [4.5, -7], size: 4 / 3 },
     collar: { pos: [-11.1, -14.3] },
   },
   retriever: {
     hat: { pos: [-10.7, -33.2], sleep: [1, 17.2] },
-    jumper: { pos: [4.5, -13.3], sleep: [1, 10] },
+    jumper: { pos: [4.5, -7], size: 4 / 3 },
     collar: { pos: [-10.9, -16] },
   },
   collie: {
     hat: { pos: [-11.7, -34.2], sleep: [2, 17.2] },
-    jumper: { pos: [4.5, -13.3], sleep: [1, 10] },
+    jumper: { pos: [4.5, -9], size: 4 / 3 },
     collar: { pos: [-11.9, -17] },
   },
   shepherd: {
     hat: { pos: [-11, -34.5], sleep: [1, 18] },
-    jumper: { pos: [4.6, -14.5], sleep: [0, 11.1] },
+    jumper: { pos: [4.5, -5], size: 4 / 3 },
     collar: { pos: [-11.2, -16.8] },
   },
   husky: {
     hat: { pos: [-10.7, -34.7], sleep: [1, 18.2] },
-    jumper: { pos: [4.4, -13.3], sleep: [0, 9.9] },
+    jumper: { pos: [4.5, -7], size: 4 / 3 },
     collar: { pos: [-10.8, -16.4] },
   },
   samoyed: {
     hat: { pos: [-11.7, -34.7], sleep: [2, 18.2] },
-    jumper: { pos: [5.4, -13.3], sleep: [0, 9.9] },
+    jumper: { pos: [4.5, -7], size: 4 / 3 },
     collar: { pos: [-10.8, -16.4] },
   },
   poodle: {
     hat: { pos: [-10.4, -35.9], sleep: [1, 18.7] },
-    jumper: { pos: [5, -14.6], sleep: [1, 11.5] },
+    jumper: { pos: [4.5, -8], size: 4 / 3 },
     collar: { pos: [-11.6, -16.7] },
   },
   pug: {
     hat: { pos: [-10.9, -32.4], sleep: [1, 15.6] },
-    jumper: { pos: [3.1, -10.1], sleep: [2, 7.6] },
+    jumper: { pos: [4.5, -3], size: 4 / 3 },
     collar: { pos: [-11.1, -14.3] },
   },
   terrier: {
     hat: { pos: [-10.9, -32.4], sleep: [1, 15.6] },
-    jumper: { pos: [4.1, -11.1], sleep: [2, 8.6] },
+    jumper: { pos: [4.5, -3], size: 4 / 3 },
     collar: { pos: [-11.1, -14.3] },
   },
   spaniel: {
     hat: { pos: [-10.9, -31.4], sleep: [1, 15.6] },
-    jumper: { pos: [5.1, -11.1], sleep: [1, 8.6] },
+    jumper: { pos: [4.5, -4], size: 4 / 3 },
     collar: { pos: [-11.1, -14.3] },
   },
   chihuahua: {
     hat: { pos: [-11.4, -31.9], sleep: [2, 15.7] },
-    jumper: { pos: [4, -9.6], sleep: [1, 6.5] },
+    jumper: { pos: [4.5, -3], size: 4 / 3 },
     collar: { pos: [-11.6, -13.7] },
   },
   dalmatian: {
     hat: { pos: [-11, -35], sleep: [1, 18.9] },
-    jumper: { pos: [4.8, -15.5], sleep: [0, 11.3] },
+    jumper: { pos: [4.5, -10], size: 4 / 3 },
     collar: { pos: [-11.2, -17.4] },
   },
   doberman: {
     hat: { pos: [-10.8, -36.3], sleep: [1, 19.5] },
-    jumper: { pos: [4.1, -16.7], sleep: [1, 12.6] },
+    jumper: { pos: [4.5, -10], size: 4 / 3 },
     collar: { pos: [-11.9, -18.5] },
   },
 };

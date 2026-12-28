@@ -1,5 +1,11 @@
 import { addSprite, outlineGrid } from '../pixelart/renderer';
-import { PALETTE, SPRITES, type Palette } from '../pixelart/sprites';
+import {
+  JUMPER_SHAPES,
+  PALETTE,
+  SPRITES,
+  type Palette,
+  type SpriteGrid,
+} from '../pixelart/sprites';
 
 /**
  * The wardrobe: accessories for Crumpet, unlocked by bond level — each slot
@@ -121,7 +127,6 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Blue jumper',
     level: 6,
     anchor: [0, -4],
-    base: 'acc_jumper_red',
     palette: { F: '#5b8fd6', W: '#fff7ef', x: '#3f6ba8' },
     packAnchor: [5, -3],
     packSize: 0.75,
@@ -133,7 +138,6 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Lilac jumper',
     level: 8,
     anchor: [0, -4],
-    base: 'acc_jumper_red',
     palette: { F: '#e073e8', W: '#fff7ef', x: '#b455ba' },
     packAnchor: [5, -3],
     packSize: 0.75,
@@ -145,7 +149,6 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
     label: 'Cream jumper',
     level: 10,
     anchor: [0, -4],
-    base: 'acc_jumper_red',
     palette: { F: '#ffd76e', W: '#fff7ef', x: '#d9a94a' },
     packAnchor: [5, -3],
     packSize: 0.75,
@@ -220,9 +223,39 @@ export function hasPackArt(item: WardrobeItem): boolean {
   return !!SPRITES[item.packBase ?? `${item.id}_pk`];
 }
 
-/** Texture key to draw an item with: the `_pk` variant on the pack rig. */
-export function textureFor(item: WardrobeItem, animated: boolean): string {
-  return animated && hasPackArt(item) ? `${item.id}_pk` : item.id;
+/**
+ * The fitted silhouettes are drawn in the recolour language (F body, W
+ * stripe, x shade). Pieces whose own grid speaks a different character set
+ * remap onto it at register time, so the Christmas jumper's forest/cream
+ * letters land on the shared shape without a second set of drawings.
+ */
+const FITTED_SHAPE_CHAR_REMAP: Record<string, Record<string, string>> = {
+  acc_jumper_xmas: { F: 'g', W: 'm' },
+};
+
+function remapGridChars(grid: SpriteGrid, map: Record<string, string>): SpriteGrid {
+  if (Object.keys(map).length === 0) return grid;
+  return grid.map((row) =>
+    row
+      .split('')
+      .map((ch) => map[ch] ?? ch)
+      .join(''),
+  );
+}
+
+/** Texture key to draw an item with: the `_pk` variant on the pack rig.
+ *  The jumper slot additionally carries per-breed fitted silhouettes (see
+ *  JUMPER_SHAPES); when the breed has one, that variant is worn instead of
+ *  the shared barrel. */
+export function textureFor(item: WardrobeItem, animated: boolean, breed = ''): string {
+  if (animated && item.slot === 'jumper' && JUMPER_SHAPES[breed]) {
+    return `${item.id}_pk_${breed}`;
+  }
+  if (animated && hasPackArt(item)) return `${item.id}_pk`;
+  // a piece with no front-facing grid at all (the jumpers, whose front art
+  // went with v2) still wears its side-on pack art rather than nothing
+  if (!SPRITES[item.base ?? item.id] && hasPackArt(item)) return `${item.id}_pk`;
+  return item.id;
 }
 
 /** Anchor and size for the rig currently on screen. */
@@ -242,11 +275,24 @@ export function ensureWardrobeTextures(scene: Phaser.Scene): void {
   if (texturesReady && scene.textures.exists('acc_santa')) return;
   for (const item of WARDROBE_ITEMS) {
     const palette = { ...PALETTE, ...item.palette } as Palette;
-    addSprite(scene, item.id, SPRITES[item.base ?? item.id], palette);
+    // the jumpers shed their front-facing grids with the v2 art, so a piece
+    // only gets a front texture while its grid still exists
+    const front = SPRITES[item.base ?? item.id];
+    if (front) addSprite(scene, item.id, front, palette);
     // pack pieces get the dog's own near-black outline (see outlineGrid) so
     // the clothes sit in the same art family as the side-on sprites
     const pkGrid = SPRITES[item.packBase ?? `${item.id}_pk`];
     if (pkGrid) addSprite(scene, `${item.id}_pk`, outlineGrid(pkGrid), palette);
+    // the fitted jumper redesign: one silhouette per breed, in the jumper's
+    // own pattern language, outlined like the pack dogs. Pieces that speak a
+    // different character set (the Christmas jumper) remap onto the shape.
+    if (item.slot === 'jumper') {
+      const remap = FITTED_SHAPE_CHAR_REMAP[item.id] ?? {};
+      for (const breed of Object.keys(JUMPER_SHAPES)) {
+        const shape = remapGridChars(JUMPER_SHAPES[breed], remap);
+        addSprite(scene, `${item.id}_pk_${breed}`, outlineGrid(shape), palette);
+      }
+    }
   }
   texturesReady = true;
 }

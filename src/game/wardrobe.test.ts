@@ -40,9 +40,12 @@ describe('wardrobe catalogue', () => {
     }
   });
 
-  it('recolours point at a real base grid, own art at a real _pk grid', () => {
+  it('every piece has real art: a base grid, a recolour source, or pack art', () => {
     for (const item of WARDROBE_ITEMS) {
-      expect(SPRITES[item.base ?? item.id], `base grid for ${item.id}`).toBeDefined();
+      // the jumpers' front grids went with v2 and those pieces live on their
+      // side-on pack art alone; everything else still carries a front grid
+      const front = SPRITES[item.base ?? item.id];
+      expect(!!front || hasPackArt(item), `art for ${item.id}`).toBe(true);
       if (item.packBase || hasPackArt(item)) {
         expect(SPRITES[item.packBase ?? `${item.id}_pk`], `pack grid for ${item.id}`).toBeDefined();
       }

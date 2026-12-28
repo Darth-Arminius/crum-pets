@@ -979,11 +979,7 @@ const ACC_PARTY: SpriteGrid = [
 ];
 
 /** Flower crown: three blossoms on a leafy vine. 12x3 */
-const ACC_CROWN: SpriteGrid = [
-  '..P...y...P.',
-  '.PPP.yyy.PPP',
-  'gggggggggggg',
-];
+const ACC_CROWN: SpriteGrid = ['..P...y...P.', '.PPP.yyy.PPP', 'gggggggggggg'];
 
 /** Straw sun hat: bright dome, coral ribbon, wide brim. 10x5 */
 const ACC_SUNHAT: SpriteGrid = [
@@ -992,26 +988,6 @@ const ACC_SUNHAT: SpriteGrid = [
   '.yyyyyyyy.',
   '.FFFFFFFF.',
   'hhhhhhhhhh',
-];
-
-/** Red jumper: cosy with two cream stripes. 18x6 */
-const ACC_JUMPER_RED: SpriteGrid = [
-  'FFFFFFFFFFFFFFFFFF',
-  'FFFFFFFFFFFFFFFFFF',
-  'WWWWWWWWWWWWWWWWWW',
-  'FFFFFFFFFFFFFFFFFF',
-  'WWWWWWWWWWWWWWWWWW',
-  'FFFFFFFFFFFFFFFFFF',
-];
-
-/** Christmas jumper: forest green with holly berries and snow dots. 18x6 */
-const ACC_JUMPER_XMAS: SpriteGrid = [
-  'gggggggggggggggggg',
-  'ggFggWggFggWggFggg',
-  'gggggggggggggggggg',
-  'ggWggFggWggFggWggg',
-  'gggggggggggggggggg',
-  'gggggggggggggggggg',
 ];
 
 /** Red collar with a golden tag. 12x3 */
@@ -1049,44 +1025,373 @@ const ACC_BOWTIE: SpriteGrid = [
  * way.
  */
 
-/** Side-on jumper: torso barrel over the back, cream stripes, shaded belly. 18x15 */
+/** Side-on jumper: torso barrel over the back, cream stripes, shaded belly.
+ *  20x17: one pixel wider each side so it wraps the body, and two rows
+ *  longer through the hem so it drapes rather than sits like a panel. */
 export const ACC_JUMPER_RED_PK: SpriteGrid = [
-  '...FFFFFFFFFFFF...',
-  '..FFFFFFFFFFFFFF..',
-  '..WWWWWWWWWWWWWW..',
-  '..FFFFFFFFFFFFFF..',
-  '..FFFFFFFFFFFFFF..',
-  '..WWWWWWWWWWWWWW..',
-  '..FFFFFFFFFFFFFF..',
-  '..FFFFFFFFFFFFFF..',
-  '..FFFFFFFFFFFFFF..',
-  '..FFFFFFFFFFFFFF..',
-  '..FFFFFFFFFFFFFF..',
-  '..xxxxxxxxxxxxxx..',
-  '..xxxxxxxxxxxxxx..',
-  '..xxxxxxxxxxxxxx..',
-  '...xxxxxxxxxxxx...',
+  '...FFFFFFFFFFFFFF...',
+  '..FFFFFFFFFFFFFFFF..',
+  '..WWWWWWWWWWWWWWWW..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..WWWWWWWWWWWWWWWW..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..FFFFFFFFFFFFFFFF..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '...xxxxxxxxxxxxxx...',
 ];
 
 /** Side-on Christmas jumper: forest barrel, cream trim, holly berries and
- *  snow dots. 18x15 */
+ *  snow dots. 20x17, wider and longer like the red barrel. */
 export const ACC_JUMPER_XMAS_PK: SpriteGrid = [
-  '...gggggggggggg...',
-  '..gggggggggggggg..',
-  '..mmmmmmmmmmmmmm..',
-  '..ggWggFggWggFgg..',
-  '..gggggggggggggg..',
-  '..ggFggWggFggWgg..',
-  '..gggggggggggggg..',
-  '..ggWggFggWggFgg..',
-  '..gggggggggggggg..',
-  '..ggFggWggFggWgg..',
-  '..gggggggggggggg..',
-  '..xxxxxxxxxxxxxx..',
-  '..xxxxxxxxxxxxxx..',
-  '..xxxxxxxxxxxxxx..',
-  '...xxxxxxxxxxxx...',
+  '...gggggggggggggg...',
+  '..gggggggggggggggg..',
+  '..mmmmmmmmmmmmmmmm..',
+  '..gggWggFggWggFggg..',
+  '..gggggggggggggggg..',
+  '..gggFggWggFggWggg..',
+  '..gggggggggggggggg..',
+  '..gggWggFggWggFggg..',
+  '..gggggggggggggggg..',
+  '..gggFggWggFggWggg..',
+  '..gggggggggggggggg..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '..xxxxxxxxxxxxxxxx..',
+  '...xxxxxxxxxxxxxx...',
 ];
+
+/**
+ * Fitted jumper redesign: per-breed silhouettes traced from each dog's own
+ * idle frame, drawn at 1:1 pack-frame resolution (the breed's jumper fit
+ * carries size 4/3, which cancels the 0.75 pack size so the pixels land
+ * exactly on the dog's). Characters follow the recolour language: F body,
+ * W stripe, x shade; the xmas piece remaps F/W onto its own g/m at register
+ * time. Only breeds listed here wear a fitted jumper; the rest keep the
+ * shared barrel.
+ */
+export const JUMPER_SHAPES: Record<string, SpriteGrid> = {
+  dachshund: [
+    '................FFFFFFFFFFFFFFF....',
+    '................FFFFFFFFFFFFFFF....',
+    '................FFFFFFFFFFFFFFFF...',
+    '...............WWWWWWWWWWWWWWWWW...',
+    '..............FFFFFFFFFFFFFFFFFFFF.',
+    '.............FFFFFFFFFFFFFFFFFFFFF.',
+    '.......FFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.',
+    '....xxxxxxxxxxxxxxxxxxxxxxxxxxxxx..',
+    '......xxxxxxxxxxxxxxxxxxxxxxxxxxx..',
+    '........xxxxxxx............xxxxx...',
+  ],
+  beagle: [
+    '.................FFFFFFFF................',
+    '................FFFFFFFFFF...............',
+    '...............FFFFFFFFFFFF..............',
+    '.............FFFFFFFFFFFFFF..............',
+    '...........FFFFFFFFFFFFFFFFFF............',
+    '.........FFFFFFFFFFFFFFFFFFFF............',
+    '.........FFFFWWWWWWWWWWWWWWWWW...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWWW...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '.....xxxxxxxxxx.........xxxx.............',
+  ],
+  chihuahua: [
+    '..............FFFFFFFFFF.................',
+    '............FFFFFFFFFFFF.................',
+    '..........FFFFFFFFFFFFFFFF...............',
+    '.........FFFFFWWWWWWWWWWWW...............',
+    '.......FFFFFFFFFFFFFFFFFFF...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFF...............',
+    '..WWWWWWWWWWWWWWWWWWWWWWWW...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFF...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFF...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFF...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFF...............',
+    '..FFFFFFFFFFFFFFFFFFFFFFF................',
+    '..xxxxxxxxxxxxxxxxxxxxxxx................',
+    '..xxxxxxxxxxxxxxxxxxxxxxx................',
+    '...xxxxxxxxxxxxxxxxxxxxx.................',
+    '.....xxxxxxxxx......xxxx.................',
+  ],
+  collie: [
+    '................FFFFFFFFFF...............',
+    '................FFFFFFFFFFFFF............',
+    '................FFFFFFFFFFFFFF...........',
+    '...............FFFFFFFFFFFFFFF...........',
+    '.............FFFFFFFFFFFFFFFFF...........',
+    '...........FFFFFFFFFFFFFFFFFFFF..........',
+    '........FFFFFFWWWWWWWWWWWWWWWFF..........',
+    '.......FFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWWWW..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '.....xxxxxxxxxxx........xxxxx............',
+  ],
+  corgi: [
+    '...............FFFFFFFFFFFF..............',
+    '...............FFFFFFFFFFFFFF............',
+    '..............FFFFFFFFFFFFFFF............',
+    '.............WWWWWWWWWWWWWWWWW...........',
+    '.............FFFFFFFFFFFFFFFFF...........',
+    '...........WWWWWWWWWWWWWWWWWWW...........',
+    '.........FFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '.....xxxxxxxxxxx.......xxxxxxx...........',
+  ],
+  dalmatian: [
+    '................FFFFFFFFFF...............',
+    '...............FFFFFFFFFFFF..............',
+    '...............FFFFFFFFFFFFF.............',
+    '..............FFFFFFFFFFFFFFF............',
+    '..............FFFFFFFFFFFFFFF............',
+    '.............FFFFFFFFFFFFFFFF............',
+    '...........FFFFFFFFFFFFFFFFFFF............',
+    '.........FFFFFWWWWWWWWWWWWWWWW...........',
+    '.......FFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWWWW..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '.....xxxxxxxxxx........xxxxxx............',
+  ],
+  doberman: [
+    '..............FFFFFFFFFFF................',
+    '..............FFFFFFFFFFFF...............',
+    '..............FFFFFFFFFFFFF..............',
+    '.............FFFFFFFFFFFFFF..............',
+    '............WWWWWWWWWWWWWWW..............',
+    '............FFFFFFFFFFFFFFF..............',
+    '...........FFFFFFFFFFFFFFFFF.............',
+    '..........FFFFFFFFFFFFFFFFFF.............',
+    '.........FFFFFFFFFFFFFFFFFFF.............',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWW............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '.....xxxxxxxxxxx.......xxxxx.............',
+  ],
+  husky: [
+    '...............FFFFFFFFFFF...............',
+    '...............FFFFFFFFFFF...............',
+    '..............FFFFFFFFFFFFF..............',
+    '.............FFFFFFFFFFFFFF..............',
+    '............FFFFFFFFFFFFFFFF.............',
+    '..........FFFFFFFFFFFFFFFFFFF............',
+    '.........FFFFFFFFFFFFFFFFFFFFF...........',
+    '........FFFFFFFFFFFFFFFFFFFFFF...........',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWWW...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '.....xxxxxxxxxxxx......xxxxxx............',
+  ],
+  poodle: [
+    '.........................................',
+    '.................FFFFFFFF................',
+    '.................FFFFFFFFF...............',
+    '.................FFFFFFFFFF..............',
+    '................FFFFFFFFFFF..............',
+    '...............FFFFFFFFFFFFF.............',
+    '...............FFFFFFFFFFFFF.............',
+    '..............WWWWWWWWWWWWWWW............',
+    '..............FFFFFFFFFFFFFFF............',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWWW............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxxx.............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxx..............',
+    '.....xxxxxxxxxxx......xxxxx..............',
+  ],
+  pug: [
+    '..............FFFFFFFFF..................',
+    '..............FFFFFFFFF..................',
+    '..............FFFFFFFFFFF................',
+    '.............FFFFFFFFFFFFFF..............',
+    '...........FFFFFFFFFFFFFFFFF.............',
+    '..WWWWWWWWWWWWWWWWWWWWWWWWWW.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFF..............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFF..............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFF..............',
+    '..xxxxxxxxxxxxxxxxxxxxxxxxx..............',
+    '...xxxxxxxxxxxxxxxxxxxxxxx...............',
+    '.....xxxxxxxxxx......xxxxx...............',
+  ],
+  retriever: [
+    '................FFFFFFFFFF...............',
+    '...............FFFFFFFFFFFF..............',
+    '...............FFFFFFFFFFFF..............',
+    '.............FFFFFFFFFFFFFFF.............',
+    '...........FFFFFFFFFFFFFFFFFF............',
+    '.........FFFFFFFFFFFFFFFFFFFFF...........',
+    '........FFFFFFFFFFFFFFFFFFFFFFF..........',
+    '........FFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '.....xxxxxxxxxxx.......xxxxxxx...........',
+  ],
+  samoyed: [
+    '..................FFFFFFFF...............',
+    '.................FFFFFFFFFF..............',
+    '................FFFFFFFFFFFF.............',
+    '................FFFFFFFFFFFF.............',
+    '............FFFFFFFFFFFFFFFFF............',
+    '...........FFFFFFFFFFFFFFFFFF............',
+    '..........FFFFFFFFFFFFFFFFFFFF...........',
+    '........FFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxxxx...........',
+    '.....xxxxxxxxxxxx.......xxxxxx...........',
+  ],
+  shepherd: [
+    '...............FFFFFFFFFFFF..............',
+    '..............FFFFFFFFFFFFFFF............',
+    '.............WWWWWWWWWWWWWWWWW...........',
+    '............FFFFFFFFFFFFFFFFFFF..........',
+    '...........FFFFFFFFFFFFFFFFFFFFF.........',
+    '..........FFFFFFFFFFFFFFFFFFFFFFF........',
+    '.........FFFFFFFFFFFFFFFFFFFFFFFF........',
+    '........WWWWWWWWWWWWWWWWWWWWWWWWW........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..........',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........',
+    '..xxxxxxxxxxxxxx........xxxxxxx..........',
+    '.........................................',
+    '.........................................',
+    '.........................................',
+  ],
+  shiba: [
+    '...............FFFFFFFFF.................',
+    '..............FFFFFFFFFFF................',
+    '.............FFFFFFFFFFFFFF..............',
+    '...........FFFFFFFFFFFFFFFFF.............',
+    '..........FFFFFFFFFFFFFFFFFFF............',
+    '.........FFFFFFFFFFFFFFFFFFFFF...........',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWWW...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxx.............',
+    '.....xxxxxxxxxxxx....xxxxxxx.............',
+  ],
+  spaniel: [
+    '.........................................',
+    '................FFFFFFFFFF...............',
+    '................FFFFFFFFFFF..............',
+    '...............FFFFFFFFFFFFF.............',
+    '..............FFFFFFFFFFFFFFF............',
+    '.............FFFFFFFFFFFFFFFF............',
+    '............FFFFFFFFFFFFFFFFF............',
+    '...........FFFFFFFFFFFFFFFFFF............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWW............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxxx............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxxx.............',
+    '.....xxxxxxxxxxxx....xxxxxx..............',
+  ],
+  terrier: [
+    '.........................................',
+    '................FFFFFFFFF................',
+    '................FFFFFFFFFF...............',
+    '..............FFFFFFFFFFFFF..............',
+    '.............FFFFFFFFFFFFFF..............',
+    '............FFFFFFFFFFFFFFF..............',
+    '..........FFFFFFFFFFFFFFFFF..............',
+    '........FFFFFFFFFFFFFFFFFFFF.............',
+    '..FFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.WWWWWWWWWWWWWWWWWWWWWWWWWWWW............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFFF............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.FFFFFFFFFFFFFFFFFFFFFFFFFFF.............',
+    '.xxxxxxxxxxxxxxxxxxxxxxxxxxx.............',
+    '...xxxxxxxxxxxxxxxxxxxxxxxx..............',
+    '.........xxxxxxxx.....xxxxx..............',
+  ],
+};
 
 /**
  * Side-on collar drawn as a thin ribbon so it reads as wrapping round the
@@ -1647,34 +1952,144 @@ const DACH_IDLE: SpriteGrid = [
   '.'.repeat(12) + 'H' + 'B'.repeat(8) + 'H' + '.'.repeat(12),
   '.'.repeat(10) + 'H' + 'B'.repeat(12) + 'H' + '.'.repeat(10),
   // ears sprout at the top sides, 5 wide, hanging down past the cheeks
-  '.'.repeat(3) + 'DDDDD' + 'H' + 'B'.repeat(16) + 'H' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'H' +
+    'B'.repeat(16) +
+    'H' +
+    'DDDDD' +
+    '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
   '.'.repeat(3) + 'DDDDD' + 'B'.repeat(18) + 'DDDDD' + '.'.repeat(3),
   // eyes: big 3x3, white sparkle top-left of each, set close together
-  '.'.repeat(3) + 'DDDDD' + 'BB' + 'WEE' + 'B'.repeat(8) + 'WEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
-  '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
-  '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'BB' +
+    'WEE' +
+    'B'.repeat(8) +
+    'WEE' +
+    'BB' +
+    'DDDDD' +
+    '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'BB' +
+    'EEE' +
+    'B'.repeat(8) +
+    'EEE' +
+    'BB' +
+    'DDDDD' +
+    '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'BB' +
+    'EEE' +
+    'B'.repeat(8) +
+    'EEE' +
+    'BB' +
+    'DDDDD' +
+    '.'.repeat(3),
   // narrower muzzle (12 wide) + blush at the cheek edges
-  '.'.repeat(3) + 'DDDDD' + 'BBP' + 'm'.repeat(12) + 'PBB' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'BBP' +
+    'm'.repeat(12) +
+    'PBB' +
+    'DDDDD' +
+    '.'.repeat(3),
   // chunky nose
-  '.'.repeat(3) + 'DDDDD' + 'BBB' + 'm'.repeat(4) + 'NNNN' + 'm'.repeat(4) + 'BBB' + 'DDDDD' + '.'.repeat(3),
+  '.'.repeat(3) +
+    'DDDDD' +
+    'BBB' +
+    'm'.repeat(4) +
+    'NNNN' +
+    'm'.repeat(4) +
+    'BBB' +
+    'DDDDD' +
+    '.'.repeat(3),
   // tiny tongue + tapered ear tips
-  '.'.repeat(4) + 'DDD' + '.' + 'BBB' + 'm'.repeat(5) + 'TT' + 'm'.repeat(5) + 'BBB' + '.' + 'DDD' + '.'.repeat(4),
+  '.'.repeat(4) +
+    'DDD' +
+    '.' +
+    'BBB' +
+    'm'.repeat(5) +
+    'TT' +
+    'm'.repeat(5) +
+    'BBB' +
+    '.' +
+    'DDD' +
+    '.'.repeat(4),
   // cream chin extends the snout so it reads longer
-  '.'.repeat(8) + 'S' + 'B'.repeat(4) + 'm'.repeat(8) + 'B'.repeat(4) + 'S' + '.'.repeat(8),
+  '.'.repeat(8) +
+    'S' +
+    'B'.repeat(4) +
+    'm'.repeat(8) +
+    'B'.repeat(4) +
+    'S' +
+    '.'.repeat(8),
   // jaw
   '.'.repeat(8) + 'S' + 'B'.repeat(16) + 'S' + '.'.repeat(8),
   // --- body: slim and straight-sided, small tail tuft on the right ---
   '.'.repeat(9) + 'B'.repeat(16) + 'HH' + '.'.repeat(7),
-  '.'.repeat(9) + 'S' + 'B'.repeat(5) + 'm'.repeat(4) + 'B'.repeat(5) + 'S' + 'HH' + '.'.repeat(7),
-  '.'.repeat(9) + 'S' + 'B'.repeat(4) + 'm'.repeat(6) + 'B'.repeat(4) + 'S' + 'H' + '.'.repeat(8),
-  '.'.repeat(8) + 'S' + 'B'.repeat(5) + 'm'.repeat(6) + 'B'.repeat(5) + 'S' + '.'.repeat(8),
-  '.'.repeat(7) + 'S' + 'B'.repeat(7) + 'm'.repeat(4) + 'B'.repeat(7) + 'S' + '.'.repeat(7),
+  '.'.repeat(9) +
+    'S' +
+    'B'.repeat(5) +
+    'm'.repeat(4) +
+    'B'.repeat(5) +
+    'S' +
+    'HH' +
+    '.'.repeat(7),
+  '.'.repeat(9) +
+    'S' +
+    'B'.repeat(4) +
+    'm'.repeat(6) +
+    'B'.repeat(4) +
+    'S' +
+    'H' +
+    '.'.repeat(8),
+  '.'.repeat(8) +
+    'S' +
+    'B'.repeat(5) +
+    'm'.repeat(6) +
+    'B'.repeat(5) +
+    'S' +
+    '.'.repeat(8),
+  '.'.repeat(7) +
+    'S' +
+    'B'.repeat(7) +
+    'm'.repeat(4) +
+    'B'.repeat(7) +
+    'S' +
+    '.'.repeat(7),
   '.'.repeat(7) + 'S' + 'B'.repeat(18) + 'S' + '.'.repeat(7),
   // two front paws with toe separations
-  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmmmm' + 'B'.repeat(2) + 'mmmmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
-  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
-  '.'.repeat(7) + 'S' + 'B'.repeat(3) + 'mmSmm' + 'B'.repeat(2) + 'mmSmm' + 'B'.repeat(3) + 'S' + '.'.repeat(7),
+  '.'.repeat(7) +
+    'S' +
+    'B'.repeat(3) +
+    'mmmmm' +
+    'B'.repeat(2) +
+    'mmmmm' +
+    'B'.repeat(3) +
+    'S' +
+    '.'.repeat(7),
+  '.'.repeat(7) +
+    'S' +
+    'B'.repeat(3) +
+    'mmSmm' +
+    'B'.repeat(2) +
+    'mmSmm' +
+    'B'.repeat(3) +
+    'S' +
+    '.'.repeat(7),
+  '.'.repeat(7) +
+    'S' +
+    'B'.repeat(3) +
+    'mmSmm' +
+    'B'.repeat(2) +
+    'mmSmm' +
+    'B'.repeat(3) +
+    'S' +
+    '.'.repeat(7),
 ];
 
 /**
@@ -1684,18 +2099,60 @@ const DACH_IDLE: SpriteGrid = [
 const DACH_SLEEP: SpriteGrid = DACH_IDLE.map((row, i) => {
   if (i === 6) {
     // sparkle-eye row → blank fur (lids down)
-    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'BBB' + 'B'.repeat(8) + 'BBB' + 'BB' + 'DDDDD' + '.'.repeat(3);
+    return (
+      '.'.repeat(3) +
+      'DDDDD' +
+      'BB' +
+      'BBB' +
+      'B'.repeat(8) +
+      'BBB' +
+      'BB' +
+      'DDDDD' +
+      '.'.repeat(3)
+    );
   }
   if (i === 7) {
     // single serene closed-eye line
-    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'EEE' + 'B'.repeat(8) + 'EEE' + 'BB' + 'DDDDD' + '.'.repeat(3);
+    return (
+      '.'.repeat(3) +
+      'DDDDD' +
+      'BB' +
+      'EEE' +
+      'B'.repeat(8) +
+      'EEE' +
+      'BB' +
+      'DDDDD' +
+      '.'.repeat(3)
+    );
   }
   if (i === 8) {
-    return '.'.repeat(3) + 'DDDDD' + 'BB' + 'BBB' + 'B'.repeat(8) + 'BBB' + 'BB' + 'DDDDD' + '.'.repeat(3);
+    return (
+      '.'.repeat(3) +
+      'DDDDD' +
+      'BB' +
+      'BBB' +
+      'B'.repeat(8) +
+      'BBB' +
+      'BB' +
+      'DDDDD' +
+      '.'.repeat(3)
+    );
   }
   if (i === 11) {
     // tongue rests
-    return '.'.repeat(4) + 'DDD' + '.' + 'BBB' + 'm'.repeat(5) + 'mm' + 'm'.repeat(5) + 'BBB' + '.' + 'DDD' + '.'.repeat(4);
+    return (
+      '.'.repeat(4) +
+      'DDD' +
+      '.' +
+      'BBB' +
+      'm'.repeat(5) +
+      'mm' +
+      'm'.repeat(5) +
+      'BBB' +
+      '.' +
+      'DDD' +
+      '.'.repeat(4)
+    );
   }
   return row;
 });
@@ -1733,12 +2190,50 @@ const COCKAPOO_IDLE: SpriteGrid = [
  * Coat colors pickable at adoption. Multi-tone: B base, S shade, H highlight,
  * D ears/patch, m cream markings, O soft outline tint.
  */
-export const COATS: Record<string, { B: string; S: string; H: string; D: string; m: string; O: string }> = {
-  golden: { B: '#e8a35c', S: '#c9853f', H: '#f6c88a', D: '#a96a32', m: '#f9e7c8', O: '#6b4632' },
-  cream: { B: '#f3e3c9', S: '#d9bd97', H: '#fdf6e8', D: '#cfa87e', m: '#ffffff', O: '#8a7050' },
-  choco: { B: '#96603c', S: '#74482a', H: '#b07a50', D: '#6b4226', m: '#e8d8c0', O: '#4a2c1a' },
-  shadow: { B: '#6a5a4e', S: '#4a3d34', H: '#8a7a6a', D: '#3a2f28', m: '#d8cfc4', O: '#2e2620' },
-  berry: { B: '#f0b7c4', S: '#d78ba0', H: '#fbd8e0', D: '#c77b90', m: '#fff0f4', O: '#8a4a5a' },
+export const COATS: Record<
+  string,
+  { B: string; S: string; H: string; D: string; m: string; O: string }
+> = {
+  golden: {
+    B: '#e8a35c',
+    S: '#c9853f',
+    H: '#f6c88a',
+    D: '#a96a32',
+    m: '#f9e7c8',
+    O: '#6b4632',
+  },
+  cream: {
+    B: '#f3e3c9',
+    S: '#d9bd97',
+    H: '#fdf6e8',
+    D: '#cfa87e',
+    m: '#ffffff',
+    O: '#8a7050',
+  },
+  choco: {
+    B: '#96603c',
+    S: '#74482a',
+    H: '#b07a50',
+    D: '#6b4226',
+    m: '#e8d8c0',
+    O: '#4a2c1a',
+  },
+  shadow: {
+    B: '#6a5a4e',
+    S: '#4a3d34',
+    H: '#8a7a6a',
+    D: '#3a2f28',
+    m: '#d8cfc4',
+    O: '#2e2620',
+  },
+  berry: {
+    B: '#f0b7c4',
+    S: '#d78ba0',
+    H: '#fbd8e0',
+    D: '#c77b90',
+    m: '#fff0f4',
+    O: '#8a4a5a',
+  },
 };
 
 export const SPRITES: Record<string, SpriteGrid> = {
@@ -1765,8 +2260,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_beanie: ACC_BEANIE,
   acc_party: ACC_PARTY,
   acc_crown: ACC_CROWN,
-  acc_jumper_red: ACC_JUMPER_RED,
-  acc_jumper_xmas: ACC_JUMPER_XMAS,
+
   acc_collar_red: ACC_COLLAR_RED,
   acc_collar_blue: ACC_COLLAR_BLUE,
   acc_bowtie: ACC_BOWTIE,

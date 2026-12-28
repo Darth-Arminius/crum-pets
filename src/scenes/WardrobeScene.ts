@@ -358,7 +358,7 @@ export class WardrobeScene extends Phaser.Scene {
       });
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
-        .image(p.x, p.y, textureFor(item, animated))
+        .image(p.x, p.y, textureFor(item, animated, breed))
         .setOrigin(0.5, 1)
         .setScale(p.scaleX, p.scaleY)
         .setVisible(p.visible)
