@@ -167,7 +167,7 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
     this.save = loaded.save;
-    setFavicon(this.save.coat);
+    setFavicon();
 
     // Reset per-visit state — scenes are singletons; these arrays would
     // otherwise hold destroyed objects from the previous visit.

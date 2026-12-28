@@ -9,7 +9,7 @@
 //    on every content change, so a cached hit can never be stale, and the
 //    big music/dog files never re-download.
 // Same-origin GETs only; everything else passes through.
-const CACHE = 'crum-pets-v2';
+const CACHE = 'crum-pets-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
