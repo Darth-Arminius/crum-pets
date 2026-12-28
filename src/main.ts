@@ -3,15 +3,10 @@ import { AdoptionScene } from './scenes/AdoptionScene';
 import { HomeScene } from './scenes/HomeScene';
 import { ParkScene } from './scenes/ParkScene';
 import { TransitionScene } from './scenes/TransitionScene';
-import { StyleGalleryScene } from './scenes/StyleGalleryScene';
-import { StyleTestScene } from './scenes/StyleTestScene';
-import { StyleV2Scene } from './scenes/StyleV2Scene';
-import { StyleV3Scene } from './scenes/StyleV3Scene';
 import { WardrobeScene } from './scenes/WardrobeScene';
 import { DecorateScene } from './scenes/DecorateScene';
 import { BathroomScene } from './scenes/BathroomScene';
 import { FitScene } from './scenes/FitScene';
-import { StylePreviewScene } from './scenes/StylePreviewScene';
 import { setFavicon } from './game/favicon';
 import { sfx } from './game/audio';
 import { fitCamera } from './game/ui';
@@ -32,23 +27,11 @@ const config: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   // The game boots into Adoption (or straight Home if a save exists).
-  // #test / #gallery / #v2 / #v3 open the earlier art mockups for reference;
-  // #fit opens the dev-only clothing fitting grid (scenes/FitScene.ts);
-  // #style opens the dev-only style preview (scenes/StylePreviewScene.ts).
+  // #fit opens the dev-only clothing fitting grid (scenes/FitScene.ts).
   scene:
-    window.location.hash === '#gallery'
-      ? [StyleGalleryScene]
-      : window.location.hash === '#test'
-        ? [StyleTestScene]
-        : window.location.hash === '#v2'
-          ? [StyleV2Scene]
-          : window.location.hash === '#v3'
-            ? [StyleV3Scene]
-            : window.location.hash === '#fit'
-              ? [FitScene]
-              : window.location.hash === '#style'
-                ? [StylePreviewScene]
-                : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene, BathroomScene],
+    window.location.hash === '#fit'
+      ? [FitScene]
+      : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene, BathroomScene],
 };
 
 // Exposed for debugging / dev tools (harmless in production).

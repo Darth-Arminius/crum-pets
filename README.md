@@ -78,10 +78,9 @@ Tests live beside the code they cover (`src/game/*.test.ts`). The logic
 modules never import Phaser at runtime, so the test config aliases it to an
 empty stub and everything runs in Node.
 
-Art-direction mockups from the design phase still live behind hash routes:
-`#test`, `#gallery`, `#v2` and `#v3`. `#fit` and `#style` are dev-only
-clothing and style previews. `#legacy` drops the pack art back to the
-original hand-drawn sprites. Earlier sprite versions are kept in `archive/`.
+`#fit` is a dev-only clothing fitting page for tuning the per-breed
+outfit positions. `#legacy` drops the pack art back to the original
+hand-drawn sprites.
 
 ### Layout
 
@@ -90,11 +89,10 @@ src/pixelart/   sprite grids + grid→canvas renderer (outlines, palettes)
 src/game/       save state & decay/XP/growth, audio engine, wardrobe & house
                 presets, save-code panel, shared UI (+ the unit tests)
 src/scenes/     Adoption, Home, Bathroom, Park, Wardrobe, Decorate,
-                Transition (+ the mockup and dev-preview scenes)
+                Transition (+ the #fit dev scene)
 src/v3/         the dog pack: 16 breeds x 3 coats, side-on rigs, portraits
 scripts/        sprite validator (npm run validate)
 test/           test-only stubs (the Phaser stand-in)
-archive/        preserved earlier sprite versions
 ```
 
 ## Deployment
