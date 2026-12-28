@@ -1179,9 +1179,10 @@ const CHEST: SpriteGrid = [
 /**
  * The chest with its bottom drawer pulled open 15x18: the drawer front
  * hangs a row lower than the closed chest, knob and all, and above it the
- * cavity shows dark, with vague folded clothes peeking out: a rose shirt,
- * something green, a cream something. Same silhouette, so the sticker
- * outline lands exactly where the closed chest wears it.
+ * cavity is piled with folded laundry two deep: a rose shirt, something
+ * green, a cream something and a blue one, each with its shaded underside
+ * and a dark fold between. Same silhouette, so the sticker outline lands
+ * exactly where the closed chest wears it.
  */
 const CHEST_OPEN: SpriteGrid = [
   'ooooooooooooooo',
@@ -1195,8 +1196,8 @@ const CHEST_OPEN: SpriteGrid = [
   'ohLLLLLLLLLLLjo',
   'ohLLLLLLLLLLLjo',
   'ojjjjjjjjjjjjjo',
-  'oeHPegGeemmeeeo',
-  'oeeeeeeeeeeeeeo',
+  'oHPegGemmequeeo',
+  'oCPeGvezzeJueeo',
   'ohLLLLLiLLLLLjo',
   'ohLLLLLLLLLLLjo',
   'ohLLLLLLLLLLLjo',
