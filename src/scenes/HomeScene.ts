@@ -411,14 +411,15 @@ export class HomeScene extends Phaser.Scene {
       .setDepth(40);
     this.hearts = new BondHearts(this, 240, 46, () => this.bondUp());
 
-    // Touch screens get bigger targets and more breathing room between the
-    // four stacked icons, so a thumb never lands on the wrong one.
+    // Touch screens get bigger icon targets, but the spacing keeps the same
+    // desktop rhythm: a big gap pushed the decorate icon down onto the top
+    // of the park door.
     const touch = window.matchMedia('(pointer: coarse)').matches;
     const uiScale = touch ? 2.6 : 2;
     const muteY = 13;
-    const saveY = touch ? 45 : 34;
-    const paperY = touch ? 77 : 55;
-    const decorY = touch ? 109 : 76;
+    const saveY = touch ? 40 : 34;
+    const paperY = touch ? 67 : 55;
+    const decorY = touch ? 94 : 76;
 
     // mute toggle: right end of the need-bar row, vertically centred on it
     new MuteToggle(this, 477, muteY, uiScale / 2);
