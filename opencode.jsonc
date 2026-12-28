@@ -7,7 +7,7 @@
         "jetelain/Qwen4-35B-A3B:q4": {
           "limit": {
             "context": 131072,
-            "output": 8192,
+            "output": 32000,
           },
         },
       },
