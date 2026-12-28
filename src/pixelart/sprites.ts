@@ -1176,6 +1176,34 @@ const CHEST: SpriteGrid = [
   '.jj.........jj.',
 ];
 
+/**
+ * The chest with its bottom drawer pulled open 15x18: the drawer front
+ * hangs a row lower than the closed chest, knob and all, and above it the
+ * cavity shows dark, with vague folded clothes peeking out: a rose shirt,
+ * something green, a cream something. Same silhouette, so the sticker
+ * outline lands exactly where the closed chest wears it.
+ */
+const CHEST_OPEN: SpriteGrid = [
+  'ooooooooooooooo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjo',
+  'oeHPegGeemmeeeo',
+  'oeeeeeeeeeeeeeo',
+  'ohLLLLLiLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLjo',
+  '.jj.........jj.',
+  '.jj.........jj.',
+];
+
 /** Dirt splat overlay 10x6, shown when the pet needs a wash. */
 const DIRT: SpriteGrid = [
   '..K..K....',
@@ -1751,6 +1779,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_crown_pk: ACC_CROWN_PK,
   acc_sunhat_pk: ACC_SUNHAT_PK,
   chest: CHEST,
+  chest_open: CHEST_OPEN,
   icon_feed: ICON_FEED,
   icon_water: ICON_WATER,
   icon_wash: ICON_WASH,

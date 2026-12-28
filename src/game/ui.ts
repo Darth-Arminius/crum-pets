@@ -173,6 +173,7 @@ const OUTLINED_FURNITURE = new Set([
   'bowl_water',
   'bowl_water_empty',
   'chest',
+  'chest_open',
   'fern',
 ]);
 

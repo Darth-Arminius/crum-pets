@@ -272,12 +272,22 @@ export class HomeScene extends Phaser.Scene {
       // reads as him fetching the clothes, not a menu popping up
       void (async () => {
         this.busy = true;
+        // the bottom drawer slides open with the same wooden creak as the
+        // doors: the chest announces the wardrobe trip, and it stays open
+        // while he is in there
+        this.chest.setTexture('chest_open');
+        sfx.doorOpen();
         await this.pet.walkTo(CHEST_WALK_X, CHEST_WALK_Y, 800);
         writeSave(this.save);
         sfx.click();
         this.scene.start('Wardrobe');
       })();
     });
+    // back from the wardrobe: the bottom drawer still stands open, waiting
+    // to be shut once Crumpet has trod back to his rug
+    if (this.arrive === 'chest') {
+      this.chest.setTexture('chest_open');
+    }
     // Bowls start empty; Feed/Water fill them and Crumpet comes over.
     this.foodBowl = this.add
       .image(64, 262, 'bowl_food_empty')
@@ -399,6 +409,11 @@ export class HomeScene extends Phaser.Scene {
           // home and settled: ease the door shut behind him
           if (this.arrive === 'door') {
             this.doorImg.setTexture('door');
+            sfx.doorClose();
+          }
+          // and the chest: the drawer clicks shut behind him too
+          if (this.arrive === 'chest') {
+            this.chest.setTexture('chest');
             sfx.doorClose();
           }
         });
