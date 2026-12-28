@@ -1,5 +1,7 @@
 # Crum Pets
 
+![Crum Pets: a pixel-art dachshund standing on a pink rug](public/og-image.png)
+
 A tiny, cosy, free 2D pixel-art pet-care game, built with love as a gift.
 
 Adopt a Crum Pet, pick their breed and coat, give them a name, and look after
