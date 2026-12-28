@@ -13,6 +13,7 @@ import {
   growthScale,
   loadSave,
   lowestNeed,
+  NEED_FULL,
   treatReady,
   writeSave,
   type Needs,
@@ -76,8 +77,6 @@ const BATH_SIGN_X = 30;
 const BATH_SIGN_Y = 158;
 const BATH_WALK_X = 30;
 const BATH_WALK_Y = 248;
-/** A need at or above this reads as "already looked after". */
-const NEED_FULL = 90;
 
 /**
  * The cozy home: care for Crumpet — feed, water, wash, play, cuddle, sleep —
@@ -1196,7 +1195,9 @@ export class HomeScene extends Phaser.Scene {
     this.pet.setDepth(5); // back to his default layer, bowls in front
     duck.setDepth(4);
 
-    care(this.save, { play: 25, love: 5 });
+    // bond only when he's genuinely up for more play: a topped-up play
+    // bar still gets the game, just no xp from it
+    care(this.save, { play: 25, love: 5 }, this.save.needs.play < NEED_FULL ? 5 : 0);
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
@@ -1343,8 +1344,9 @@ export class HomeScene extends Phaser.Scene {
    * A need at or above NEED_FULL reads as "already looked after": feeding,
    * watering or napping then wastes a moment and farms bond xp, so the
    * action rests and a little toast says why. Play and cuddles stay
-   * unlimited, a dog is always up for those. The tutorial's matching step
-   * is exempt so the intro can always finish.
+   * unlimited — a dog is always up for those — but they only earn bond
+   * while the matching need is below NEED_FULL. The tutorial's matching
+   * step is exempt so the intro can always finish.
    */
   private needResting(
     key: 'hunger' | 'thirst' | 'sleep',
@@ -1429,7 +1431,8 @@ export class HomeScene extends Phaser.Scene {
     if (this.busy) return;
     this.busy = true;
     await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
-    care(this.save, { love: 25 });
+    // a full love bar means a cuddle is still lovely, just not rewarding
+    care(this.save, { love: 25 }, this.save.needs.love < NEED_FULL ? 5 : 0);
     this.pet.happy();
     this.refreshUI();
     await this.wait(340);

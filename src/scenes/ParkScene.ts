@@ -9,6 +9,7 @@ import {
   growthScale,
   loadSave,
   lowestNeed,
+  NEED_FULL,
   treatReady,
   writeSave,
   type SaveData,
@@ -561,7 +562,8 @@ export class ParkScene extends Phaser.Scene {
       });
     });
 
-    care(this.save, { play: 25, love: 5 });
+    // same rule as home: fetch earns bond only while he wants more play
+    care(this.save, { play: 25, love: 5 }, this.save.needs.play < NEED_FULL ? 5 : 0);
     this.pet.hearts(2);
     this.refreshUI();
     this.busy = false;
@@ -622,7 +624,8 @@ export class ParkScene extends Phaser.Scene {
     await this.wait(800);
 
     this.pet.setWiggle(false);
-    care(this.save, { social: 25, love: 5 });
+    // a full social bar still gets the welcome, just no xp from it
+    care(this.save, { social: 25, love: 5 }, this.save.needs.social < NEED_FULL ? 5 : 0);
     this.refreshUI();
     // and grow back *as* he trots home — same trick, reversed
     void this.pet.walkTo(PET_X, PET_Y, 1200);
@@ -758,7 +761,7 @@ export class ParkScene extends Phaser.Scene {
       this.pet.setFacing(1);
     }
 
-    care(this.save, { social: 25, play: 15 });
+    care(this.save, { social: 25, play: 15 }, this.save.needs.social < NEED_FULL ? 5 : 0);
     this.pet.sparkles(4, 'icon_puff', 0xd8cfc4);
     // social fulfilment gets the yellow hearts, matching the bar's colour
     this.pet.hearts(2, 'heart_yellow');
@@ -777,7 +780,7 @@ export class ParkScene extends Phaser.Scene {
     this.busy = true;
     // the same cosy-sleeve cuddle as home, not a lonely boop
     await cuddleVisuals(this, this.pet, this.save.coat, (ms) => this.wait(ms));
-    care(this.save, { love: 25 });
+    care(this.save, { love: 25 }, this.save.needs.love < NEED_FULL ? 5 : 0);
     this.pet.happy();
     this.refreshUI();
     await this.wait(340);

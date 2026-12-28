@@ -31,6 +31,13 @@ export const NEED_META: Record<NeedKey, { label: string; color: number }> = {
   love: { label: 'Love', color: 0xf29ab2 },
 };
 
+/**
+ * A need at or above this reads as "already looked after". Feeding,
+ * watering and napping rest here, and the unlimited actions (play, fetch,
+ * greet, cuddle, chase) earn no bond once their need tops this line.
+ */
+export const NEED_FULL = 90;
+
 /* ------------------------------ dirt ------------------------------ */
 /* Dirt runs the needs maths in reverse: higher is muddier, and the wash
  * button rests when the bar is "full" of clean. One set of named
@@ -125,9 +132,13 @@ export function growthScale(save: SaveData): number {
 
 export const MAX_LEVEL = 10;
 
-/** XP needed to go from `level` to `level + 1` — early levels are cheap. */
+/**
+ * XP needed to go from `level` to `level + 1`. The first step is the
+ * cheapest in the game, and the cost grows quadratically, so early levels
+ * zip by and level 10 is a proper journey. Total to MAX_LEVEL: 3000 XP.
+ */
 export function xpForNext(level: number): number {
-  return 20 + 15 * level;
+  return 15 + 10 * level * level;
 }
 
 export interface BondProgress {
@@ -144,6 +155,33 @@ export function bondProgress(xp: number): BondProgress {
     level++;
   }
   return { level, frac: level >= MAX_LEVEL ? 1 : rem / xpForNext(level) };
+}
+
+/**
+ * The pre-balancing curve (flat and quick), kept only so saves earned
+ * under it can be grandfathered: nobody should drop a bond level — or
+ * lose a wardrobe unlock — because the curve got steeper.
+ */
+function xpForNextOld(level: number): number {
+  return 20 + 15 * level;
+}
+
+/** The level a bondXp total reached under the old curve. */
+function levelUnderOldCurve(xp: number): number {
+  let rem = xp;
+  let level = 0;
+  while (level < MAX_LEVEL && rem >= xpForNextOld(level)) {
+    rem -= xpForNextOld(level);
+    level++;
+  }
+  return level;
+}
+
+/** Total XP the new curve asks for to stand at `level`. */
+function xpForStandingAt(level: number): number {
+  let total = 0;
+  for (let l = 0; l < level; l++) total += xpForNext(l);
+  return total;
 }
 
 /* -------------------------------- saves -------------------------------- */
@@ -248,6 +286,12 @@ function normaliseSave(save: SaveData): void {
     save.treatsSince = 0;
   }
   save.treatsSince = clamp(Math.floor(save.treatsSince), 0, TREAT_AFTER);
+  // grandfather old saves: the balanced curve is steeper, so a veteran's
+  // bondXp could otherwise stand them below the level they already earned
+  const oldLevel = levelUnderOldCurve(save.bondXp);
+  if (bondProgress(save.bondXp).level < oldLevel) {
+    save.bondXp = xpForStandingAt(oldLevel);
+  }
 }
 
 /**
