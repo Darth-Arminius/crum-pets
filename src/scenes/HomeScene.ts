@@ -331,10 +331,10 @@ export class HomeScene extends Phaser.Scene {
       .setScale(1)
       .setDepth(30)
       .setVisible(false);
-    // the door pops a little tree on hover, the same promise the Park
-    // button used to make
+    // the door pops the little globe on hover: it's a way out to the wider
+    // world now, not just a walk to the park
     this.hintDoor = this.add
-      .image(440, 90, 'icon_tree')
+      .image(440, 90, 'globe')
       .setScale(1)
       .setDepth(30)
       .setVisible(false);

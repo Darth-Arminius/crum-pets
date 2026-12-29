@@ -2,11 +2,7 @@ import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { loadSave } from '../game/state';
 import { ensureAllTextures, fitCamera, uiText } from '../game/ui';
-import {
-  ensureTownTextures,
-  townAwningTexture,
-  townShopTexture,
-} from '../game/town';
+import { ensureTownTextures, TOWN_SHOPS, townAwningTexture, townShopTexture } from '../game/town';
 import { dogForSave } from '../v3/dogpack';
 import { preloadPortraits, portraitKey } from '../v3/portraits';
 
@@ -22,30 +18,37 @@ interface PlaceMeta {
   scene: string;
   /** Where the dog portrait hovers: just above the location's tallest point. */
   markerY: number;
+  /** The y of the icon's top edge, where the hover globe lands. */
+  topY: number;
 }
 
 /**
- * Where each place sits. The road runs along y=232..248; every location stands
- * on its top edge (y=232). markerY leaves a small gap above the icon so the
- * hovering portrait never touches the roofline.
+ * Where each place sits. The road runs along y=232..248 and every location
+ * stands on its top edge (y=232); the beach band takes the top 40 pixels.
+ * markerY leaves a small gap above the icon so the hovering portrait never
+ * touches the roofline, and topY is where the hover globe pops in.
  */
 const PLACES: Record<Place, PlaceMeta> = {
-  Street: { x: 78, label: 'High Street', scene: 'Street', markerY: 116 },
-  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 113 },
-  Park: { x: 402, label: 'Park', scene: 'Park', markerY: 148 },
+  Street: { x: 95, label: 'High Street', scene: 'Street', markerY: 137, topY: 169 },
+  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 113, topY: 145 },
+  Park: { x: 402, label: 'Park', scene: 'Park', markerY: 148, topY: 180 },
 };
 
 /** The y the portrait slides along while travelling between places. */
 const ROAD_Y = 240;
 
+/** The shop row on the map is drawn at three quarters scale so all four fit. */
+const SHOP_SCALE = 0.75;
+
 /**
  * The world map (v4): a cosy bird's-eye strip of countryside where the player
- * picks where to go. The house sits in the middle, the park to the right, the
- * high street to the left, all linked by one little road. The dog's portrait
- * hovers and bobs over wherever the player currently is; clicking another
- * place sends the portrait travelling along the road, and the destination's
- * scene loads once it arrives. Clicking the place you're already at is the
- * "back" button and drops you straight back into that scene.
+ * picks where to go. The beach and the sea take the north edge, the house sits
+ * in the middle, the park to the right and the whole high street shop row to
+ * the left, all linked by one little road. The dog's portrait hovers and bobs
+ * over wherever the player currently is; hovering a place pops a little globe
+ * over it, and clicking sends the portrait travelling along the road, with
+ * the destination's scene loading once it arrives. Clicking the place you're
+ * already at is the "back" button and drops you straight back into that scene.
  *
  * Opened by the house's front door, the park's signpost, and the high street's
  * bus stop. Reached in dev via the #map hash.
@@ -54,6 +57,7 @@ export class WorldMapScene extends Phaser.Scene {
   private current: Place = 'Home';
   private breed = 'dachshund-1';
   private marker!: Phaser.GameObjects.Image;
+  private globe!: Phaser.GameObjects.Image;
   private bob: Phaser.Tweens.Tween | null = null;
   private travelling = false;
 
@@ -69,7 +73,9 @@ export class WorldMapScene extends Phaser.Scene {
   preload(): void {
     const loaded = loadSave();
     this.breed = loaded ? dogForSave(loaded.save.coat, loaded.save.dog) : 'dachshund-1';
-    preloadPortraits(this, [this.breed], ['happy']);
+    // the calm face: eyes open, the neutral every-day look, since the big
+    // closed-eyed happy one is used all over the rest of the game
+    preloadPortraits(this, [this.breed], ['calm']);
   }
 
   create(): void {
@@ -79,6 +85,18 @@ export class WorldMapScene extends Phaser.Scene {
 
     // --- the countryside ---
     this.add.tileSprite(0, 0, 480, 320, 'grass').setOrigin(0, 0);
+    // the beach and the sea along the north edge
+    this.add.tileSprite(0, 0, 480, 40, 'map_beach').setOrigin(0, 0);
+    // a starfish or two and a couple of shells scattered over the sand
+    const dressing: [string, number, number][] = [
+      ['map_star', 90, 32],
+      ['map_shell', 210, 28],
+      ['map_star', 350, 34],
+      ['map_shell', 440, 26],
+    ];
+    for (const [tex, x, y] of dressing) {
+      this.add.image(x, y, tex).setOrigin(0.5, 1).setDepth(1);
+    }
     // the one road every place hangs off
     this.add.tileSprite(0, 232, 480, 16, 'town_road').setOrigin(0, 0).setDepth(1);
 
@@ -115,37 +133,50 @@ export class WorldMapScene extends Phaser.Scene {
         .setDepth(5);
     }
 
-    // --- the dog's portrait, hovering over wherever the player is ---
+    // --- the hover globe and the dog's portrait ---
+    this.globe = this.add.image(0, 0, 'globe').setVisible(false).setDepth(25);
     const meta = PLACES[this.current];
-    this.marker = this.add.image(meta.x, meta.markerY, portraitKey(this.breed)).setDepth(20);
+    this.marker = this.add.image(meta.x, meta.markerY, portraitKey(this.breed, 'calm')).setDepth(20);
     this.startBob();
 
     fitCamera(this);
   }
 
-  /** The high street: the peach and red jumper shop from the street scene. */
+  /**
+   * The high street: the whole shop row, each front keeping its own colours
+   * exactly as it stands on the street itself. One invisible zone covers the
+   * row so the hover and the click treat the street as a single place.
+   */
   private buildStreet(): void {
     const { x } = PLACES.Street;
+    const rowW = TOWN_SHOPS.length * 60 * SHOP_SCALE;
+    const top = 232 - 84 * SHOP_SCALE;
+    TOWN_SHOPS.forEach((shop, i) => {
+      const cx = x - rowW / 2 + 30 * SHOP_SCALE + i * 60 * SHOP_SCALE;
+      this.add.image(cx, 232, townShopTexture(shop.id)).setOrigin(0.5, 1).setScale(SHOP_SCALE).setDepth(3);
+      // the awning hangs from the facade's sign band, as it does in the scene
+      this.add.image(cx, top + 32 * SHOP_SCALE, townAwningTexture(shop.id))
+        .setOrigin(0.5, 0)
+        .setScale(SHOP_SCALE)
+        .setDepth(4);
+    });
     this.add
-      .image(x, 232, townShopTexture('jumpers'))
-      .setOrigin(0.5, 1)
-      .setScale(1)
-      .setDepth(3)
+      .zone(x, (top + 232) / 2, rowW + 10, 232 - top + 10)
       .setInteractive({ useHandCursor: true })
+      .on('pointerover', () => this.showGlobe('Street'))
+      .on('pointerout', () => this.hideGlobe())
       .on('pointerdown', () => this.pick('Street'));
-    // the awning hangs from the facade's sign band (rows 16-30 at scale 1)
-    this.add.image(x, 180, townAwningTexture('jumpers')).setOrigin(0.5, 0).setScale(1).setDepth(4);
   }
 
   private buildHome(): void {
-    // scale 3: the house is the map's centrepiece, so it stands a head
-    // taller than the shop front next to it
     this.add
       .image(PLACES.Home.x, 232, 'map_home')
       .setOrigin(0.5, 1)
       .setScale(3)
       .setDepth(3)
       .setInteractive({ useHandCursor: true })
+      .on('pointerover', () => this.showGlobe('Home'))
+      .on('pointerout', () => this.hideGlobe())
       .on('pointerdown', () => this.pick('Home'));
   }
 
@@ -156,6 +187,8 @@ export class WorldMapScene extends Phaser.Scene {
       .setScale(2)
       .setDepth(3)
       .setInteractive({ useHandCursor: true })
+      .on('pointerover', () => this.showGlobe('Park'))
+      .on('pointerout', () => this.hideGlobe())
       .on('pointerdown', () => this.pick('Park'));
   }
 
@@ -171,6 +204,22 @@ export class WorldMapScene extends Phaser.Scene {
     });
   }
 
+  /** The little globe pops in over a place while the pointer rests on it. */
+  private showGlobe(place: Place): void {
+    const meta = PLACES[place];
+    // over the icon normally, but over the portrait when that place is where
+    // the player already is, so the two never overlap
+    const y = place === this.current ? meta.markerY - 44 : meta.topY - 12;
+    this.tweens.killTweensOf(this.globe);
+    this.globe.setPosition(meta.x, y).setVisible(true).setScale(0);
+    this.tweens.add({ targets: this.globe, scale: 1, duration: 160, ease: 'Back.easeOut' });
+  }
+
+  private hideGlobe(): void {
+    this.tweens.killTweensOf(this.globe);
+    this.globe.setVisible(false);
+  }
+
   /**
    * A place was clicked: if it's where the player already is, that's the back
    * button and we drop straight into the scene; otherwise the portrait sets
@@ -179,6 +228,7 @@ export class WorldMapScene extends Phaser.Scene {
   private pick(dest: Place): void {
     if (this.travelling) return;
     sfx.click();
+    this.hideGlobe();
     if (dest === this.current) {
       this.scene.start(PLACES[dest].scene);
       return;
@@ -186,7 +236,11 @@ export class WorldMapScene extends Phaser.Scene {
     this.travel(dest);
   }
 
-  /** The portrait hops down to the road, slides across, and hops back up. */
+  /**
+   * The portrait hops down to the road, glides across and hops back up, then
+   * rests a beat before the destination loads. The eases are kept soft and
+   * the whole leg is slow: this is the journey the player just asked for.
+   */
   private travel(dest: Place): void {
     this.travelling = true;
     this.bob?.remove();
@@ -197,21 +251,21 @@ export class WorldMapScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.marker,
       y: ROAD_Y,
-      duration: 220,
-      ease: 'Quad.easeIn',
+      duration: 420,
+      ease: 'Sine.easeIn',
       onComplete: () => {
         this.tweens.add({
           targets: this.marker,
           x: to.x,
-          duration: 300 + dist * 2,
+          duration: 600 + dist * 2.2,
           ease: 'Sine.easeInOut',
           onComplete: () => {
             this.tweens.add({
               targets: this.marker,
               y: to.markerY,
-              duration: 220,
-              ease: 'Quad.easeOut',
-              onComplete: () => this.arrive(dest),
+              duration: 420,
+              ease: 'Sine.easeOut',
+              onComplete: () => this.time.delayedCall(350, () => this.arrive(dest)),
             });
           },
         });

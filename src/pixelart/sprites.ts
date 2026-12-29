@@ -2627,6 +2627,106 @@ const TOWN_STOP: SpriteGrid = [
   '....eeeeeeee....',
 ];
 
+/**
+ * Hover icon globe, 15x16: a little Earth for the places you can travel to.
+ * Light sea with two green continents, a white sheen on the upper left rim
+ * and a deep blue shade hugging the lower right, so it carries the same
+ * three-tone language as the rest of the scenery.
+ */
+const GLOBE: SpriteGrid = [
+  '.....WqqqqJ....',
+  '...WWqqqqqqqJ..',
+  '..qWqqqqqqqqqJ.',
+  '..WqqqqqqqqqJJ.',
+  '.qWqqgvqqqqqqJJ',
+  '.qqqgvvqqqqqqJJ',
+  '.qqqvvvqqqqqqJJ',
+  '.qqqqqqqqggqqJJ',
+  '.qqqqqqqqvvvqJJ',
+  '.qqqqqqqqqvqqJJ',
+  '.qJJJgvJJJJJJJJ',
+  '..qJJvJJJJJJJJ.',
+  '..qJJJJJJJJJJJ.',
+  '...qJJJJJJJJJ..',
+  '.....qJJJJJ....',
+  '...............',
+];
+
+/**
+ * Shore band 16x40 for the north of the world map: light sea with two bands
+ * of deeper wave dashes and a sparkle, a broken foam line, then pale sand
+ * with scattered grit. Tiles across the top of the map as the beach.
+ */
+const MAP_BEACH: SpriteGrid = [
+  'qqqqqqqqqqqqqqqq',
+  'qqqqqqqqqqqqWqqq',
+  'qqqqqqqqqqqqqqqq',
+  'quuqqqqqqqqqqqqq',
+  'qqqqqqqqquuqqqqq',
+  'qqqqqqqqqqqqqqqq',
+  'qqqqWqqqqqqqqqqq',
+  'qqqqqqqqqqqqqqqq',
+  'qqqqqqqqqqqqqqqq',
+  'qqqqquuqqqqqqqqq',
+  'uqqqqqqqqqqqquqq',
+  'qqqqqqqqqqqqqqqq',
+  'qqqqqqqqqqquuqqq',
+  'qqqqqqqqWqqqqqqq',
+  'qqqqqqqqqqqqqqqq',
+  'qqqqqqqqqqqqqqqq',
+  'WqWqWqWqWqWqWqWq',
+  'WW....WW....WW..',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzpzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzpzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzpzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzpzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzpzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzpz',
+  'zzzzzzpzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzpzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzzzzzz',
+  'zpzzzzzzzzzzzzzz',
+  'zzzzzzzzzzzpzzzz',
+  'zzzzzzzzzzzzzzzz',
+];
+
+/**
+ * Scallop shell 8x6 for the beach: a white fan with ridge lines and a
+ * shaded right and bottom edge.
+ */
+const MAP_SHELL: SpriteGrid = [
+  '..WWWW..',
+  '.WWdWWW.',
+  'WWWdWWdW',
+  'WWWdWWdd',
+  '.WWWWWW.',
+  '..dddd..',
+];
+
+/**
+ * Starfish 7x7 for the beach: a rose five-armed star with a deep rose
+ * shade on the lower right arms and a pale fleck on the upper left.
+ */
+const MAP_STAR: SpriteGrid = [
+  '...r...',
+  '..rrr..',
+  'rrHrrrr',
+  'rrrrrQQ',
+  '.rrrQQ.',
+  '..rrQ..',
+  '...Q...',
+];
+
 export const SPRITES: Record<string, SpriteGrid> = {
   dach_idle: DACH_IDLE,
   cockapoo_idle: COCKAPOO_IDLE,
@@ -2716,6 +2816,10 @@ export const SPRITES: Record<string, SpriteGrid> = {
   town_planter: TOWN_PLANTER,
   town_bench: TOWN_BENCH,
   town_board: TOWN_BOARD,
+  globe: GLOBE,
+  map_beach: MAP_BEACH,
+  map_shell: MAP_SHELL,
+  map_star: MAP_STAR,
   map_home: MAP_HOME,
   map_park: MAP_PARK,
   town_road: TOWN_ROAD,

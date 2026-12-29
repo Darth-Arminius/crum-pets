@@ -17,14 +17,22 @@ import {
   ensureDogAnims,
 } from '../v3/dogpack';
 
+/** The bus stop stands at the far left, a little in from the edge. */
+const STOP_X = 26;
+const STOP_Y = 280;
+/** The dog's default spot, the middle of the high street. */
+const DOG_X = 240;
+const DOG_Y = 272;
+
 /**
  * The downtown high street (v4): a row of shop fronts where the player buys
  * clothes and accessories for the dog instead of using the wardrobe, plus
  * Pupcakes, the bakery cafe at the end of the row. This is the shell: the
  * street renders, the dog strolls, the shops are clickable, and the v4
  * mechanics (shop interiors, the Pupcakes tycoon minigame) land on top of
- * it. The bus stop at the seam between the shops opens the world map, and the
- * scene is reached in dev via the #street hash.
+ * it. The bus stop at the far left opens the world map: the dog appears by
+ * it on loading, trots to the middle of the street, and heads back to the
+ * sign when leaving. The scene is reached in dev via the #street hash.
  */
 export class HighStreetScene extends Phaser.Scene {
   /** The baseline the shop fronts stand on; the pavement runs below it. */
@@ -38,6 +46,12 @@ export class HighStreetScene extends Phaser.Scene {
   private toastObj: Phaser.GameObjects.Text | null = null;
   /** Guards the trot-to-the-bus-stop before the map opens. */
   private busy = false;
+  /**
+   * Tap-to-walk is switched off for now: the dog only moves to actionable
+   * spots (the shops, the bus stop). The handler below stays wired but
+   * guarded, ready to switch back on in a later pass.
+   */
+  private tapWalk = false;
 
   constructor() {
     super('Street');
@@ -83,7 +97,7 @@ export class HighStreetScene extends Phaser.Scene {
         .setScale(2)
         .setDepth(2)
         .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => this.visitShop(shop.x));
+        .on('pointerdown', () => void this.visitShop(shop.x));
       // the awning hangs from the facade's sign band (rows 16-30 at scale 2)
       this.add.image(shop.x, 76, townAwningTexture(shop.id)).setOrigin(0.5, 0).setScale(2).setDepth(3);
       uiText(this, shop.x, 61, shop.label, {
@@ -112,21 +126,26 @@ export class HighStreetScene extends Phaser.Scene {
     }
 
     // --- the bus stop: the high street's way out to the wider world ---
-    // a little paw-print sign at the seam between the collar and hat shops;
-    // clicking it (after a trot over) opens the world map
-    this.add
-      .image(240, 280, 'town_stop')
+    // a little paw-print sign at the far left; clicking it (after a trot
+    // over) opens the world map, and the globe pops over it on hover
+    const stop = this.add
+      .image(STOP_X, STOP_Y, 'town_stop')
       .setOrigin(0.5, 1)
       .setScale(2)
       .setDepth(3)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => void this.goBusStop());
+    const stopHint = this.add.image(STOP_X, STOP_Y - 74, 'globe').setScale(1).setDepth(30).setVisible(false);
+    stop.on('pointerover', () => stopHint.setVisible(true));
+    stop.on('pointerout', () => stopHint.setVisible(false));
 
     // --- the dog ---
+    // he appears by the bus stop, the same place he waits on when leaving,
+    // then trots to the middle of the street where he defaults to
     this.pet = new PetController(
       this,
-      150,
-      272,
+      STOP_X + 34,
+      292,
       petTex,
       usePack
         ? dogScale(breed, this.save ? growthScale(this.save) : 1)
@@ -134,11 +153,19 @@ export class HighStreetScene extends Phaser.Scene {
       { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
+    this.busy = true;
+    void this.pet
+      .walkTo(DOG_X, DOG_Y, 1600)
+      .then(() => {
+        this.busy = false;
+      });
 
     // --- tapping the pavement sends him strolling ---
-    // shop fronts and buttons are interactive too, so a tap that lands on
-    // anything clickable is left to that object instead of moving the dog
+    // switched off for now (see tapWalk): shop fronts and the bus stop are
+    // the only ways to move him. Shop fronts are interactive too, so a tap
+    // that lands on anything clickable is left to that object
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!this.tapWalk) return;
       if (this.input.hitTestPointer(pointer).length > 0) return;
       const { worldX, worldY } = pointer;
       if (worldY < HighStreetScene.WALK_MIN_Y - 8 || worldY > 320) return;
@@ -162,19 +189,24 @@ export class HighStreetScene extends Phaser.Scene {
     if (this.busy) return;
     this.busy = true;
     sfx.click();
-    await this.pet.walkTo(240, 290, 900);
+    // he waits by the sign, the same spot he appeared at on loading
+    await this.pet.walkTo(STOP_X + 34, 292, 900);
     this.scene.start('World', { from: 'Street' });
   }
 
   /**
    * A shop visit, for now: a click and a trot to the door. The interiors
    * (the jumper, collar and hat shops, and the Pupcakes cafe) land on top
-   * of this in the next v4 pass.
+   * of this in the next v4 pass. The toast waits for his arrival so the
+   * trot reads as him going into the shop.
    */
-  private visitShop(shopX: number): void {
+  private async visitShop(shopX: number): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
     sfx.click();
     // the doors sit right of centre on the facade (the window takes the left)
-    void this.pet.walkTo(Phaser.Math.Clamp(shopX + 39, 24, 456), 240, 900);
+    await this.pet.walkTo(Phaser.Math.Clamp(shopX + 39, 24, 456), 240, 900);
+    this.busy = false;
     this.showToast('Opening soon!');
   }
 

@@ -278,7 +278,8 @@ export class ParkScene extends Phaser.Scene {
     hover(this.friends[2].img, this.hintPlay, 352, 114);
     // the signpost keeps the same promise: a little house over its board
     // while the pointer rests on it
-    this.hintSign = this.add.image(0, 0, 'icon_house').setScale(1).setDepth(30).setVisible(false);
+    // the signpost pops the little globe on hover: it opens the world map
+    this.hintSign = this.add.image(0, 0, 'globe').setScale(1).setDepth(30).setVisible(false);
     hover(this.sign, this.hintSign, SIGN_X, SIGN_Y - 90);
 
     // --- the fetch ball ---
