@@ -3228,6 +3228,155 @@ const MAP_STAR: SpriteGrid = [
   '...Q...',
 ];
 
+/**
+ * The Jumpers shop's signature piece: a clothing rack 24x22. A wood rail
+ * on two posts with two jumpers hanging from little string hooks, each in
+ * the three-tone knit language: a pale lit shoulder, a mid body and a deep
+ * shaded hem. One coral jumper, one blue, so the rack reads as a rail of
+ * stock rather than a single garment.
+ */
+const SHOP_JUMPER_RACK: SpriteGrid = [
+  'oooooooooooooooooooooooo',
+  'ojjjjjjjjjjjjjjjjjjjjjjo',
+  '.j....i........i......j.',
+  '.j..FFFFF....uuuuu....j.',
+  '.j..XFFFF....quuuu....j.',
+  '.j..XFFFF....quuuu....j.',
+  '.j..XFFFF....quuuu....j.',
+  '.j..xxxxx....JJJJJ....j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.j....................j.',
+  '.jj..................jj.',
+  '.jj..................jj.',
+];
+
+/**
+ * The Collars shop's signature piece: a collar stand 16x19. A T-bar on a
+ * single post with two collars draped over it, each a three-tone strip (a lit
+ * left edge, a mid body, a deep shaded hem) with its little tag hanging below:
+ * a gold tag on the red collar, a white one on the blue, the same pairing the
+ * worn collars carry.
+ */
+const SHOP_COLLAR_STAND: SpriteGrid = [
+  '....oooooooo....',
+  '....ojjjjjjo....',
+  '...XFx.oo.UJu...',
+  '...XFx.oo.UJu...',
+  '...XFx.oo.UJu...',
+  '...XFx.oo.UJu...',
+  '...XFx.oo.UJu...',
+  '...xxx.oo.JJJ...',
+  '....y..oo..W....',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.....oooooo.....',
+  '....ojjjjjjo....',
+];
+
+/**
+ * The Hats shop's signature piece: a hat stand 16x18. A tall top hat with a
+ * gold band perched on a pedestal post, flanked by two smaller hats on side
+ * pegs: a lavender beanie and a blue one, each three-tone (a lit crown, a mid
+ * body, a deep shaded brim). Sir Reginald's top hat leads, the pair keeps it
+ * a shop of many hats.
+ */
+const SHOP_HAT_STAND: SpriteGrid = [
+  '....OOOOOOOO....',
+  '....OOOOOOOO....',
+  '....yyyyyyyy....',
+  '..OOOOOOOOOOOO..',
+  '.......oo.......',
+  '.......oo.......',
+  '..aaa..oo..UUU..',
+  '.AAAAA.oo.uuuuu.',
+  '.lllll.oo.JJJJJ.',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.......oo.......',
+  '.....oooooo.....',
+  '....ojjjjjjo....',
+];
+
+/**
+ * Pupcakes' signature piece: a two-tier cupcake case 18x15. A wood-framed
+ * glass cabinet, sky-blue panes with a white sparkle on each, holding two
+ * shelves of cupcakes: a rose cherry on a pink frosting cap over a cream
+ * case, repeated down both tiers.
+ */
+const SHOP_CUPCAKE_CASE: SpriteGrid = [
+  'oooooooooooooooooo',
+  'ojkkkkkkkkkkkkkkjo',
+  'ojkWkkkWkkkWkkkWjo',
+  'ojkkkkkkkkkkkkkkjo',
+  'ojk.F.kF.kF.kF.kjo',
+  'ojkPPPPPPPPPPPPkjo',
+  'ojkmmmmmmmmmmmmkjo',
+  'ojjjjjjjjjjjjjjjjo',
+  'ojkkkkkkkkkkkkkkjo',
+  'ojk.F.kF.kF.kF.kjo',
+  'ojkPPPPPPPPPPPPkjo',
+  'ojkmmmmmmmmmmmmkjo',
+  'ojjjjjjjjjjjjjjjjo',
+  'oooooooooooooooooo',
+  '.jj............jj.',
+];
+
+/**
+ * The shared display table 16x13: a cream-topped wood table with a stack of
+ * three folded jumpers on it, lavender over blue over coral, each fold a lit
+ * body with its shaded underside. Every shop wears one; the folded stack is
+ * the same garment language the racks hang.
+ */
+const SHOP_TABLE: SpriteGrid = [
+  '.....AAAAA......',
+  '.....lllll......',
+  '.....uuuuu......',
+  '.....JJJJJ......',
+  '.....FFFFF......',
+  '.....xxxxx......',
+  '.mmmmmmmmmmmmmm.',
+  '.jjjjjjjjjjjjjj.',
+  '..oo........oo..',
+  '..oo........oo..',
+  '..oo........oo..',
+  '..oo........oo..',
+  '..jj........jj..',
+];
+
+/**
+ * The shared wall shelf 18x5: a wood board on two brackets holding three
+ * little folded pieces, red, blue and lavender, each with its shaded
+ * underside. Hangs on the keeper's-side wall; the same stock language as
+ * the table's stack, one shelf higher.
+ */
+const SHOP_SHELF: SpriteGrid = [
+  '..FFF..uuu..AAA...',
+  '..xxx..JJJ..lll...',
+  '.oooooooooooooooo.',
+  '.jjjjjjjjjjjjjjjj.',
+  '.jj..........jj...',
+];
+
 export const SPRITES: Record<string, SpriteGrid> = {
   dach_idle: DACH_IDLE,
   cockapoo_idle: COCKAPOO_IDLE,
@@ -3337,4 +3486,10 @@ export const SPRITES: Record<string, SpriteGrid> = {
   map_park: MAP_PARK,
   town_road: TOWN_ROAD,
   town_stop: TOWN_STOP,
+  shop_jumper_rack: SHOP_JUMPER_RACK,
+  shop_collar_stand: SHOP_COLLAR_STAND,
+  shop_hat_stand: SHOP_HAT_STAND,
+  shop_cupcake_case: SHOP_CUPCAKE_CASE,
+  shop_table: SHOP_TABLE,
+  shop_shelf: SHOP_SHELF,
 };

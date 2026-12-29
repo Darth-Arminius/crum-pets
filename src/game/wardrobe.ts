@@ -279,6 +279,26 @@ export function itemsForSlot(slot: Slot): WardrobeItem[] {
   return WARDROBE_ITEMS.filter((i) => i.slot === slot);
 }
 
+/* -------------------------------- pricing -------------------------------- */
+
+/**
+ * The high street price ladder: each bond rung carries a Crumpcoin price,
+ * doubling as the bond grows. The shops sell these pieces; the home wardrobe
+ * only ever shows what has been bought, so prices live here and nowhere else.
+ */
+export const PRICE_BY_LEVEL: Record<number, number> = {
+  2: 100,
+  4: 200,
+  6: 400,
+  8: 800,
+  10: 1600,
+};
+
+/** The Crumpcoin price of an item, from its bond rung. */
+export function priceForLevel(level: number): number {
+  return PRICE_BY_LEVEL[level] ?? 0;
+}
+
 /** True when this item has its own side-on (pack rig) artwork. */
 export function hasPackArt(item: WardrobeItem): boolean {
   return !!SPRITES[item.packBase ?? `${item.id}_pk`];

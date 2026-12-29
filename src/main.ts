@@ -9,6 +9,7 @@ import { BathroomScene } from './scenes/BathroomScene';
 import { FitScene } from './scenes/FitScene';
 import { HighStreetScene } from './scenes/HighStreetScene';
 import { ShopInteriorScene } from './scenes/ShopInteriorScene';
+import { ShoppingScene } from './scenes/ShoppingScene';
 import { WorldMapScene } from './scenes/WorldMapScene';
 import { setFavicon } from './game/favicon';
 import { sfx } from './game/audio';
@@ -38,9 +39,27 @@ const config: Phaser.Types.Core.GameConfig = {
     window.location.hash === '#fit'
       ? [FitScene]
       : window.location.hash === '#street'
-        ? [HighStreetScene, ShopInteriorScene, WorldMapScene, HomeScene, ParkScene, TransitionScene]
+        ? [
+            HighStreetScene,
+            ShopInteriorScene,
+            ShoppingScene,
+            WardrobeScene,
+            WorldMapScene,
+            HomeScene,
+            ParkScene,
+            TransitionScene,
+          ]
         : window.location.hash === '#map'
-          ? [WorldMapScene, ShopInteriorScene, HomeScene, ParkScene, HighStreetScene, TransitionScene]
+          ? [
+              WorldMapScene,
+              ShopInteriorScene,
+              ShoppingScene,
+              WardrobeScene,
+              HomeScene,
+              ParkScene,
+              HighStreetScene,
+              TransitionScene,
+            ]
           : [
               AdoptionScene,
               HomeScene,
@@ -51,6 +70,7 @@ const config: Phaser.Types.Core.GameConfig = {
               BathroomScene,
               HighStreetScene,
               ShopInteriorScene,
+              ShoppingScene,
               WorldMapScene,
             ],
 };

@@ -1,0 +1,492 @@
+import * as Phaser from 'phaser';
+import { sfx } from '../game/audio';
+import { shopkeeperFor } from '../game/shopkeepers';
+import { bondProgress, loadSave, writeSave } from '../game/state';
+import { ensureTownTextures, townWallTexture, TOWN_SHOPS, type TownShop } from '../game/town';
+import {
+  ensureWardrobeTextures,
+  itemById,
+  itemsForSlot,
+  priceForLevel,
+  textureFor,
+  type Slot,
+  type WardrobeItem,
+} from '../game/wardrobe';
+import { outfitPlacement } from '../game/outfit';
+import {
+  CoinsHud,
+  ensureAllTextures,
+  ensurePetTexture,
+  fitCamera,
+  makeButton,
+  uiText,
+} from '../game/ui';
+import {
+  DOG_ORIGIN_Y,
+  dogForSave,
+  dogIdleKey,
+  dogPackEnabled,
+  dogScale,
+  ensureDogAnims,
+  preloadDogPack,
+} from '../v3/dogpack';
+import { preloadPortraits, portraitKey } from '../v3/portraits';
+
+const FLOOR_Y = 208;
+const PREV_X = 110; // dog preview centre
+const PREV_Y = 250;
+const PREV_SCALE = 5;
+
+/** Each high street shop sells one slot's worth of goods. */
+const SLOT_BY_SHOP: Record<string, Slot> = {
+  jumpers: 'jumper',
+  collars: 'collar',
+  hats: 'hat',
+};
+
+/**
+ * The counter: the shopping scene the high street's shopkeepers open when
+ * you click them. One shop, one slot of goods: pick a piece to try it on
+ * the dog, then buy it with Crumpcoins. Bond gating is exactly the
+ * wardrobe's: locked pieces show their rung and wait.
+ */
+export class ShoppingScene extends Phaser.Scene {
+  private shop!: TownShop;
+  private slot!: Slot;
+  private shopId: string | null = null;
+  private gridLayer!: Phaser.GameObjects.Layer;
+  /** The Crumpcoin purse, top right, live as purchases land. */
+  private coinsHud!: CoinsHud;
+  /** The Buy button, kept for its label refresh on selection changes. */
+  private buyBtn!: Phaser.GameObjects.Container;
+  /** The item currently tried on in the preview, if any. */
+  private selected: WardrobeItem | null = null;
+  private previews: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
+
+  // the preview dog and his equipped pieces, for the per-frame bob follow
+  private previewDog: Phaser.GameObjects.Sprite | undefined;
+  private previewItems: Partial<Record<Slot, WardrobeItem>> = {};
+  private previewAnimated = false;
+  private previewBreed = '';
+  private previewScale = PREV_SCALE;
+
+  constructor() {
+    super('Shopping');
+  }
+
+  init(data?: { shop?: string }): void {
+    this.shopId = data?.shop ?? null;
+  }
+
+  preload(): void {
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog and this shop's keeper: both
+    // get a 48x48 portrait for the corners
+    const loaded = loadSave();
+    const dogs: string[] = [];
+    if (loaded) dogs.push(dogForSave(loaded.save.coat, loaded.save.dog));
+    const keeper = shopkeeperFor(this.shopId ?? '');
+    if (keeper) dogs.push(keeper.dog);
+    preloadDogPack(this, [...new Set(dogs)]);
+    preloadPortraits(this, [...new Set(dogs)], ['happy']);
+  }
+
+  create(): void {
+    const loaded = loadSave();
+    if (!loaded) {
+      this.scene.start('Adoption');
+      return;
+    }
+
+    // Scenes are singletons: create() re-runs on every visit but class fields
+    // only initialise once. Reset per-visit state or we'd be touching the
+    // destroyed game objects left over from the previous visit (crash).
+    this.shop = TOWN_SHOPS.find((s) => s.id === this.shopId) ?? TOWN_SHOPS[0];
+    this.slot = SLOT_BY_SHOP[this.shop.id] ?? 'hat';
+    this.selected = null;
+    this.previews = {};
+    this.previewDog = undefined;
+    this.previewItems = {};
+    this.previewAnimated = false;
+
+    ensureAllTextures(this);
+    ensureWardrobeTextures(this);
+
+    // --- cosy backdrop: the shop's own shell, the facade seen from inside ---
+    // the same recoloured wall and oak floor the shop interior wears, so the
+    // counter scene reads as the same room, seen head-on
+    ensureTownTextures(this);
+    this.add.tileSprite(0, 0, 480, FLOOR_Y, townWallTexture(this.shop.id)).setOrigin(0, 0);
+    this.add
+      .tileSprite(0, FLOOR_Y, 240, (320 - FLOOR_Y) / 2, 'floor')
+      .setOrigin(0, 0)
+      .setScale(2);
+    this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
+
+    // --- the two of us, in the corners: the dog on the left, the keeper on
+    // the right, the same 48x48 heads the wardrobe keeps company with ---
+    const save = loaded.save;
+    const usePack = dogPackEnabled();
+    const breed = dogForSave(save.coat, save.dog);
+    const keeper = shopkeeperFor(this.shop.id);
+    if (keeper) {
+      this.add.image(446, 36, portraitKey(keeper.dog)).setDepth(40);
+    }
+    if (usePack) {
+      this.add.image(34, 36, portraitKey(breed)).setDepth(40);
+    }
+
+    // the purse, top right, left of the keeper's portrait: money changes
+    // hands in here, so it never leaves sight
+    this.coinsHud = new CoinsHud(this, 352, 32, '#5a4032');
+    this.coinsHud.update(save.coins ?? 0);
+
+    // the shop's name, high on the wall, in its sign colour
+    uiText(this, 240, 14, this.shop.label, {
+      fontFamily: 'monospace',
+      fontSize: '16px',
+      color: this.shop.sign,
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(40);
+
+    const lv = bondProgress(save.bondXp).level;
+    uiText(
+      this,
+      240,
+      35,
+      keeper
+        ? `${keeper.name} welcomes you. Bond level ${lv}.`
+        : `Bond level ${lv}.`,
+      {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#8a6a52',
+      }
+    )
+      .setOrigin(0.5, 0)
+      .setDepth(40);
+
+    // --- the model: the dog, wearing whatever is equipped ---
+    if (usePack) ensureDogAnims(this, [breed]);
+    this.add.image(PREV_X, PREV_Y + 2, 'rug').setScale(3).setDepth(1);
+    if (usePack) {
+      // the pack dog is a side-view sprite with the same on-screen body
+      // height as the old rig at PREV_SCALE; its clothing uses the pack
+      // anchors (placementFor) since he is drawn in profile
+      const sprite = this.add
+        .sprite(PREV_X, PREV_Y, dogIdleKey(breed))
+        .setOrigin(0.5, DOG_ORIGIN_Y)
+        .setScale(dogScale(breed, PREV_SCALE / 4))
+        .setDepth(5);
+      sprite.play(dogIdleKey(breed), true);
+      this.previewDog = sprite;
+      this.previewAnimated = true;
+      this.previewBreed = breed;
+      this.previewScale = dogScale(breed, PREV_SCALE / 4);
+    } else {
+      const petTex = ensurePetTexture(this, save.coat);
+      this.add.image(PREV_X, PREV_Y, petTex).setOrigin(0.5, 1).setScale(PREV_SCALE).setDepth(5);
+    }
+
+    this.gridLayer = this.add.layer().setDepth(40);
+
+    // --- the way back: the counter, and the shop behind it ---
+    makeButton(this, 45, 300, 70, 30, { texture: 'icon_house', scale: 1 }, 'Back', () => {
+      writeSave(loadSave()!.save);
+      sfx.click();
+      // explicit data: Phaser keeps a scene's last data when a start passes
+      // none, so the shop id rides along, and the dog comes back through the
+      // counter rather than the door
+      this.scene.start('ShopInterior', { shop: this.shop.id, fromShopping: true });
+    });
+
+    // --- the Buy button: greyed out until a piece is picked, and honest
+    // about the cost while it waits ---
+    this.buyBtn = makeButton(this, 300, 300, 110, 30, { texture: 'icon_coin', scale: 0.75 }, 'Pick a piece', () => {
+      this.tryBuy();
+    });
+
+    this.refreshCells();
+    this.refreshPreview();
+    this.refreshBuyButton();
+    fitCamera(this);
+  }
+
+  /** One row of cells: this shop's goods, priced and Bond-gated. */
+  private refreshCells(): void {
+    this.gridLayer.removeAll(true);
+    const save = loadSave()!.save;
+    const level = bondProgress(save.bondXp).level;
+    const bought = save.bought ?? [];
+
+    itemsForSlot(this.slot).forEach((item: WardrobeItem, i: number) => {
+      const cx = 156 + i * 64;
+      const cy = 150;
+      const unlocked = level >= item.level;
+      const owned = bought.includes(item.id);
+      const isSelected = this.selected?.id === item.id;
+
+      const bg = this.add
+        .rectangle(cx, cy, 56, 64, isSelected ? 0xd9ecc8 : 0xfff7ef, 1)
+        .setStrokeStyle(2, isSelected ? 0x7fc95f : 0xc9a06a)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => {
+          if (!unlocked) {
+            sfx.click();
+            this.flashLock(item.level);
+            return;
+          }
+          // trying something on is free: it previews on the dog and lights
+          // the Buy button, and nothing is spent until the button is pressed
+          sfx.click();
+          this.selected = item;
+          this.refreshCells();
+          this.refreshPreview();
+          this.refreshBuyButton();
+        });
+      this.gridLayer.add(bg);
+
+      // accessory icon, scaled to fit the cell. textureFor, not the raw id:
+      // the jumpers shed their front-facing grids, so their icon is the
+      // side-on pack art (a raw item.id lookup would hand back the missing
+      // texture placeholder)
+      const iconKey = textureFor(item, false);
+      const src = this.textures.get(iconKey).getSourceImage() as HTMLCanvasElement;
+      const icon = this.add
+        .image(cx, cy - 12, iconKey)
+        .setScale(Math.min(40 / src.width, 30 / src.height))
+        .setAlpha(unlocked ? 1 : 0.35);
+      this.gridLayer.add(icon);
+
+      // uiText, not add.text: high-res zoom-matched rasterisation like the
+      // rest of the UI. Long names wrap inside the cell so they never touch
+      // the frame; one line, one origin-0.5 Text, always centred.
+      const color = unlocked ? '#5a4032' : '#b9a89a';
+      const lines = this.wrapLabel(unlocked ? item.label : `Lv ${item.level}`, 52);
+      lines.forEach((ln, i) => {
+        const label = uiText(this, cx, cy + 4 + i * 10, ln, {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color,
+          // breathing room under the glyphs: some browsers rasterise the
+          // monospace 'j' descender past Phaser's text metrics, and without
+          // this padding the bottom of the hook gets cropped
+          padding: { bottom: 2 },
+        }).setOrigin(0.5, 0);
+        this.gridLayer.add(label);
+      });
+
+      // the price line: owned pieces say so, locked ones wait behind the
+      // price, and unlocked ones carry the Crumpcoin cost
+      const priceY = cy + 22;
+      if (owned) {
+        this.gridLayer.add(
+          uiText(this, cx, priceY, 'Owned', {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color: '#7fc95f',
+          }).setOrigin(0.5, 0),
+        );
+      } else {
+        const price = priceForLevel(item.level);
+        this.gridLayer.add(
+          uiText(this, cx, priceY, `${price}c`, {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color: unlocked ? '#b05a6a' : '#b9a89a',
+          }).setOrigin(0.5, 0),
+        );
+      }
+    });
+  }
+
+  /** Word-wrap a label to at most maxW pixels, breaking between words. */
+  private wrapLabel(text: string, maxW: number): string[] {
+    const probe = uiText(this, -999, -999, '', {
+      fontFamily: 'monospace',
+      fontSize: '8px',
+    });
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && probe.setText(next).width > maxW) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push(line);
+    probe.destroy();
+    return lines;
+  }
+
+  private flashLock(level: number): void {
+    this.flashMessage(`Reach bond level ${level} to unlock!`);
+  }
+
+  private flashMessage(text: string): void {
+    const t = uiText(this, 240, 86, text, {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#b05a6a',
+      backgroundColor: '#fff7ef',
+      padding: { x: 8, y: 4 },
+    })
+      .setOrigin(0.5)
+      .setDepth(60);
+    this.tweens.add({
+      targets: t,
+      alpha: 0,
+      delay: 1400,
+      duration: 400,
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  /** Re-dress the preview dog: his own pieces, plus the tried-on one. */
+  private refreshPreview(): void {
+    const save = loadSave()!.save;
+    const animated = this.previewAnimated;
+    const breed = this.previewBreed;
+    const s = this.previewScale;
+    this.previewItems = {};
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      this.previews[slot]?.destroy();
+      delete this.previews[slot];
+      // the tried-on piece wins over whatever he already wears in that slot
+      const id =
+        this.selected && this.selected.slot === slot ? this.selected.id : save.outfit[slot];
+      const item = itemById(id);
+      if (!item) continue;
+      this.previewItems[slot] = item;
+      // the same placement maths the home rig uses, at the preview's own
+      // scale; update() glues each piece to the dog's live pose every frame
+      // so the clothes ride the idle bob instead of hovering still
+      const p = outfitPlacement({
+        breed: animated ? breed : '',
+        item,
+        animated,
+        motion: 'idle',
+        frameIndex: 0,
+        dogX: PREV_X,
+        dogY: PREV_Y,
+        sx: s,
+        sy: s,
+        angleDeg: 0,
+        flip: false,
+      });
+      const layer = { jumper: 1, collar: 2, hat: 3 } as const;
+      this.previews[slot] = this.add
+        .image(p.x, p.y, textureFor(item, animated, breed))
+        .setOrigin(0.5, 1)
+        .setScale(p.scaleX, p.scaleY)
+        .setVisible(p.visible)
+        .setDepth(5 + layer[slot]);
+    }
+  }
+
+  /**
+   * Keep the preview clothes glued to the dog: the pack idle bakes a 1px
+   * rise into every other frame, and the piece offsets ride that bob
+   * (outfitPlacement's BOB table), exactly like the home rig and the #fit
+   * page preview do. Without this the pieces hang in the air while he
+   * breathes.
+   */
+  update(): void {
+    if (!this.previewDog) return;
+    const dog = this.previewDog;
+    const frameIndex = Number(dog.frame.name) || 0;
+    for (const slot of ['hat', 'jumper', 'collar'] as const) {
+      const img = this.previews[slot];
+      const item = this.previewItems[slot];
+      if (!img || !item) continue;
+      const p = outfitPlacement({
+        breed: this.previewBreed,
+        item,
+        animated: true,
+        motion: 'idle',
+        frameIndex,
+        dogX: dog.x,
+        dogY: dog.y,
+        sx: dog.scaleX,
+        sy: dog.scaleY,
+        angleDeg: dog.angle,
+        flip: dog.flipX,
+      });
+      img.setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setVisible(p.visible);
+    }
+  }
+
+  /* --- the Buy button: one label, three moods ------------------------- */
+
+  private buyLabel(): string {
+    const save = loadSave()!.save;
+    if (!this.selected) return 'Pick a piece';
+    const owned = (save.bought ?? []).includes(this.selected.id);
+    if (owned) return 'Already yours';
+    return `Buy ${priceForLevel(this.selected.level)}c`;
+  }
+
+  /** Rebuild the button's label; greyed while nothing is picked or affordable. */
+  private refreshBuyButton(): void {
+    const save = loadSave()!.save;
+    const affordable = !!this.selected && (save.coins ?? 0) >= priceForLevel(this.selected.level);
+    // makeButton has no disabled state, so the mood rides the container:
+    // dimmed, and its own click path answers with a kind word
+    this.buyBtn.setAlpha(affordable || !this.selected ? 1 : 0.55);
+    this.buyBtn.removeAll(true);
+    const w = 110;
+    const h = 30;
+    const bg = this.add.graphics();
+    bg.fillStyle(0xfffaf2, 1);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 8);
+    bg.lineStyle(2, 0x7a5c49, 1);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
+    const icon = this.add.image(0, 0, 'icon_coin').setScale(0.75);
+    const lb = uiText(this, 0, 0, this.buyLabel(), {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#7a5c49',
+    }).setOrigin(0.5);
+    const gap = 5;
+    const left = -(icon.displayWidth + gap + lb.width) / 2;
+    icon.setPosition(left + icon.displayWidth / 2, 0);
+    lb.setPosition(left + icon.displayWidth + gap + lb.width / 2, 0);
+    this.buyBtn.add([bg, icon, lb]);
+    this.buyBtn.removeAllListeners('pointerdown');
+    this.buyBtn.on('pointerdown', () => this.tryBuy());
+  }
+
+  /** Spend the Crumpcoins: the piece joins the bought list and goes straight on. */
+  private tryBuy(): void {
+    const save = loadSave()!.save;
+    if (!this.selected) {
+      this.flashMessage('Pick a piece to try it on first');
+      return;
+    }
+    if ((save.bought ?? []).includes(this.selected.id)) {
+      this.flashMessage('Already yours. It is in the wardrobe at home!');
+      return;
+    }
+    const price = priceForLevel(this.selected.level);
+    if ((save.coins ?? 0) < price) {
+      this.flashMessage('Not enough Crumpcoins yet');
+      return;
+    }
+    // bought, debited, and dressed in one go: the piece goes straight on so
+    // the purchase lands with a little flourish, and the scene stays open
+    save.coins = (save.coins ?? 0) - price;
+    save.bought = [...(save.bought ?? []), this.selected.id];
+    save.outfit[this.slot] = this.selected.id;
+    writeSave(save);
+    sfx.coin();
+    this.coinsHud.update(save.coins);
+    this.refreshCells();
+    this.refreshPreview();
+    this.refreshBuyButton();
+  }
+}

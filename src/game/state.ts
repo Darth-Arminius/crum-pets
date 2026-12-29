@@ -1,4 +1,5 @@
 import { COATS } from '../pixelart/sprites';
+import { itemById } from './wardrobe';
 import { DOG_BODIES } from '../v3/dogpack';
 
 /**
@@ -89,6 +90,12 @@ export interface SaveData {
    * normaliseSave opens a wallet for anyone without one.
    */
   coins?: number;
+  /**
+   * Wardrobe ids bought at the high street shops. Optional so older saves
+   * stay valid: normaliseSave opens an empty wardrobe for anyone without
+   * one, and folds in anything already worn so old outfits stay theirs.
+   */
+  bought?: string[];
   outfit: Outfit;
   house: HousePrefs;
   /**
@@ -303,6 +310,16 @@ function normaliseSave(save: SaveData): void {
     save.coins = STARTING_COINS;
   }
   save.coins = Math.max(0, Math.floor(save.coins));
+  // the bought wardrobe arrived with the high street shops: anyone without
+  // one starts empty, and anything already worn counts as bought so old
+  // outfits stay theirs rather than vanishing from the wardrobe
+  if (!Array.isArray(save.bought)) save.bought = [];
+  save.bought = save.bought.filter(
+    (id) => typeof id === 'string' && itemById(id) !== undefined,
+  );
+  for (const worn of [save.outfit.hat, save.outfit.jumper, save.outfit.collar]) {
+    if (worn && !save.bought.includes(worn)) save.bought.push(worn);
+  }
   // saves from before the intro existed count as done
   if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;
   if (typeof save.tutStep !== 'number') save.tutStep = save.tutorialDone ? 5 : 0;

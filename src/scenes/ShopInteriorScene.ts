@@ -1,14 +1,16 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { shopkeeperFor } from '../game/shopkeepers';
-import { growthScale, loadSave, type SaveData } from '../game/state';
+import { growthScale, loadSave, writeSave, type SaveData } from '../game/state';
 import {
+  CoinsHud,
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
   PetController,
   uiText,
 } from '../game/ui';
+import { ensureWardrobeTextures } from '../game/wardrobe';
 import {
   ensureTownTextures,
   TOWN_SHOPS,
@@ -66,6 +68,38 @@ const KEEPER_Y = 266;
  */
 const KEEPER_SCALE = 0.7;
 
+/* --- the shop floor's furniture and the trips it starts ---------------- */
+
+/** Each shop's signature piece, the one decor that is wholly its own. */
+const SIGNATURE_BY_SHOP: Record<string, string> = {
+  jumpers: 'shop_jumper_rack',
+  collars: 'shop_collar_stand',
+  hats: 'shop_hat_stand',
+  pupcakes: 'shop_cupcake_case',
+};
+/** The signature stand, on the keeper's-side floor under the window's end. */
+const SIGN_X = 428;
+const SIGN_Y = 252;
+/** The wardrobe chest, tucked in the gap between the door and the window. */
+const CHEST_X = 105;
+const CHEST_Y = 252;
+const CHEST_WALK_X = 116;
+const CHEST_WALK_Y = 266;
+/** The shared display table, on the dog's side of the room. */
+const TABLE_X = 215;
+const TABLE_Y = 252;
+/** The shared wall shelf, on the strip of wall under the window sill. */
+const SHELF_X = 428;
+const SHELF_Y = 190;
+/** The shared potted fern, on the floor between counter and shopkeeper. */
+const FERN_X = 318;
+const FERN_Y = 264;
+/** Where the dog waits to be served: the left-hand side of the counter. */
+const SHOP_WALK_X = 240;
+const SHOP_WALK_Y = 266;
+/** The Crumpcoin that hovers over the shopkeeper's head, between tag and skull. */
+const KEEPER_COIN_Y = KEEPER_Y - 58;
+
 /**
  * One skeleton shop interior, shared by all four storefronts for now. Each
  * shop launches its own instance ({ shop: id }) so they can be styled apart
@@ -89,25 +123,44 @@ export class ShopInteriorScene extends Phaser.Scene {
   private shop!: TownShop;
   private save: SaveData | null = null;
   private shopId: string | null = null;
+  /**
+   * Where the dog comes in from: the street door (the usual arrival), the
+   * wardrobe chest, or the counter after a purchase. Each bookends with a
+   * walk and leaves the room's furniture in the right state.
+   */
+  private arrive: 'none' | 'door' | 'chest' | 'shop' = 'door';
   /** Guards the arrival and exit walks: no door clicks mid-trot. */
   private busy = false;
   private doorImg!: Phaser.GameObjects.Image;
   private exitHint!: Phaser.GameObjects.Image;
+  /** The Crumpcoin purse, top left, live as purchases land. */
+  private coinsHud!: CoinsHud;
+  /** The wardrobe chest (the clothing shops only) and its hover hint. */
+  private chest: Phaser.GameObjects.Image | null = null;
+  private hintShirt: Phaser.GameObjects.Image | null = null;
+  /** The Crumpcoin that pops over the shopkeeper on hover. */
+  private keeperCoin: Phaser.GameObjects.Image | null = null;
 
   constructor() {
     super('ShopInterior');
   }
 
-  init(data?: { shop?: string }): void {
+  init(data?: { shop?: string; fromChest?: boolean; fromShopping?: boolean }): void {
     this.shopId = data?.shop ?? null;
     // the #street route is a dev entrance, so this copes with no save
     this.save = loadSave()?.save ?? null;
+    // where he comes in from: back from the wardrobe chest or the counter
+    // after a purchase, or the usual street-door arrival
+    this.arrive = data?.fromChest ? 'chest' : data?.fromShopping ? 'shop' : 'door';
     // Phaser reuses the scene instance across scene.start, and the
     // shopkeeper fields are only assigned when a shop has one: clear them
     // on every entry, or Pupcakes (the shop with no keeper) inherits the
     // previous shop's destroyed controller and its update loop throws
     this.keeper = null;
     this.keeperTag = null;
+    this.chest = null;
+    this.hintShirt = null;
+    this.keeperCoin = null;
   }
 
   preload(): void {
@@ -128,6 +181,11 @@ export class ShopInteriorScene extends Phaser.Scene {
 
     ensureAllTextures(this);
     ensureTownTextures(this);
+
+    // the purse, tucked in the top-left corner like every other room: money
+    // is spent in here, so it never leaves sight
+    this.coinsHud = new CoinsHud(this, 10, 8, '#5a4032');
+    if (this.save) this.coinsHud.update(this.save.coins ?? 0);
 
     // --- the room: the house's own shell in the shop's colours ---
     // the wall is the house's panelling tile recoloured with the shop's wall
@@ -155,10 +213,17 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setScale(3)
       .setDepth(2);
-    // the door: the street left it open behind him, so it starts open and
-    // only clicks shut once he has settled on his rug (see the arrival walk)
+    // the door: a street arrival left it open behind him, so it starts open
+    // and only clicks shut once he has settled on his rug (see the arrival
+    // walk); a return from the chest or the counter comes through a shut door
     this.doorImg = this.add
-      .image(DOOR_X, FLOOR_Y, townDoorBigOpenTexture(this.shop.id))
+      .image(
+        DOOR_X,
+        FLOOR_Y,
+        this.arrive === 'door'
+          ? townDoorBigOpenTexture(this.shop.id)
+          : townDoorBigTexture(this.shop.id),
+      )
       .setOrigin(0.5, 1)
       .setScale(3)
       .setDepth(2)
@@ -195,6 +260,72 @@ export class ShopInteriorScene extends Phaser.Scene {
       this.add.image(WINDOW_X, COUNTER_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(1);
     }
 
+    // --- the decor: one signature stand per shop, plus the shared pieces ---
+    // the signature piece is the shop's own: a jumper rack, a collar stand, a
+    // hat stand or the cupcake case, standing on the keeper's-side floor under
+    // the window's far end. Same sticker outline as the counter and chest.
+    this.add
+      .image(SIGN_X, SIGN_Y, SIGNATURE_BY_SHOP[this.shop.id])
+      .setOrigin(0.5, 1)
+      .setScale(2)
+      .setDepth(3);
+    // the shared display table of folded jumpers, on the dog's side of the room
+    this.add
+      .image(TABLE_X, TABLE_Y, 'shop_table')
+      .setOrigin(0.5, 1)
+      .setScale(2)
+      .setDepth(3);
+    // the shared wall shelf, high on the strip of wall under the window sill
+    this.add
+      .image(SHELF_X, SHELF_Y, 'shop_shelf')
+      .setOrigin(0.5, 0.5)
+      .setScale(2)
+      .setDepth(3);
+    // the shared potted fern, on the floor between counter and shopkeeper
+    this.add
+      .image(FERN_X, FERN_Y, 'fern')
+      .setOrigin(0.5, 1)
+      .setScale(1.5)
+      .setDepth(3);
+
+    // --- the wardrobe chest (the clothing shops only) ---
+    // Pupcakes runs itself and keeps its floor clear; the three clothing shops
+    // each tuck a chest of drawers by the door, opening the home wardrobe with
+    // the same walk-over-and-fetch-the-clothes trip home wears
+    if (this.shop.id !== 'pupcakes') {
+      ensureWardrobeTextures(this);
+      this.chest = this.add
+        .image(CHEST_X, CHEST_Y, this.arrive === 'chest' ? 'chest_open' : 'chest')
+        .setOrigin(0.5, 1)
+        .setScale(2.5)
+        .setDepth(3);
+      this.chest.setInteractive({ useHandCursor: true });
+      this.chest.on('pointerdown', () => {
+        if (this.busy) return;
+        void (async () => {
+          this.busy = true;
+          // the bottom drawer slides open with the same wooden creak as the
+          // doors, and stays open while he is in there
+          this.chest?.setTexture('chest_open');
+          sfx.doorOpen();
+          await this.pet.walkTo(CHEST_WALK_X, CHEST_WALK_Y, 800);
+          if (this.save) writeSave(this.save);
+          sfx.click();
+          // the wardrobe needs to know it came from a shop, so its Back button
+          // returns here rather than home, and that the drawer is the way back
+          this.scene.start('Wardrobe', { fromShop: this.shop.id, fromChest: true });
+        })();
+      });
+      // a rose t-shirt pops over the chest on hover, the same promise home wears
+      this.hintShirt = this.add
+        .image(CHEST_X + 32, CHEST_Y - 30, 'icon_shirt')
+        .setScale(1)
+        .setDepth(30)
+        .setVisible(false);
+      this.chest.on('pointerover', () => this.hintShirt?.setVisible(true));
+      this.chest.on('pointerout', () => this.hintShirt?.setVisible(false));
+    }
+
     // --- the dog ---
     const usePack = dogPackEnabled();
     const breed = this.save ? dogForSave(this.save.coat, this.save.dog) : 'dachshund-1';
@@ -202,11 +333,18 @@ export class ShopInteriorScene extends Phaser.Scene {
     const petTex = usePack
       ? dogIdleKey(breed)
       : ensurePetTexture(this, this.save?.coat ?? 'golden');
-    // he steps in at the threshold, the door still open behind him
+    // he steps in at the threshold on a street arrival, or picks up where the
+    // last trip left him: at the chest, or at the counter after a purchase
+    const start =
+      this.arrive === 'chest'
+        ? { x: CHEST_WALK_X, y: CHEST_WALK_Y }
+        : this.arrive === 'shop'
+          ? { x: SHOP_WALK_X, y: SHOP_WALK_Y }
+          : { x: THRESHOLD_X, y: THRESHOLD_Y };
     this.pet = new PetController(
       this,
-      THRESHOLD_X,
-      THRESHOLD_Y,
+      start.x,
+      start.y,
       petTex,
       usePack
         ? dogScale(breed, this.save ? growthScale(this.save) : 1)
@@ -215,16 +353,23 @@ export class ShopInteriorScene extends Phaser.Scene {
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
 
-    // the arrival: he trots from the threshold to his rug, and only once he
-    // has settled does the door click shut behind him. The creak already
-    // sounded on the street, where the door swung open for him.
+    // the arrival: he trots to his rug, and only once he has settled does the
+    // room tidy itself behind him. A street arrival closes the door the street
+    // left open; a chest return clicks the drawer shut; a counter return needs
+    // nothing, the door was already shut.
     this.busy = true;
     void this.pet
       .walkTo(DOG_X, DOG_Y, 1200)
       .then(() => {
         this.busy = false;
-        this.doorImg.setTexture(townDoorBigTexture(this.shop.id));
-        sfx.doorClose();
+        if (this.arrive === 'door') {
+          this.doorImg.setTexture(townDoorBigTexture(this.shop.id));
+          sfx.doorClose();
+        }
+        if (this.arrive === 'chest') {
+          this.chest?.setTexture('chest');
+          sfx.doorClose();
+        }
       });
 
     // --- the shopkeeper ---
@@ -253,6 +398,18 @@ export class ShopInteriorScene extends Phaser.Scene {
       })
         .setOrigin(0.5, 1)
         .setDepth(28);
+      // the keeper is the way to browse the shop: a body-hugging hit box, a
+      // Crumpcoin hovering over the head on hover, and a click that sends the
+      // dog over to the counter to be served
+      this.keeper.setBodyInteractive();
+      this.keeperCoin = this.add
+        .image(KEEPER_X, KEEPER_COIN_Y, 'icon_coin')
+        .setScale(1)
+        .setDepth(30)
+        .setVisible(false);
+      this.keeper.img.on('pointerover', () => this.keeperCoin?.setVisible(true));
+      this.keeper.img.on('pointerout', () => this.keeperCoin?.setVisible(false));
+      this.keeper.img.on('pointerdown', () => void this.goShopkeeper());
       if (sk.tick) this.scheduleTick(sk.tick);
     }
 
@@ -300,6 +457,20 @@ export class ShopInteriorScene extends Phaser.Scene {
       }
       this.scheduleTick(tick);
     });
+  }
+
+  /**
+   * Browsing the shop: the dog trots round to the left-hand side of the
+   * counter, in front of the shopkeeper, as if coming to say hi, and the
+   * shopping scene opens once he arrives.
+   */
+  private async goShopkeeper(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    this.exitHint.setVisible(false);
+    sfx.click();
+    await this.pet.walkTo(SHOP_WALK_X, SHOP_WALK_Y, 900);
+    this.scene.start('Shopping', { shop: this.shop.id });
   }
 
   /**

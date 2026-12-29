@@ -44,6 +44,12 @@ export class WardrobeScene extends Phaser.Scene {
   private tabs: { slot: Slot; text: Phaser.GameObjects.Text }[] = [];
   private gridLayer!: Phaser.GameObjects.Layer;
   private previews: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
+  /**
+   * Where this visit came from: home (the usual), a shop's wardrobe chest,
+   * or the counter after a purchase. It decides where Back takes the dog.
+   */
+  private fromShop: string | null = null;
+  private fromChest = false;
   // the preview dog and his equipped pieces, for the per-frame bob follow
   private previewDog: Phaser.GameObjects.Sprite | undefined;
   private previewItems: Partial<Record<Slot, WardrobeItem>> = {};
@@ -53,6 +59,13 @@ export class WardrobeScene extends Phaser.Scene {
 
   constructor() {
     super('Wardrobe');
+  }
+
+  init(data?: { fromShop?: string; fromChest?: boolean }): void {
+    // explicit data every time: Phaser keeps a scene's last start data when
+    // a start passes none, so an old visit must not leak into a new one
+    this.fromShop = data?.fromShop ?? null;
+    this.fromChest = data?.fromChest ?? false;
   }
 
   preload(): void {
@@ -209,8 +222,17 @@ export class WardrobeScene extends Phaser.Scene {
         writeSave(loadSave()!.save);
         sfx.click();
         // explicit data: Phaser keeps a scene's last data when a start
-        // passes none, so this must say "no door arrival" out loud
-        this.scene.start('Home', { fromChest: true });
+        // passes none, so this must say where we are going out loud. A visit
+        // from a shop's chest returns to that shop's counter; the home
+        // wardrobe walks back through its own door.
+        if (this.fromShop) {
+          this.scene.start('ShopInterior', {
+            shop: this.fromShop,
+            fromChest: this.fromChest,
+          });
+        } else {
+          this.scene.start('Home', { fromChest: true });
+        }
       }
     );
 
@@ -232,8 +254,33 @@ export class WardrobeScene extends Phaser.Scene {
     this.gridLayer.removeAll(true);
     const save = loadSave()!.save;
     const level = bondProgress(save.bondXp).level;
+    // the wardrobe only ever shows what has been bought: the high street's
+    // shops are where the rest are found, priced by Bond rung
+    const bought = save.bought ?? [];
+    const items = itemsForSlot(this.slot).filter((i) => bought.includes(i.id));
 
-    itemsForSlot(this.slot).forEach((item: WardrobeItem, i: number) => {
+    if (items.length === 0) {
+      // the empty drawer: a kind word pointing at the high street, in the
+      // same voice as the rest of the game
+      const msg = uiText(
+        this,
+        268,
+        150,
+        'Nothing in this drawer yet.\nThe high street shops have lovely things\nwaiting to be bought!',
+        {
+          fontFamily: 'monospace',
+          fontSize: '9px',
+          color: '#8a6a52',
+          align: 'center',
+        }
+      )
+        .setOrigin(0.5)
+        .setDepth(40);
+      this.gridLayer.add(msg);
+      return;
+    }
+
+    items.forEach((item: WardrobeItem, i: number) => {
       const col = i % 3;
       const row = Math.floor(i / 3);
       const cx = 268 + col * 64;

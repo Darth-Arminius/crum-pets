@@ -175,6 +175,12 @@ const OUTLINED_FURNITURE = new Set([
   'chest',
   'chest_open',
   'fern',
+  'shop_collar_stand',
+  'shop_cupcake_case',
+  'shop_hat_stand',
+  'shop_jumper_rack',
+  'shop_shelf',
+  'shop_table',
   'town_counter',
   'town_counter_long',
 ]);
@@ -429,6 +435,13 @@ export function makeButton(
   const c = scene.add.container(x, y, [bg, iconObj, lb]);
   c.setSize(w, h);
   c.setInteractive({ useHandCursor: true });
+  // centre the hit area on the button: a container's default hit area starts
+  // at its position and runs down-right, so without this nudge the left and
+  // top halves of the button miss their own clicks
+  if (c.input?.hitArea) {
+    c.input.hitArea.x -= w / 2;
+    c.input.hitArea.y -= h / 2;
+  }
   c.setDepth(40);
   c.on('pointerover', () => draw(0xfff0d4));
   c.on('pointerout', () => draw(0xfffaf2));

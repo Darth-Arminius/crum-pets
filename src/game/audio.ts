@@ -573,6 +573,16 @@ class Sfx {
     this.tone(660, 0.05, { vol: 0.035 });
   }
 
+  /**
+   * The Crumpcoin chime for a purchase: two bright triangle blips, the
+   * classic coin ring. Kept at the UI blip family's volume so it sits
+   * quietly under the music bed.
+   */
+  coin(): void {
+    this.tone(988, 0.06, { type: 'triangle', vol: 0.05 });
+    this.tone(1319, 0.12, { type: 'triangle', vol: 0.05, delay: 0.07 });
+  }
+
   eat(): void {
     this.tone(240, 0.08, { type: 'triangle' });
     this.tone(200, 0.08, { type: 'triangle', delay: 0.11 });
