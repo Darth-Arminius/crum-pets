@@ -74,6 +74,14 @@ export function townDoorOpenTexture(id: string): string {
   return `town_door_open_${id}`;
 }
 
+export function townDoorBigTexture(id: string): string {
+  return `town_door_big_${id}`;
+}
+
+export function townDoorBigOpenTexture(id: string): string {
+  return `town_door_big_open_${id}`;
+}
+
 export function townWindowTexture(id: string): string {
   return `town_window_${id}`;
 }
@@ -106,9 +114,28 @@ export function ensureTownTextures(scene: Phaser.Scene): void {
       ...PALETTE,
       ...shop.palette,
     } as Palette);
+    // the street's open-door overlay looks into the shop: the gap shows the
+    // shop's own walls (w recolours per shop) over its floor, so the grass
+    // characters (g/G) are recoloured to the floor tiles
     addSprite(scene, townDoorOpenTexture(shop.id), SPRITES.town_shop_door_open, {
       ...PALETTE,
       ...shop.palette,
+      g: PALETTE.L,
+      G: PALETTE.S,
+    } as Palette);
+    // the interior door is the big version (the house door's width), so the
+    // dog fits through it. Closed, it wears the facade's recolour; ajar, the
+    // gap looks out onto the high street, so the grass (g/G) becomes the
+    // pavement instead.
+    addSprite(scene, townDoorBigTexture(shop.id), SPRITES.town_shop_door_big, {
+      ...PALETTE,
+      ...shop.palette,
+    } as Palette);
+    addSprite(scene, townDoorBigOpenTexture(shop.id), SPRITES.town_shop_door_big_open, {
+      ...PALETTE,
+      ...shop.palette,
+      g: PALETTE.p,
+      G: PALETTE.n,
     } as Palette);
     addSprite(scene, townWindowTexture(shop.id), SPRITES.town_window, {
       ...PALETTE,

@@ -30,6 +30,11 @@ const STOP_Y = 280;
 /** The dog's default spot, the middle of the high street. */
 const DOG_X = 240;
 const DOG_Y = 272;
+/**
+ * The dog reads a little too big against the shop fronts at full scale, so
+ * the street draws him smaller than the other scenes do.
+ */
+const DOG_SCALE_FACTOR = 0.75;
 
 /**
  * The downtown high street (v4): a row of shop fronts where the player buys
@@ -181,8 +186,8 @@ export class HighStreetScene extends Phaser.Scene {
       fromShop ? 240 : 292,
       petTex,
       usePack
-        ? dogScale(breed, this.save ? growthScale(this.save) : 1)
-        : 4 * (this.save ? growthScale(this.save) : 1),
+        ? dogScale(breed, this.save ? growthScale(this.save) : 1) * DOG_SCALE_FACTOR
+        : 4 * (this.save ? growthScale(this.save) : 1) * DOG_SCALE_FACTOR,
       { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });

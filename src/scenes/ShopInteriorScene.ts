@@ -11,8 +11,8 @@ import {
 import {
   ensureTownTextures,
   TOWN_SHOPS,
-  townDoorOpenTexture,
-  townDoorTexture,
+  townDoorBigOpenTexture,
+  townDoorBigTexture,
   townRugTexture,
   townWallTexture,
   townWindowTexture,
@@ -31,7 +31,7 @@ const FLOOR_Y = 208;
 /** The door stands right of centre, the spot the facade gives it outside. */
 const DOOR_X = 300;
 /** The window sits left of the door, a little wall between the two. */
-const WINDOW_X = 241;
+const WINDOW_X = 226;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -98,28 +98,28 @@ export class ShopInteriorScene extends Phaser.Scene {
     // --- the facade, seen from inside ---
     // the big display window and the door are the facade's own pixels, so
     // stepping in is a continuation of the street, not a cut to another
-    // room. Both keep the facade's geometry: tops level at y=96, the door
+    // room. Both keep the facade's geometry: tops level at y=88, the door
     // standing on the floor line.
     this.add
-      .image(WINDOW_X, 96, townWindowTexture(this.shop.id))
+      .image(WINDOW_X, 88, townWindowTexture(this.shop.id))
       .setOrigin(0.5, 0)
       .setScale(2)
       .setDepth(2);
     // the door: the street left it open behind him, so it starts open and
     // only clicks shut once he has settled on his rug (see the arrival walk)
     this.doorImg = this.add
-      .image(DOOR_X, FLOOR_Y, townDoorOpenTexture(this.shop.id))
+      .image(DOOR_X, FLOOR_Y, townDoorBigOpenTexture(this.shop.id))
       .setOrigin(0.5, 1)
-      .setScale(2)
+      .setScale(3)
       .setDepth(2)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => void this.goDoor());
-    // the globe pops over the door on hover: it's the way back to the street
-    this.exitHint = this.add.image(DOOR_X, 52, 'globe').setScale(1).setDepth(30).setVisible(false);
+    // the little shops pop over the door on hover: it's the way back to the street
+    this.exitHint = this.add.image(DOOR_X, 52, 'icon_shops').setScale(2).setDepth(30).setVisible(false);
     this.doorImg.on('pointerover', () => this.exitHint.setVisible(true));
     this.doorImg.on('pointerout', () => this.exitHint.setVisible(false));
     // the shop's name over the door, in its sign colour
-    uiText(this, DOOR_X, 84, this.shop.label, {
+    uiText(this, DOOR_X, 80, this.shop.label, {
       fontFamily: 'monospace',
       fontSize: '10px',
       fontStyle: 'bold',
@@ -169,7 +169,7 @@ export class ShopInteriorScene extends Phaser.Scene {
       .walkTo(DOG_X, DOG_Y, 1200)
       .then(() => {
         this.busy = false;
-        this.doorImg.setTexture(townDoorTexture(this.shop.id));
+        this.doorImg.setTexture(townDoorBigTexture(this.shop.id));
         sfx.doorClose();
       });
 
@@ -185,7 +185,7 @@ export class ShopInteriorScene extends Phaser.Scene {
     this.busy = true;
     this.exitHint.setVisible(false);
     sfx.doorOpen();
-    this.doorImg.setTexture(townDoorOpenTexture(this.shop.id));
+    this.doorImg.setTexture(townDoorBigOpenTexture(this.shop.id));
     await this.pet.walkTo(THRESHOLD_X, THRESHOLD_Y, 900);
     this.scene.start('Street', { fromShop: this.shop.id });
   }

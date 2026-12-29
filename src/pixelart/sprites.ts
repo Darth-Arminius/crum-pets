@@ -2479,39 +2479,41 @@ const TOWN_SHOP_DOOR: SpriteGrid = [
 /**
  * The same door, just ajar 15x56: the panel swings towards its hinges on
  * the right, so it compresses and a dark edge (the door's own thickness)
- * opens up on the knob side. Through the gap, a two-pixel sliver of the
- * outside: sky over grass, with one cloud speck. Same frame, same
+ * opens up on the knob side. The transom above stays exactly as the closed
+ * door draws it. Through the gap, a sliver of the shop interior: the
+ * shop's own walls (w, which recolours with each shop) over floor tiles
+ * (g and G, recoloured to the floor in town.ts). Same frame, same
  * threshold, the same language as the home door.
  */
 const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
   'ooooooooooooooo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkeWkkkkkkkoo',
-  'ookkekWkkkkkkoo',
-  'ookkekkWkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookWekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkekkkkkkkkoo',
-  'ookkeoooooooooo',
-  'ookkewwwwwwwwoo',
-  'ookkewwwwwwwwoo',
-  'ookkewwwwwwwwoo',
-  'ookkeddddddmmoo',
-  'ookkewwwwwdmmoo',
-  'ookkewwwwwdmmoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkWkkkkkkkoo',
+  'ookkkkWkkkkkkoo',
+  'ookkkkkWkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ooooooooooooooo',
+  'oowwewwwwwwwwoo',
+  'oowwewwwwwwwwoo',
+  'oowwewwwwwwwwoo',
+  'oowweddddddmmoo',
+  'oowwewwwwwdmmoo',
+  'oowwewwwwwdmmoo',
   'ooggewwwwwdmmoo',
   'ooggewwwwwdmmoo',
   'ooggeywwwwdmmoo',
@@ -2540,6 +2542,107 @@ const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
   'oogGewwwwwwwwoo',
   'ooooooooooooooo',
   'ooooooooooooooo',
+];
+
+/**
+ * The shop door from the inside, the big version 20x40: the street door's
+ * cream and wood language at the house door's width, so the dog fits
+ * through it. A six-pixel transom strip on top, then the panelled body:
+ * cream walls, wall-coloured insets that recolour with each shop, a
+ * three-pixel glass band, and the brass knob on the left. The frame and
+ * threshold match the street door.
+ */
+const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
+  'oooooooooooooooooooo',
+  'ookkkWkkkkkkkkkkkkoo',
+  'ookkkkWkkkkkkkkkkkoo',
+  'ookkkkkWkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'oooooooooooooooooooo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oommddddddddddddmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oomydwwwwwwwwwwdmmoo',
+  'oomMdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommdwwwwwwwwwwdmmoo',
+  'oommddddddddddddmmoo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oowwwwwwwwwwwwwwwwoo',
+  'oooooooooooooooooooo',
+  'oooooooooooooooooooo',
+];
+
+/**
+ * The big door from the inside, just ajar 20x40: the panel swings towards
+ * its hinges on the right and the transom stays put. Through the gap, the
+ * high street beyond: sky over pavement (g and G recoloured to the path in
+ * town.ts). The knob rides the leaf's compressed edge, the same language
+ * as the street door's open version.
+ */
+const TOWN_SHOP_DOOR_BIG_OPEN: SpriteGrid = [
+  'oooooooooooooooooooo',
+  'ookkkWkkkkkkkkkkkkoo',
+  'ookkkkWkkkkkkkkkkkoo',
+  'ookkkkkWkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'oooooooooooooooooooo',
+  'ookkewwwwwwwwwwwwwoo',
+  'ookkewwwwwwwwwwwwwoo',
+  'ookkewwwwwwwwwwwwwoo',
+  'ookkedddddddddddmmoo',
+  'ookkewwwwwwwwwwdmmoo',
+  'ookkewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggeywwwwwwwwwdmmoo',
+  'ooggeMwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggekkkkkkkkkkkkkoo',
+  'ooggekkkkkkkkkkkkkoo',
+  'ooggekkkkkkkkkkkkkoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggewwwwwwwwwwdmmoo',
+  'ooggedddddddddddmmoo',
+  'ooggewwwwwwwwwwwwwoo',
+  'ooggewwwwwwwwwwwwwoo',
+  'oogGewwwwwwwwwwwwwoo',
+  'oooooooooooooooooooo',
+  'oooooooooooooooooooo',
 ];
 
 /**
@@ -2874,6 +2977,26 @@ const GLOBE: SpriteGrid = [
 ];
 
 /**
+ * High-street exit icon 16x10: a tiny couple of shop fronts in a line, for
+ * the way back to the street from a shop interior. Each wears a red and
+ * white striped awning with a shaded valance, a cream sign panel, a little
+ * glazed window with a sheen, and a wood door with a brass knob, all in
+ * the shared three-tone language.
+ */
+const ICON_SHOPS: SpriteGrid = [
+  '................',
+  '.FWFWFW..FWFWFW.',
+  '.xxxxxx..xxxxxx.',
+  '.mmmmmm..mmmmmm.',
+  '.wwwwww..wwwwww.',
+  '.wWkwoy..wWkwoy.',
+  '.wkkwoj..wkkwoj.',
+  '.wwwwww..wwwwww.',
+  '.dddddd..dddddd.',
+  '................',
+];
+
+/**
  * Shore band 16x40 for the north of the world map: light sea with two bands
  * of deeper wave dashes and a sparkle, a broken foam line, then pale sand
  * with scattered grit. Tiles across the top of the map as the beach.
@@ -2993,6 +3116,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_sleep: ICON_SLEEP,
   icon_tree: ICON_TREE,
   icon_house: ICON_HOUSE,
+  icon_shops: ICON_SHOPS,
   icon_save: ICON_SAVE,
   icon_paper: ICON_PAPER,
   icon_palette: ICON_PALETTE,
@@ -3035,6 +3159,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   town_window: TOWN_WINDOW,
   town_shop_door: TOWN_SHOP_DOOR,
   town_shop_door_open: TOWN_SHOP_DOOR_OPEN,
+  town_shop_door_big: TOWN_SHOP_DOOR_BIG,
+  town_shop_door_big_open: TOWN_SHOP_DOOR_BIG_OPEN,
   town_counter: SHOP_COUNTER,
   town_pavement: TOWN_PAVEMENT,
   town_lamp: TOWN_LAMP,
