@@ -84,6 +84,11 @@ export interface SaveData {
   dirt: number;
   /** Total bond XP earned. It only ever grows; levels are derived from it. */
   bondXp: number;
+  /**
+   * Crumpcoins in the purse. Optional so older saves stay valid:
+   * normaliseSave opens a wallet for anyone without one.
+   */
+  coins?: number;
   outfit: Outfit;
   house: HousePrefs;
   /**
@@ -98,6 +103,15 @@ export interface SaveData {
 }
 
 const KEY = 'crum-pets-save-v1';
+
+/* ------------------------------- wallet ------------------------------- */
+
+/**
+ * The purse every new Crum Pet starts with. A placeholder while the
+ * economy is being sketched out: the real starting amount comes with the
+ * Pupcakes pass, and until then 123 is the test money.
+ */
+export const STARTING_COINS = 123;
 
 /* ------------------------------- growth ------------------------------- */
 
@@ -216,6 +230,7 @@ export function newSave(name: string, coat: string, dog?: string): SaveData {
     needs: { hunger: 85, thirst: 85, sleep: 85, play: 85, social: 70, love: 80 },
     dirt: 0,
     bondXp: 0,
+    coins: STARTING_COINS,
     outfit: { hat: null, jumper: null, collar: null },
     house: { wall: 'peach', floor: 'oak', rug: 'blush' },
     treatsSince: 0,
@@ -282,6 +297,12 @@ function normaliseSave(save: SaveData): void {
     save.outfit.jumper = ITEM_RENAMES[save.outfit.jumper];
   }
   if (!save.house) save.house = { wall: 'peach', floor: 'oak', rug: 'blush' };
+  // the Crumpcoin purse arrived after some saves were written: anyone
+  // without one starts with the test money
+  if (typeof save.coins !== 'number' || !Number.isFinite(save.coins)) {
+    save.coins = STARTING_COINS;
+  }
+  save.coins = Math.max(0, Math.floor(save.coins));
   // saves from before the intro existed count as done
   if (typeof save.tutorialDone !== 'boolean') save.tutorialDone = true;
   if (typeof save.tutStep !== 'number') save.tutStep = save.tutorialDone ? 5 : 0;

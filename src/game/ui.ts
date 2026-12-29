@@ -301,6 +301,33 @@ export class NeedBars extends Phaser.GameObjects.Container {
   }
 }
 
+/**
+ * The Crumpcoin purse: the coin itself, and the amount owned just to its
+ * right. It tucks in under the need-bar row, in the same little-pixel
+ * family: the 16x16 coin rides at the need icons' halved scale.
+ */
+export class CoinsHud extends Phaser.GameObjects.Container {
+  private text: Phaser.GameObjects.Text;
+
+  constructor(scene: Phaser.Scene, x: number, y: number, textColor: string) {
+    super(scene, x, y);
+    const coin = scene.add.image(4, 4, 'icon_coin').setScale(0.5).setOrigin(0.5);
+    this.text = uiText(scene, 10, 4, '0', {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: textColor,
+      fontStyle: 'bold',
+    }).setOrigin(0, 0.5);
+    this.add([coin, this.text]);
+    scene.add.existing(this);
+    this.setDepth(40);
+  }
+
+  update(coins: number): void {
+    this.text.setText(String(Math.max(0, Math.floor(coins))));
+  }
+}
+
 export type ButtonIcon = string | { texture: string; scale: number };
 
 /**

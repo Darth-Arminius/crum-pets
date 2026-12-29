@@ -25,6 +25,7 @@ import {
   MuteToggle,
   NEED_ICONS,
   NeedBars,
+  CoinsHud,
   PetController,
   uiText,
 } from '../game/ui';
@@ -70,6 +71,7 @@ const BALL_Y = PET_Y - 8;
 export class ParkScene extends Phaser.Scene {
   private save!: SaveData;
   private bars!: NeedBars;
+  private coinsHud!: CoinsHud;
   private pet!: PetController;
   private nameText!: Phaser.GameObjects.Text;
   /** Our dog's own name tag, overhead in the park like the locals'. */
@@ -338,6 +340,8 @@ export class ParkScene extends Phaser.Scene {
 
     // --- top UI ---
     this.bars = new NeedBars(this, 10, 8);
+    // the purse tucks under the food end of the bar row
+    this.coinsHud = new CoinsHud(this, 10, 22, '#3f5a33');
     this.nameText = uiText(this, 240, 28, '', {
       fontFamily: 'monospace',
       fontSize: '13px',
@@ -463,6 +467,7 @@ export class ParkScene extends Phaser.Scene {
 
   private refreshUI(): void {
     this.bars.update(this.save.needs);
+    this.coinsHud.update(this.save.coins ?? 0);
     this.nameText.setText(this.save.name);
     this.petTag.setText(this.save.name);
     this.hearts.update(this.save.bondXp);

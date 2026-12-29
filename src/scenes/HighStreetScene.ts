@@ -2,9 +2,11 @@ import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { growthScale, loadSave, type SaveData } from '../game/state';
 import {
+  CoinsHud,
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
+  NeedBars,
   PetController,
   uiText,
 } from '../game/ui';
@@ -57,6 +59,8 @@ export class HighStreetScene extends Phaser.Scene {
   private static readonly WALK_MAX_Y = 304;
 
   private pet!: PetController;
+  private bars!: NeedBars;
+  private coinsHud!: CoinsHud;
   /** Our dog's own name tag, overhead like the shopkeepers'. */
   private petTag!: Phaser.GameObjects.Text;
   private save: SaveData | null = null;
@@ -104,11 +108,20 @@ export class HighStreetScene extends Phaser.Scene {
       ? dogIdleKey(breed)
       : ensurePetTexture(this, this.save?.coat ?? 'golden');
 
-    // --- sky ---
+    // --- the sky ---
     this.add.rectangle(0, 0, 480, HighStreetScene.GROUND_Y, 0xaee1f9).setOrigin(0, 0);
     this.add.image(430, 30, 'sun').setScale(2);
     this.add.image(96, 34, 'cloud').setScale(2.5);
     this.add.image(250, 24, 'cloud').setScale(2);
+
+    // --- top UI: the same need bars and purse the home scene wears, so a
+    // trip down the high street never loses sight of how Crumpet is doing
+    this.bars = new NeedBars(this, 10, 8);
+    this.coinsHud = new CoinsHud(this, 10, 22, '#5a4032');
+    if (this.save) {
+      this.bars.update(this.save.needs);
+      this.coinsHud.update(this.save.coins ?? 0);
+    }
 
     // --- the pavement ---
     this.add
