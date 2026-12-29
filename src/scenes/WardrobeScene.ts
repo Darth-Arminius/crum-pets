@@ -138,11 +138,13 @@ export class WardrobeScene extends Phaser.Scene {
     if (usePack) {
       // the pack dog is a side-view sprite with the same on-screen body
       // height as the old rig at PREV_SCALE; its clothing uses the pack
-      // anchors (placementFor) since he is drawn in profile
+      // anchors (placementFor) since he is drawn in profile. He faces right,
+      // the way he faces the shop counter too
       const sprite = this.add
         .sprite(PREV_X, PREV_Y, dogIdleKey(breed))
         .setOrigin(0.5, DOG_ORIGIN_Y)
         .setScale(dogScale(breed, PREV_SCALE / 4))
+        .setFlipX(true)
         .setDepth(5);
       sprite.play(dogIdleKey(breed), true);
       this.previewDog = sprite;
@@ -155,6 +157,7 @@ export class WardrobeScene extends Phaser.Scene {
         .image(PREV_X, PREV_Y, petTex)
         .setOrigin(0.5, 1)
         .setScale(PREV_SCALE)
+        .setFlipX(true)
         .setDepth(5);
     }
 
@@ -377,6 +380,9 @@ export class WardrobeScene extends Phaser.Scene {
     const animated = this.previewAnimated;
     const breed = this.previewBreed;
     const s = this.previewScale;
+    // he faces right, so the pieces mirror with him: outfitPlacement flips
+    // the horizontal offsets, and each piece flips itself to match
+    const flip = this.previewDog?.flipX ?? false;
     this.previewItems = {};
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       this.previews[slot]?.destroy();
@@ -398,13 +404,14 @@ export class WardrobeScene extends Phaser.Scene {
         sx: s,
         sy: s,
         angleDeg: 0,
-        flip: false,
+        flip,
       });
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
         .image(p.x, p.y, textureFor(item, animated, breed))
         .setOrigin(0.5, 1)
         .setScale(p.scaleX, p.scaleY)
+        .setFlipX(flip)
         .setVisible(p.visible)
         .setDepth(5 + layer[slot]);
     }
@@ -438,7 +445,11 @@ export class WardrobeScene extends Phaser.Scene {
         angleDeg: dog.angle,
         flip: dog.flipX,
       });
-      img.setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setVisible(p.visible);
+      img
+        .setPosition(p.x, p.y)
+        .setScale(p.scaleX, p.scaleY)
+        .setFlipX(dog.flipX)
+        .setVisible(p.visible);
     }
   }
 }

@@ -40,6 +40,25 @@ const PORTRAIT_X = 34;
 const BOND_ROW_Y = 70;
 const PURSE_ROW_Y = 86;
 
+/**
+ * The goods grid: three cells across on the right-hand side of the room,
+ * the same grid pattern the wardrobe wears, so a big dog on the rug never
+ * underlays the shelves. The cells are roomy (icon, wrapped name and price
+ * each get their own band), and the whole grid scrolls when it outgrows
+ * the window.
+ */
+const GRID_X0 = 240; // left edge of the first cell
+const GRID_TOP = 58;
+const GRID_BOT = 282;
+const CELL_W = 56;
+const CELL_H = 76;
+const CELL_X0 = 268; // first cell's centre x
+const CELL_DX = 64; // column pitch
+const CELL_DY = 82; // row pitch
+/** The scrollbar's slim track, in the margin right of the last column. */
+const BAR_X = 433;
+const BAR_W = 6;
+
 /** Each high street shop sells one slot's worth of goods. */
 const SLOT_BY_SHOP: Record<string, Slot> = {
   jumpers: 'jumper',
@@ -66,6 +85,10 @@ export class ShoppingScene extends Phaser.Scene {
   /** The item currently tried on in the preview, if any. */
   private selected: WardrobeItem | null = null;
   private previews: Partial<Record<Slot, Phaser.GameObjects.Image>> = {};
+  /** Vertical scroll of the goods grid, in pixels. */
+  private scrollY = 0;
+  /** A scrollbar thumb drag in progress: where it grabbed, and the scroll then. */
+  private barDrag: { startY: number; startScroll: number } | null = null;
 
   // the preview dog and his equipped pieces, for the per-frame bob follow
   private previewDog: Phaser.GameObjects.Sprite | undefined;
@@ -112,6 +135,8 @@ export class ShoppingScene extends Phaser.Scene {
     this.previewDog = undefined;
     this.previewItems = {};
     this.previewAnimated = false;
+    this.scrollY = 0;
+    this.barDrag = null;
 
     ensureAllTextures(this);
     ensureWardrobeTextures(this);
@@ -195,11 +220,13 @@ export class ShoppingScene extends Phaser.Scene {
     if (usePack) {
       // the pack dog is a side-view sprite with the same on-screen body
       // height as the old rig at PREV_SCALE; its clothing uses the pack
-      // anchors (placementFor) since he is drawn in profile
+      // anchors (placementFor) since he is drawn in profile. He faces right,
+      // the way he faces the shopkeeper's side of the counter
       const sprite = this.add
         .sprite(PREV_X, PREV_Y, dogIdleKey(breed))
         .setOrigin(0.5, DOG_ORIGIN_Y)
         .setScale(dogScale(breed, PREV_SCALE / 4))
+        .setFlipX(true)
         .setDepth(5);
       sprite.play(dogIdleKey(breed), true);
       this.previewDog = sprite;
@@ -208,10 +235,56 @@ export class ShoppingScene extends Phaser.Scene {
       this.previewScale = dogScale(breed, PREV_SCALE / 4);
     } else {
       const petTex = ensurePetTexture(this, save.coat);
-      this.add.image(PREV_X, PREV_Y, petTex).setOrigin(0.5, 1).setScale(PREV_SCALE).setDepth(5);
+      this.add
+        .image(PREV_X, PREV_Y, petTex)
+        .setOrigin(0.5, 1)
+        .setScale(PREV_SCALE)
+        .setFlipX(true)
+        .setDepth(5);
     }
 
     this.gridLayer = this.add.layer().setDepth(40);
+
+    // the goods grid answers to the wheel while the pointer rests over it,
+    // and to a dragged scrollbar thumb. The handlers are registered off-
+    // then-on: the scene is a singleton and create() re-runs on every
+    // visit, so leaving them stacked would scroll the grid several times
+    // per notch
+    this.input.off('wheel');
+    this.input.off('pointermove');
+    this.input.off('pointerup');
+    this.input.on(
+      'wheel',
+      (
+        pointer: Phaser.Input.Pointer,
+        _over: Phaser.GameObjects.GameObject[],
+        _dx: number,
+        dy: number,
+      ) => {
+        if (
+          pointer.x < GRID_X0 ||
+          pointer.x > BAR_X + BAR_W ||
+          pointer.y < GRID_TOP ||
+          pointer.y > GRID_BOT
+        ) {
+          return;
+        }
+        // normalise the wheel's units: Firefox counts lines, everyone else
+        // pixels; half a pixel per unit keeps the glide gentle
+        const wheelEvent = pointer.event as WheelEvent | undefined;
+        const unit = wheelEvent?.deltaMode === 1 ? 20 : 1;
+        this.scrollY += dy * unit * 0.5;
+        this.refreshCells();
+      },
+    );
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (!this.barDrag) return;
+      this.scrollY = this.barDrag.startScroll + (pointer.y - this.barDrag.startY);
+      this.refreshCells();
+    });
+    this.input.on('pointerup', () => {
+      this.barDrag = null;
+    });
 
     // --- the way back: the counter, and the shop behind it ---
     makeButton(this, 45, 300, 70, 30, { texture: 'icon_house', scale: 1 }, 'Back', () => {
@@ -235,22 +308,41 @@ export class ShoppingScene extends Phaser.Scene {
     fitCamera(this);
   }
 
-  /** One row of cells: this shop's goods, priced and Bond-gated. */
+  /**
+   * The goods grid: this shop's wares, priced and Bond-gated, laid out
+   * three across on the right-hand side of the room, the same grid the
+   * wardrobe wears. Every cell is roomy: the icon, the (wrapped) name and
+   * the price each get their own band, so a two-line name never touches
+   * the coin beneath it. When the shelves outgrow the window the grid
+   * scrolls, wheel or little scrollbar.
+   */
   private refreshCells(): void {
     this.gridLayer.removeAll(true);
     const save = loadSave()!.save;
     const level = bondProgress(save.bondXp).level;
     const bought = save.bought ?? [];
+    const items = itemsForSlot(this.slot);
 
-    itemsForSlot(this.slot).forEach((item: WardrobeItem, i: number) => {
-      const cx = 156 + i * 64;
-      const cy = 150;
+    // how far the grid can scroll, and the offset clamped into it
+    const viewH = GRID_BOT - GRID_TOP;
+    const contentH = Math.ceil(items.length / 3) * CELL_DY;
+    const maxScroll = Math.max(0, contentH - viewH);
+    this.scrollY = Phaser.Math.Clamp(this.scrollY, 0, maxScroll);
+
+    items.forEach((item: WardrobeItem, i: number) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const cx = CELL_X0 + col * CELL_DX;
+      const cy = GRID_TOP + CELL_H / 2 + row * CELL_DY - this.scrollY;
+      // anything outside the window is skipped whole: nothing drawn, and
+      // nothing stray left to click off-screen
+      if (cy + CELL_H / 2 < GRID_TOP || cy - CELL_H / 2 > GRID_BOT) return;
       const unlocked = level >= item.level;
       const owned = bought.includes(item.id);
       const isSelected = this.selected?.id === item.id;
 
       const bg = this.add
-        .rectangle(cx, cy, 56, 64, isSelected ? 0xd9ecc8 : 0xfff7ef, 1)
+        .rectangle(cx, cy, CELL_W, CELL_H, isSelected ? 0xd9ecc8 : 0xfff7ef, 1)
         .setStrokeStyle(2, isSelected ? 0x7fc95f : 0xc9a06a)
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => {
@@ -269,28 +361,28 @@ export class ShoppingScene extends Phaser.Scene {
         });
       this.gridLayer.add(bg);
 
-      // accessory icon, scaled to fit the cell. textureFor, not the raw id:
-      // the jumpers shed their front-facing grids, so their icon is the
-      // side-on pack art (a raw item.id lookup would hand back the missing
-      // texture placeholder)
+      // accessory icon, scaled to fit the cell's top band. textureFor, not
+      // the raw id: the jumpers shed their front-facing grids, so their icon
+      // is the side-on pack art (a raw item.id lookup would hand back the
+      // missing texture placeholder)
       const iconKey = textureFor(item, false);
       const src = this.textures.get(iconKey).getSourceImage() as HTMLCanvasElement;
       const icon = this.add
-        .image(cx, cy - 12, iconKey)
-        .setScale(Math.min(40 / src.width, 30 / src.height))
+        .image(cx, cy - 19, iconKey)
+        .setScale(Math.min(40 / src.width, 28 / src.height))
         .setAlpha(unlocked ? 1 : 0.35);
       this.gridLayer.add(icon);
 
-      // uiText, not add.text: high-res zoom-matched rasterisation like the
+      // the name band: uiText, not add.text, high-res zoom-matched like the
       // rest of the UI. Long names wrap inside the cell so they never touch
       // the frame; one line, one origin-0.5 Text, always centred. Locked
       // pieces skip the dry "Lv" text: a little heart and the rung they
       // unlock at, which reads cosier than any label could
       const color = unlocked ? '#5a4032' : '#b9a89a';
       if (unlocked) {
-        const lines = this.wrapLabel(item.label, 52);
+        const lines = this.wrapLabel(item.label, 50);
         lines.forEach((ln, i) => {
-          const label = uiText(this, cx, cy + 4 + i * 10, ln, {
+          const label = uiText(this, cx, cy - 2 + i * 10, ln, {
             fontFamily: 'monospace',
             fontSize: '8px',
             color,
@@ -302,20 +394,18 @@ export class ShoppingScene extends Phaser.Scene {
           this.gridLayer.add(label);
         });
       } else {
-        this.add
-          .image(cx - 8, cy + 8, 'heart')
-          .setScale(0.5)
-          .setAlpha(0.6);
-        this.gridLayer.add(
-          uiText(this, cx + 2, cy + 8, String(item.level), {
-            fontFamily: 'monospace',
-            fontSize: '8px',
-            color,
-          }).setOrigin(0, 0.5),
-        );
+        // the lock row: heart and rung, centred on the cell as one group
+        const heart = this.add.image(0, 0, 'heart').setScale(0.5).setAlpha(0.6);
+        const num = uiText(this, 0, 0, String(item.level), {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color,
+        }).setOrigin(0, 0.5);
+        this.centreRow(heart, num, cx, cy + 6);
+        this.gridLayer.add([heart, num]);
       }
 
-      // the price line: owned pieces say so, locked ones wait behind the
+      // the price band: owned pieces say so, locked ones wait behind the
       // price, and unlocked ones carry the Crumpcoin cost. The cost rides
       // beside a little coin, the same way the purse widget tells it
       const priceY = cy + 22;
@@ -343,6 +433,42 @@ export class ShoppingScene extends Phaser.Scene {
         this.gridLayer.add([coin, num]);
       }
     });
+
+    this.refreshScrollBar(viewH, contentH, maxScroll);
+  }
+
+  /**
+   * The scrollbar: a slim track in the right margin with a thumb sized to
+   * the visible share of the grid. It only appears once the shelves outgrow
+   * the window; when everything fits there is nothing to scroll, so the
+   * rail stays away rather than invite a drag over nothing. The thumb
+   * drags, the track jumps, and the wheel (registered in create) glides.
+   */
+  private refreshScrollBar(viewH: number, contentH: number, maxScroll: number): void {
+    if (maxScroll <= 0) return;
+    const track = this.add
+      .rectangle(BAR_X, GRID_TOP + viewH / 2, BAR_W, viewH, 0xe8d8c4, 0.9)
+      .setInteractive();
+    track.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      // jump: the clicked spot becomes the middle of the window
+      this.scrollY += pointer.y - GRID_TOP - viewH / 2;
+      this.refreshCells();
+    });
+    this.gridLayer.add(track);
+
+    const thumbH = Math.max(26, (viewH / contentH) * viewH);
+    const thumbY = GRID_TOP + (this.scrollY / maxScroll) * (viewH - thumbH);
+    const thumb = this.add
+      .rectangle(BAR_X, thumbY + thumbH / 2, BAR_W + 2, thumbH, 0xc9a06a, 1)
+      .setInteractive({ useHandCursor: true });
+    thumb.on(
+      'pointerdown',
+      (pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Event) => {
+        this.barDrag = { startY: pointer.y, startScroll: this.scrollY };
+        event.stopPropagation();
+      },
+    );
+    this.gridLayer.add(thumb);
   }
 
   /** Word-wrap a label to at most maxW pixels, breaking between words. */
@@ -413,6 +539,9 @@ export class ShoppingScene extends Phaser.Scene {
     const animated = this.previewAnimated;
     const breed = this.previewBreed;
     const s = this.previewScale;
+    // he faces right, so the pieces mirror with him: outfitPlacement flips
+    // the horizontal offsets, and each piece flips itself to match
+    const flip = this.previewDog?.flipX ?? false;
     this.previewItems = {};
     for (const slot of ['hat', 'jumper', 'collar'] as const) {
       this.previews[slot]?.destroy();
@@ -437,13 +566,14 @@ export class ShoppingScene extends Phaser.Scene {
         sx: s,
         sy: s,
         angleDeg: 0,
-        flip: false,
+        flip,
       });
       const layer = { jumper: 1, collar: 2, hat: 3 } as const;
       this.previews[slot] = this.add
         .image(p.x, p.y, textureFor(item, animated, breed))
         .setOrigin(0.5, 1)
         .setScale(p.scaleX, p.scaleY)
+        .setFlipX(flip)
         .setVisible(p.visible)
         .setDepth(5 + layer[slot]);
     }
@@ -477,7 +607,11 @@ export class ShoppingScene extends Phaser.Scene {
         angleDeg: dog.angle,
         flip: dog.flipX,
       });
-      img.setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setVisible(p.visible);
+      img
+        .setPosition(p.x, p.y)
+        .setScale(p.scaleX, p.scaleY)
+        .setFlipX(dog.flipX)
+        .setVisible(p.visible);
     }
   }
 

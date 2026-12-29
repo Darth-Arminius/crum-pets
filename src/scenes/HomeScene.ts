@@ -282,7 +282,11 @@ export class HomeScene extends Phaser.Scene {
         await this.pet.walkTo(CHEST_WALK_X, CHEST_WALK_Y, 800);
         writeSave(this.save);
         sfx.click();
-        this.scene.start('Wardrobe');
+        // explicit empty data: Phaser keeps a scene's last start data when a
+        // start passes none, so the home wardrobe has to clear any fromShop
+        // a shop chest visit left behind, or its Back would return to that
+        // shop instead of home
+        this.scene.start('Wardrobe', {});
       })();
     });
     // back from the wardrobe: the bottom drawer still stands open, waiting

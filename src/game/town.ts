@@ -26,7 +26,7 @@ export interface TownShop {
 export const TOWN_SHOPS: TownShop[] = [
   {
     id: 'jumpers',
-    label: 'Jumpers',
+    label: 'Jolly Jumpers',
     x: 60,
     sign: '#7a5c49',
     palette: {},
@@ -34,7 +34,7 @@ export const TOWN_SHOPS: TownShop[] = [
   },
   {
     id: 'collars',
-    label: 'Collars',
+    label: 'Crazy Collars',
     x: 180,
     sign: '#7a5c49',
     palette: { w: '#e3f2e6', d: '#c9e7d2' },
@@ -42,7 +42,7 @@ export const TOWN_SHOPS: TownShop[] = [
   },
   {
     id: 'hats',
-    label: 'Hats',
+    label: 'Haughty Hats',
     x: 300,
     sign: '#7a5c49',
     palette: { w: '#f9edc8', d: '#e3cd96' },

@@ -129,11 +129,15 @@ export class WorldMapScene extends Phaser.Scene {
     this.buildHome();
     this.buildPark();
     for (const place of Object.keys(PLACES) as Place[]) {
+      // a little cream plaque under each label: the grass texture fights the
+      // type, and the same paper the tabs and toasts wear keeps it readable
       uiText(this, PLACES[place].x, 260, PLACES[place].label, {
         fontFamily: 'monospace',
         fontSize: '10px',
         fontStyle: 'bold',
         color: '#5a4032',
+        backgroundColor: '#fff7ef',
+        padding: { x: 8, y: 4 },
       })
         .setOrigin(0.5)
         .setDepth(5);

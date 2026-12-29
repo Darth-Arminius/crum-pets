@@ -107,9 +107,12 @@ const KEEPER_COIN_Y = KEEPER_Y - 58;
 /**
  * One skeleton shop interior, shared by all four storefronts for now. Each
  * shop launches its own instance ({ shop: id }) so they can be styled apart
- * later; today they differ only in colour: the wall is the house's panelling
- * tile in the shop's own wall colours, the rug wears the awning stripes, and
- * the door and window are the facade's own pixels, recoloured per shop.
+ * later; today they differ in colour (the wall is the house's panelling tile
+ * in the shop's own wall colours, the rug wears the awning stripes, and the
+ * door and window are the facade's own pixels, recoloured per shop) and in
+ * furnishing: Pupcakes ships completely bare, a blank canvas the player will
+ * decorate themselves, while the three clothing shops wear the counter, the
+ * chest and the shared decor.
  *
  * The choreography mirrors the house door: the street opens the shop door
  * (creak) and trots the dog to it, this scene picks up with the door still
@@ -202,8 +205,11 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setScale(2);
     // the kick line where wall meets boards, the same warm wood the house wears
     this.add.rectangle(0, FLOOR_Y - 4, 480, 4, 0xc98a5a).setOrigin(0, 0);
-    // a string of little flags across the top of the wall
-    this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
+    // a string of little flags across the top of the wall. Pupcakes keeps
+    // its walls bare for now: the player will hang their own decor later
+    if (this.shop.id !== 'pupcakes') {
+      this.add.tileSprite(0, 0, 480, 5, 'bunting').setOrigin(0, 0).setDepth(1);
+    }
 
     // --- the facade, seen from inside ---
     // the big display window and the door are the facade's own pixels, so
@@ -248,12 +254,16 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setDepth(3);
 
     // --- the furniture ---
-    // the rug wears the awning's stripe colours, stamped under the dog's spot
-    this.add
-      .image(DOG_X, 276, townRugTexture(this.shop.id))
-      .setOrigin(0.5, 0.5)
-      .setScale(4)
-      .setDepth(1);
+    // the rug wears the awning's stripe colours, stamped under the dog's
+    // spot. Pupcakes ships with a bare floor: the dog still walks to the
+    // very same spot, he just stands on boards until the player decorates
+    if (this.shop.id !== 'pupcakes') {
+      this.add
+        .image(DOG_X, 276, townRugTexture(this.shop.id))
+        .setOrigin(0.5, 0.5)
+        .setScale(4)
+        .setDepth(1);
+    }
     // the counter divides the room: the dog's side on the left, the
     // shopkeeper's side on the right. It stands on the window's middle
     // mullion, tucked up just under the sill with a gap at the near end
@@ -265,33 +275,39 @@ export class ShopInteriorScene extends Phaser.Scene {
     }
 
     // --- the decor: one signature stand per shop, plus the shared pieces ---
-    // the signature piece is the shop's own: a jumper rack, a collar stand, a
-    // hat stand or the cupcake case, standing on the keeper's-side floor under
-    // the window's far end. Same sticker outline as the counter and chest.
-    this.add
-      .image(SIGN_X, SIGN_Y, SIGNATURE_BY_SHOP[this.shop.id])
-      .setOrigin(0.5, 1)
-      .setScale(2)
-      .setDepth(3);
-    // the shared display table of folded jumpers, on the dog's side of the room
-    this.add
-      .image(TABLE_X, TABLE_Y, 'shop_table')
-      .setOrigin(0.5, 1)
-      .setScale(2)
-      .setDepth(3);
-    // the shared wall shelf, high on the strip of wall under the window sill
-    this.add
-      .image(SHELF_X, SHELF_Y, 'shop_shelf')
-      .setOrigin(0.5, 0.5)
-      .setScale(2)
-      .setDepth(3);
-    // the shared potted fern, on the dog's side of the room, standing in
-    // front of the window where the fronds can soak up the light
-    this.add
-      .image(FERN_X, FERN_Y, 'fern')
-      .setOrigin(0.5, 1)
-      .setScale(1.5)
-      .setDepth(3);
+    // Pupcakes keeps its interior completely bare: every sprite stays in the
+    // game (the player will decorate the place themselves soon), but the
+    // room ships empty. The other shops get their signature stand on the
+    // keeper's-side floor under the window's far end, plus the shared table,
+    // shelf and fern. Same sticker outline as the counter and chest.
+    if (this.shop.id !== 'pupcakes') {
+      // the signature piece is the shop's own: a jumper rack, a collar stand
+      // or a hat stand, standing under the window's far end
+      this.add
+        .image(SIGN_X, SIGN_Y, SIGNATURE_BY_SHOP[this.shop.id])
+        .setOrigin(0.5, 1)
+        .setScale(2)
+        .setDepth(3);
+      // the shared display table of folded jumpers, on the dog's side of the room
+      this.add
+        .image(TABLE_X, TABLE_Y, 'shop_table')
+        .setOrigin(0.5, 1)
+        .setScale(2)
+        .setDepth(3);
+      // the shared wall shelf, high on the strip of wall under the window sill
+      this.add
+        .image(SHELF_X, SHELF_Y, 'shop_shelf')
+        .setOrigin(0.5, 0.5)
+        .setScale(2)
+        .setDepth(3);
+      // the shared potted fern, on the dog's side of the room, standing in
+      // front of the window where the fronds can soak up the light
+      this.add
+        .image(FERN_X, FERN_Y, 'fern')
+        .setOrigin(0.5, 1)
+        .setScale(1.5)
+        .setDepth(3);
+    }
 
     // --- the wardrobe chest (the clothing shops only) ---
     // Pupcakes runs itself and keeps its floor clear; the three clothing shops
@@ -358,9 +374,10 @@ export class ShopInteriorScene extends Phaser.Scene {
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
 
-    // the arrival: he trots to his rug, and only once he has settled does the
-    // room tidy itself behind him. A street arrival closes the door the street
-    // left open; a chest return clicks the drawer shut; a counter return needs
+    // the arrival: he trots to his spot (the rug in the dressed shops, bare
+    // boards in Pupcakes), and only once he has settled does the room tidy
+    // itself behind him. A street arrival closes the door the street left
+    // open; a chest return clicks the drawer shut; a counter return needs
     // nothing, the door was already shut.
     this.busy = true;
     void this.pet
