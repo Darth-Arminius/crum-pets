@@ -28,10 +28,13 @@ import {
 
 /** Where the wall meets the boards: the same floor line the house uses. */
 const FLOOR_Y = 208;
-/** The door stands right of centre, the spot the facade gives it outside. */
-const DOOR_X = 300;
-/** The window sits left of the door, a little wall between the two. */
-const WINDOW_X = 150;
+/**
+ * The door stands on the left, a little off the corner: entering the shop
+ * flips the view, so the facade's right-hand door lives on this side inside.
+ */
+const DOOR_X = 54;
+/** The wide window takes most of the wall between the door and the counter. */
+const WINDOW_X = 228;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -99,11 +102,11 @@ export class ShopInteriorScene extends Phaser.Scene {
     // the big display window and the door are the facade's own pixels, so
     // stepping in is a continuation of the street, not a cut to another
     // room. The room is the facade seen up close, so both are drawn a scale
-    // larger than the street: the window fills much of the wall and the
-    // door's tall transom reads as the street's, tops level at y=64, the
-    // door standing on the floor line.
+    // larger than the street: the window is widened until it takes most of
+    // the wall, and the door carries the street door's tall transom. Tops
+    // level at y=52, the door standing on the floor line.
     this.add
-      .image(WINDOW_X, 64, townWindowTexture(this.shop.id))
+      .image(WINDOW_X, 52, townWindowTexture(this.shop.id))
       .setOrigin(0.5, 0)
       .setScale(3)
       .setDepth(2);
@@ -117,11 +120,11 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => void this.goDoor());
     // the little shops pop over the door on hover: it's the way back to the street
-    this.exitHint = this.add.image(DOOR_X, 52, 'icon_shops').setScale(2).setDepth(30).setVisible(false);
+    this.exitHint = this.add.image(DOOR_X, 22, 'icon_shops').setScale(2).setDepth(30).setVisible(false);
     this.doorImg.on('pointerover', () => this.exitHint.setVisible(true));
     this.doorImg.on('pointerout', () => this.exitHint.setVisible(false));
     // the shop's name high on the wall above the door, in its sign colour
-    uiText(this, DOOR_X, 38, this.shop.label, {
+    uiText(this, DOOR_X, 48, this.shop.label, {
       fontFamily: 'monospace',
       fontSize: '10px',
       fontStyle: 'bold',
@@ -140,8 +143,8 @@ export class ShopInteriorScene extends Phaser.Scene {
     // the counter waits on the right for shop stock, which the later v4
     // passes will pile onto it
     this.add.image(404, FLOOR_Y, 'town_counter').setOrigin(0.5, 1).setScale(2).setDepth(2);
-    // a little fern in the far corner soaks up the light from the window
-    this.add.image(44, FLOOR_Y, 'fern').setOrigin(0.5, 1).setScale(2).setDepth(2);
+    // a little fern in the far corner, keeping the counter company
+    this.add.image(458, FLOOR_Y, 'fern').setOrigin(0.5, 1).setScale(2).setDepth(2);
 
     // --- the dog ---
     const usePack = dogPackEnabled();

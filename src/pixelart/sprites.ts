@@ -2357,57 +2357,57 @@ const TOWN_AWNING: SpriteGrid = [
 ];
 
 /**
- * The shop's display window, 36x44: the facade's own big window lifted off
- * the wall for the interior scene, so stepping inside the shop shows the
- * same glass it shows the street. Two panes of sky-blue glass divided by a
+ * The shop's display window, 80x44: the facade's big window lifted off the
+ * wall and widened up close, so it takes up most of the interior wall the
+ * way the facade's own takes most of its wall. Two panes of sky-blue glass divided by a
  * wood mullion, a diagonal shine on each, and the sill flaring out beneath.
  * The outer columns are transparent, so the recoloured wall shows through.
  */
 const TOWN_WINDOW: SpriteGrid = [
-  '.oooooooooooooooooooooooooooooooooo.',
-  '.oooooooooooooooooooooooooooooooooo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkWkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkWkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkWkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkWkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkWkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkWkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
-  '.oooooooooooooooooooooooooooooooooo.',
-  'oooooooooooooooooooooooooooooooooooo',
-  'jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj',
+  '.oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo.',
+  '.oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkWkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoo.',
+  '.oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo.',
+  'jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj',
 ];
 
 /**
@@ -2545,7 +2545,7 @@ const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
 ];
 
 /**
- * The shop door from the inside, the big version 20x48: the street door's
+ * The shop door from the inside, the big version 20x52: the street door's
  * cream and wood language at the house door's width, so the dog fits
  * through it. A tall transom of glass on top, as the street door wears,
  * then the panelled body:
@@ -2555,11 +2555,15 @@ const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
  */
 const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
   'oooooooooooooooooooo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
   'ookkkWkkkkkkkkkkkkoo',
   'ookkkkWkkkkkkkkkkkoo',
   'ookkkkkWkkkkkkkkkkoo',
   'ookkkkkkkWkkkkkkkkoo',
-  'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
@@ -2605,7 +2609,7 @@ const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
 ];
 
 /**
- * The big door from the inside, just ajar 20x48: the panel swings towards
+ * The big door from the inside, just ajar 20x52: the panel swings towards
  * its hinges on the right and the transom stays put. Through the gap, the
  * high street beyond: sky over pavement (g and G recoloured to the path in
  * town.ts). The knob rides the leaf's compressed edge, the same language
@@ -2613,11 +2617,15 @@ const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
  */
 const TOWN_SHOP_DOOR_BIG_OPEN: SpriteGrid = [
   'oooooooooooooooooooo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
   'ookkkWkkkkkkkkkkkkoo',
   'ookkkkWkkkkkkkkkkkoo',
   'ookkkkkWkkkkkkkkkkoo',
   'ookkkkkkkWkkkkkkkkoo',
-  'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
@@ -2994,22 +3002,22 @@ const GLOBE: SpriteGrid = [
 ];
 
 /**
- * High-street exit icon 16x10: a tiny couple of shop fronts in a line, for
- * the way back to the street from a shop interior. Each wears a red and
- * white striped awning with a shaded valance, a cream sign panel, a little
- * glazed window with a sheen, and a wood door with a brass knob, all in
- * the shared three-tone language.
+ * High-street exit icon 16x10: two shop fronts joined together, for the
+ * way back to the street from a shop interior. The pair shares one red and
+ * white striped awning with a shaded valance and a cream sign panel, then
+ * each wears its own glazed window with a sheen and a wood door with a
+ * brass knob, all in the shared three-tone language.
  */
 const ICON_SHOPS: SpriteGrid = [
   '................',
-  '.FWFWFW..FWFWFW.',
-  '.xxxxxx..xxxxxx.',
-  '.mmmmmm..mmmmmm.',
-  '.wwwwww..wwwwww.',
-  '.wWkwoy..wWkwoy.',
-  '.wkkwoj..wkkwoj.',
-  '.wwwwww..wwwwww.',
-  '.dddddd..dddddd.',
+  '.FWFWFWFWFWFWFW.',
+  '.xxxxxxxxxxxxxx.',
+  '.mmmmmmmmmmmmmm.',
+  '.wwwwwwwwwwwwww.',
+  '.wWkwoywwWkwoyw.',
+  '.wkkwojwwkkwojw.',
+  '.wwwwwwwwwwwwww.',
+  '.dddddddddddddd.',
   '................',
 ];
 
