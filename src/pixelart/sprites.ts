@@ -468,29 +468,30 @@ const BATH_SIGN: SpriteGrid = [
 /**
  * The map plaque: a cream card in a rounded wooden frame, the world map's
  * way of naming its places, the poem window's card dressed as signage. The
- * frame wears the house's wood tones: an 'o' outer ring, an 'h' lit rim
- * along the top and left, a 'j' shade hugging the bottom and right, and
- * the corners step in a pixel at a time so the edge curves. The width is
- * in grid pixels and the scene draws it at the map's 2x scale, so every
+ * frame is a single bevelled ring: an 'h' lit rim along the top and left
+ * where the light lands, a 'j' shade hugging the bottom and right, and the
+ * corners step in a pixel at a time so the edge curves. The width is in
+ * grid pixels and the scene draws it at the map's 2x scale, so every
  * plaque keeps the same chunky stroke however long the label is.
  */
 export function mapPlaqueGrid(w: number): SpriteGrid {
-  const h = 13;
+  const h = 11;
   const rows: string[] = [];
   for (let y = 0; y < h; y++) {
     let row = '';
     for (let x = 0; x < w; x++) {
-      // the rounded corners: the very corner steps out on the edge rows,
-      // and the next pixel in on the row below (and mirrored at the bottom)
-      const topCut = y === 0 ? x < 2 || x >= w - 2 : y === 1 ? x < 1 || x >= w - 1 : false;
-      const botCut = y === h - 1 ? x < 2 || x >= w - 2 : y === h - 2 ? x < 1 || x >= w - 1 : false;
-      if (topCut || botCut) {
+      // the rounded corners: the edge rows step in two pixels, the rows
+      // below them one (and mirrored at the bottom)
+      const cut =
+        (y === 0 || y === h - 1) && (x < 2 || x >= w - 2)
+          ? true
+          : (y === 1 || y === h - 2) && (x < 1 || x >= w - 1);
+      if (cut) {
         row += '.';
-      } else if (x === 0 || x === w - 1 || y === 0 || y === h - 1) {
-        row += 'o';
-      } else if (x === 1 || x === w - 2 || y === 1 || y === h - 2) {
-        // light lands on the top and left, shade hugs the bottom and right
-        row += y === 1 || x === 1 ? 'h' : 'j';
+      } else if (y === 0 || x === 0) {
+        row += 'h'; // light lands on the top and left
+      } else if (y === h - 1 || x === w - 1) {
+        row += 'j'; // shade hugs the bottom and right
       } else {
         row += 'f';
       }
