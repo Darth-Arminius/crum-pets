@@ -145,10 +145,12 @@ export class ShoppingScene extends Phaser.Scene {
     // centre on the portrait's middle so the column reads as one stack, on
     // his side of the counter where the money being spent lives
     const bondHeart = this.add.image(0, 0, 'heart').setScale(0.75).setDepth(40);
+    // the bond number wears the same deep brown as the purse number, so
+    // the two rows under the portrait read as one family of type
     const bondNum = uiText(this, 0, 0, String(bondProgress(save.bondXp).level), {
       fontFamily: 'monospace',
       fontSize: '10px',
-      color: '#8a6a52',
+      color: '#5a4032',
       fontStyle: 'bold',
     }).setOrigin(0, 0.5).setDepth(40);
     this.centreRow(bondHeart, bondNum, PORTRAIT_X, BOND_ROW_Y);
