@@ -14,7 +14,6 @@ import {
 } from '../game/wardrobe';
 import { outfitPlacement } from '../game/outfit';
 import {
-  CoinsHud,
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
@@ -36,6 +35,10 @@ const FLOOR_Y = 208;
 const PREV_X = 110; // dog preview centre
 const PREV_Y = 250;
 const PREV_SCALE = 5;
+/** The dog's portrait, top left: his numbers stack centred beneath it. */
+const PORTRAIT_X = 34;
+const BOND_ROW_Y = 70;
+const PURSE_ROW_Y = 86;
 
 /** Each high street shop sells one slot's worth of goods. */
 const SLOT_BY_SHOP: Record<string, Slot> = {
@@ -55,8 +58,9 @@ export class ShoppingScene extends Phaser.Scene {
   private slot!: Slot;
   private shopId: string | null = null;
   private gridLayer!: Phaser.GameObjects.Layer;
-  /** The Crumpcoin purse, top right, live as purchases land. */
-  private coinsHud!: CoinsHud;
+  /** The purse row under the portrait, live as purchases land. */
+  private purseCoin!: Phaser.GameObjects.Image;
+  private purseText!: Phaser.GameObjects.Text;
   /** The Buy button, kept for its label refresh on selection changes. */
   private buyBtn!: Phaser.GameObjects.Container;
   /** The item currently tried on in the preview, if any. */
@@ -136,10 +140,27 @@ export class ShoppingScene extends Phaser.Scene {
       this.add.image(34, 36, portraitKey(breed)).setDepth(40);
     }
 
-    // the purse, top right, left of the keeper's portrait: money changes
-    // hands in here, so it never leaves sight
-    this.coinsHud = new CoinsHud(this, 352, 32, '#5a4032');
-    this.coinsHud.update(save.coins ?? 0);
+    // the dog's two numbers, stacked centred under his portrait: the bond
+    // heart and level first, then the purse he is spending from. Both rows
+    // centre on the portrait's middle so the column reads as one stack, on
+    // his side of the counter where the money being spent lives
+    const bondHeart = this.add.image(0, 0, 'heart').setScale(0.75).setDepth(40);
+    const bondNum = uiText(this, 0, 0, String(bondProgress(save.bondXp).level), {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#8a6a52',
+      fontStyle: 'bold',
+    }).setOrigin(0, 0.5).setDepth(40);
+    this.centreRow(bondHeart, bondNum, PORTRAIT_X, BOND_ROW_Y);
+
+    this.purseCoin = this.add.image(0, 0, 'icon_coin').setScale(0.75).setDepth(40);
+    this.purseText = uiText(this, 0, 0, String(save.coins ?? 0), {
+      fontFamily: 'monospace',
+      fontSize: '10px',
+      color: '#5a4032',
+      fontStyle: 'bold',
+    }).setOrigin(0, 0.5).setDepth(40);
+    this.centreRow(this.purseCoin, this.purseText, PORTRAIT_X, PURSE_ROW_Y);
 
     // the shop's name, high on the wall, in its sign colour
     uiText(this, 240, 14, this.shop.label, {
@@ -151,14 +172,13 @@ export class ShoppingScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(40);
 
-    const lv = bondProgress(save.bondXp).level;
+    // the welcome, and the dog's bond with the player, heart and all,
+    // centred under his portrait: the bond is between the two of them
     uiText(
       this,
       240,
       35,
-      keeper
-        ? `${keeper.name} welcomes you. Bond level ${lv}.`
-        : `Bond level ${lv}.`,
+      keeper ? `${keeper.name} welcomes you.` : 'Welcome!',
       {
         fontFamily: 'monospace',
         fontSize: '9px',
@@ -167,7 +187,6 @@ export class ShoppingScene extends Phaser.Scene {
     )
       .setOrigin(0.5, 0)
       .setDepth(40);
-
     // --- the model: the dog, wearing whatever is equipped ---
     if (usePack) ensureDogAnims(this, [breed]);
     this.add.image(PREV_X, PREV_Y + 2, 'rug').setScale(3).setDepth(1);
@@ -204,7 +223,7 @@ export class ShoppingScene extends Phaser.Scene {
 
     // --- the Buy button: greyed out until a piece is picked, and honest
     // about the cost while it waits ---
-    this.buyBtn = makeButton(this, 300, 300, 110, 30, { texture: 'icon_coin', scale: 0.75 }, 'Pick a piece', () => {
+    this.buyBtn = makeButton(this, 300, 300, 110, 30, { texture: 'icon_coin', scale: 0.75 }, 'Try something on!', () => {
       this.tryBuy();
     });
 
@@ -262,24 +281,41 @@ export class ShoppingScene extends Phaser.Scene {
 
       // uiText, not add.text: high-res zoom-matched rasterisation like the
       // rest of the UI. Long names wrap inside the cell so they never touch
-      // the frame; one line, one origin-0.5 Text, always centred.
+      // the frame; one line, one origin-0.5 Text, always centred. Locked
+      // pieces skip the dry "Lv" text: a little heart and the rung they
+      // unlock at, which reads cosier than any label could
       const color = unlocked ? '#5a4032' : '#b9a89a';
-      const lines = this.wrapLabel(unlocked ? item.label : `Lv ${item.level}`, 52);
-      lines.forEach((ln, i) => {
-        const label = uiText(this, cx, cy + 4 + i * 10, ln, {
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          color,
-          // breathing room under the glyphs: some browsers rasterise the
-          // monospace 'j' descender past Phaser's text metrics, and without
-          // this padding the bottom of the hook gets cropped
-          padding: { bottom: 2 },
-        }).setOrigin(0.5, 0);
-        this.gridLayer.add(label);
-      });
+      if (unlocked) {
+        const lines = this.wrapLabel(item.label, 52);
+        lines.forEach((ln, i) => {
+          const label = uiText(this, cx, cy + 4 + i * 10, ln, {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color,
+            // breathing room under the glyphs: some browsers rasterise the
+            // monospace 'j' descender past Phaser's text metrics, and without
+            // this padding the bottom of the hook gets cropped
+            padding: { bottom: 2 },
+          }).setOrigin(0.5, 0);
+          this.gridLayer.add(label);
+        });
+      } else {
+        this.add
+          .image(cx - 8, cy + 8, 'heart')
+          .setScale(0.5)
+          .setAlpha(0.6);
+        this.gridLayer.add(
+          uiText(this, cx + 2, cy + 8, String(item.level), {
+            fontFamily: 'monospace',
+            fontSize: '8px',
+            color,
+          }).setOrigin(0, 0.5),
+        );
+      }
 
       // the price line: owned pieces say so, locked ones wait behind the
-      // price, and unlocked ones carry the Crumpcoin cost
+      // price, and unlocked ones carry the Crumpcoin cost. The cost rides
+      // beside a little coin, the same way the purse widget tells it
       const priceY = cy + 22;
       if (owned) {
         this.gridLayer.add(
@@ -291,13 +327,18 @@ export class ShoppingScene extends Phaser.Scene {
         );
       } else {
         const price = priceForLevel(item.level);
-        this.gridLayer.add(
-          uiText(this, cx, priceY, `${price}c`, {
-            fontFamily: 'monospace',
-            fontSize: '8px',
-            color: unlocked ? '#b05a6a' : '#b9a89a',
-          }).setOrigin(0.5, 0),
-        );
+        const num = uiText(this, 0, 0, String(price), {
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          color: unlocked ? '#b05a6a' : '#b9a89a',
+        }).setOrigin(0, 0.5);
+        const coin = this.add.image(0, 0, 'icon_coin').setScale(0.5);
+        const gap = 3;
+        const coinW = coin.displayWidth;
+        const left = cx - (coinW + gap + num.width) / 2;
+        coin.setPosition(left + coinW / 2, priceY + 4);
+        num.setPosition(left + coinW + gap, priceY + 4);
+        this.gridLayer.add([coin, num]);
       }
     });
   }
@@ -326,6 +367,23 @@ export class ShoppingScene extends Phaser.Scene {
 
   private flashLock(level: number): void {
     this.flashMessage(`Reach bond level ${level} to unlock!`);
+  }
+
+  /**
+   * Lays an icon and its number out as one row centred on (x, y): icon
+   * first, a small gap, then the number, the pair hanging off the middle so
+   * the stack under the portrait reads evenly.
+   */
+  private centreRow(
+    icon: Phaser.GameObjects.Image,
+    num: Phaser.GameObjects.Text,
+    x: number,
+    y: number,
+  ): void {
+    const gap = 3;
+    const total = icon.displayWidth + gap + num.width;
+    icon.setPosition(x - total / 2 + icon.displayWidth / 2, y);
+    num.setPosition(x - total / 2 + icon.displayWidth + gap, y);
   }
 
   private flashMessage(text: string): void {
@@ -423,12 +481,18 @@ export class ShoppingScene extends Phaser.Scene {
 
   /* --- the Buy button: one label, three moods ------------------------- */
 
+  /**
+   * The button's word for the moment. Nothing picked invites a try-on (and
+   * carries no coin: there is no price to speak of yet); an owned piece says
+   * so plainly (again, no coin: it is already paid for); anything else
+   * carries the plain number, since the coin beside it says Crumpcoins.
+   */
   private buyLabel(): string {
     const save = loadSave()!.save;
-    if (!this.selected) return 'Pick a piece';
+    if (!this.selected) return 'Try something on!';
     const owned = (save.bought ?? []).includes(this.selected.id);
     if (owned) return 'Already yours';
-    return `Buy ${priceForLevel(this.selected.level)}c`;
+    return `Buy ${priceForLevel(this.selected.level)}`;
   }
 
   /** Rebuild the button's label; greyed while nothing is picked or affordable. */
@@ -446,17 +510,24 @@ export class ShoppingScene extends Phaser.Scene {
     bg.fillRoundedRect(-w / 2, -h / 2, w, h, 8);
     bg.lineStyle(2, 0x7a5c49, 1);
     bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
-    const icon = this.add.image(0, 0, 'icon_coin').setScale(0.75);
     const lb = uiText(this, 0, 0, this.buyLabel(), {
       fontFamily: 'monospace',
       fontSize: '10px',
       color: '#7a5c49',
     }).setOrigin(0.5);
-    const gap = 5;
-    const left = -(icon.displayWidth + gap + lb.width) / 2;
-    icon.setPosition(left + icon.displayWidth / 2, 0);
-    lb.setPosition(left + icon.displayWidth + gap + lb.width / 2, 0);
-    this.buyBtn.add([bg, icon, lb]);
+    // the coin only rides along when there is a price on the label: a try-on
+    // invitation or an owned piece has nothing to pay, so no money in sight
+    const showCoin = !!this.selected && !(save.bought ?? []).includes(this.selected.id);
+    if (showCoin) {
+      const icon = this.add.image(0, 0, 'icon_coin').setScale(0.75);
+      const gap = 5;
+      const left = -(icon.displayWidth + gap + lb.width) / 2;
+      icon.setPosition(left + icon.displayWidth / 2, 0);
+      lb.setPosition(left + icon.displayWidth + gap + lb.width / 2, 0);
+      this.buyBtn.add([bg, icon, lb]);
+    } else {
+      this.buyBtn.add([bg, lb]);
+    }
     this.buyBtn.removeAllListeners('pointerdown');
     this.buyBtn.on('pointerdown', () => this.tryBuy());
   }
@@ -465,7 +536,7 @@ export class ShoppingScene extends Phaser.Scene {
   private tryBuy(): void {
     const save = loadSave()!.save;
     if (!this.selected) {
-      this.flashMessage('Pick a piece to try it on first');
+      this.flashMessage('Try something on first!');
       return;
     }
     if ((save.bought ?? []).includes(this.selected.id)) {
@@ -484,7 +555,10 @@ export class ShoppingScene extends Phaser.Scene {
     save.outfit[this.slot] = this.selected.id;
     writeSave(save);
     sfx.coin();
-    this.coinsHud.update(save.coins);
+    // the purse row live-updates, and re-centres: the number may have
+    // gained or lost a digit, and the stack stays centred on the portrait
+    this.purseText.setText(String(save.coins));
+    this.centreRow(this.purseCoin, this.purseText, PORTRAIT_X, PURSE_ROW_Y);
     this.refreshCells();
     this.refreshPreview();
     this.refreshBuyButton();

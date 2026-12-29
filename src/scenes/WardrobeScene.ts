@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
 import { ensureHouseTextures, houseTexture } from '../game/house';
-import { bondProgress, loadSave, MAX_LEVEL, writeSave } from '../game/state';
+import { bondProgress, loadSave, writeSave } from '../game/state';
 import {
   ensureWardrobeTextures,
   itemById,
@@ -125,22 +125,6 @@ export class WardrobeScene extends Phaser.Scene {
     const usePack = dogPackEnabled();
     const breed = dogForSave(save.coat, save.dog);
     if (usePack) ensureDogAnims(this, [breed]);
-    const lv = bondProgress(save.bondXp).level;
-    uiText(
-      this,
-      240,
-      35,
-      lv >= MAX_LEVEL
-        ? 'Bond level 10. The entire wardrobe is yours to play with!'
-        : `Bond level ${lv}. More things unlock as you grow closer`,
-      {
-        fontFamily: 'monospace',
-        fontSize: '9px',
-        color: '#8a6a52',
-      }
-    )
-      .setOrigin(0.5, 0)
-      .setDepth(40);
 
     // a little portrait of the dog, tucked into the free top-left corner
     if (usePack) {
@@ -261,10 +245,12 @@ export class WardrobeScene extends Phaser.Scene {
 
     if (items.length === 0) {
       // the empty drawer: a kind word pointing at the high street, in the
-      // same voice as the rest of the game
+      // same voice as the rest of the game. Centred over the grid's own
+      // footprint (the cells span 240 to 452) and pushed right of the dog,
+      // so a large breed standing on the rug never underlays the text
       const msg = uiText(
         this,
-        268,
+        332,
         150,
         'Nothing in this drawer yet.\nThe high street shops have lovely things\nwaiting to be bought!',
         {

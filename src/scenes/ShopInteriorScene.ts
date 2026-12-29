@@ -91,9 +91,13 @@ const TABLE_Y = 252;
 /** The shared wall shelf, on the strip of wall under the window sill. */
 const SHELF_X = 428;
 const SHELF_Y = 190;
-/** The shared potted fern, on the floor between counter and shopkeeper. */
-const FERN_X = 318;
-const FERN_Y = 264;
+/**
+ * The shared potted fern, on the dog's side of the counter, stood up close
+ * to the window with its fronds brushing the glass, out of the walking
+ * paths and still where the light lands.
+ */
+const FERN_X = 247;
+const FERN_Y = 222;
 /** Where the dog waits to be served: the left-hand side of the counter. */
 const SHOP_WALK_X = 240;
 const SHOP_WALK_Y = 266;
@@ -281,7 +285,8 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setScale(2)
       .setDepth(3);
-    // the shared potted fern, on the floor between counter and shopkeeper
+    // the shared potted fern, on the dog's side of the room, standing in
+    // front of the window where the fronds can soak up the light
     this.add
       .image(FERN_X, FERN_Y, 'fern')
       .setOrigin(0.5, 1)

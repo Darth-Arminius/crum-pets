@@ -435,13 +435,9 @@ export function makeButton(
   const c = scene.add.container(x, y, [bg, iconObj, lb]);
   c.setSize(w, h);
   c.setInteractive({ useHandCursor: true });
-  // centre the hit area on the button: a container's default hit area starts
-  // at its position and runs down-right, so without this nudge the left and
-  // top halves of the button miss their own clicks
-  if (c.input?.hitArea) {
-    c.input.hitArea.x -= w / 2;
-    c.input.hitArea.y -= h / 2;
-  }
+  // note: no hit-area nudge here. Phaser already centres a container's
+  // default hit area, because pointWithinHitArea adds the container's
+  // displayOrigin (half its width/height) to the pointer before testing
   c.setDepth(40);
   c.on('pointerover', () => draw(0xfff0d4));
   c.on('pointerout', () => draw(0xfffaf2));
