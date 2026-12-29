@@ -29,26 +29,28 @@ interface PlaceMeta {
  * touches the roofline, and topY is where the hover globe pops in.
  */
 const PLACES: Record<Place, PlaceMeta> = {
-  Street: { x: 95, label: 'High Street', scene: 'Street', markerY: 137, topY: 169 },
-  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 113, topY: 145 },
+  Street: { x: 90, label: 'High Street', scene: 'Street', markerY: 137, topY: 169 },
+  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 127, topY: 160 },
   Park: { x: 402, label: 'Park', scene: 'Park', markerY: 148, topY: 180 },
 };
 
 /** The y the portrait slides along while travelling between places. */
 const ROAD_Y = 240;
 
-/** The shop row on the map is drawn at three quarters scale so all four fit. */
+/** The shop row on the map is drawn at three quarters scale so the street
+ * stays modest against the house. */
 const SHOP_SCALE = 0.75;
 
 /**
  * The world map (v4): a cosy bird's-eye strip of countryside where the player
  * picks where to go. The beach and the sea take the north edge, the house sits
- * in the middle, the park to the right and the whole high street shop row to
- * the left, all linked by one little road. The dog's portrait hovers and bobs
- * over wherever the player currently is; hovering a place pops a little globe
- * over it, and clicking sends the portrait travelling along the road, with
- * the destination's scene loading once it arrives. Clicking the place you're
- * already at is the "back" button and drops you straight back into that scene.
+ * in the middle, the park to the right and the high street flush against the
+ * left edge, all linked by one little road. The dog's portrait hovers and
+ * bobs over wherever the player currently is; hovering a place pops a little
+ * globe over it, and clicking sends the portrait travelling along the road,
+ * with the destination's scene loading once it arrives. Clicking the place
+ * you're already at is the "back" button and drops you straight back into
+ * that scene.
  *
  * Opened by the house's front door, the park's signpost, and the high street's
  * bus stop. Reached in dev via the #map hash.
@@ -144,15 +146,15 @@ export class WorldMapScene extends Phaser.Scene {
 
   /**
    * The high street: the whole shop row, each front keeping its own colours
-   * exactly as it stands on the street itself. One invisible zone covers the
-   * row so the hover and the click treat the street as a single place.
+   * exactly as it stands on the street itself, standing flush with the left
+   * edge of the map. One invisible zone covers the row so the hover and the
+   * click treat the street as a single place.
    */
   private buildStreet(): void {
-    const { x } = PLACES.Street;
-    const rowW = TOWN_SHOPS.length * 60 * SHOP_SCALE;
     const top = 232 - 84 * SHOP_SCALE;
     TOWN_SHOPS.forEach((shop, i) => {
-      const cx = x - rowW / 2 + 30 * SHOP_SCALE + i * 60 * SHOP_SCALE;
+      // the first front starts hard against the left edge, the row marches on
+      const cx = (i + 0.5) * 60 * SHOP_SCALE;
       this.add.image(cx, 232, townShopTexture(shop.id)).setOrigin(0.5, 1).setScale(SHOP_SCALE).setDepth(3);
       // the awning hangs from the facade's sign band, as it does in the scene
       this.add.image(cx, top + 32 * SHOP_SCALE, townAwningTexture(shop.id))
@@ -160,8 +162,9 @@ export class WorldMapScene extends Phaser.Scene {
         .setScale(SHOP_SCALE)
         .setDepth(4);
     });
+    // a little breathing room around the row for the hover and the click
     this.add
-      .zone(x, (top + 232) / 2, rowW + 10, 232 - top + 10)
+      .zone(PLACES.Street.x, (top + 232) / 2, 190, 232 - top + 10)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => this.showGlobe('Street'))
       .on('pointerout', () => this.hideGlobe())
@@ -172,7 +175,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.add
       .image(PLACES.Home.x, 232, 'map_home')
       .setOrigin(0.5, 1)
-      .setScale(3)
+      .setScale(2.5)
       .setDepth(3)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => this.showGlobe('Home'))
