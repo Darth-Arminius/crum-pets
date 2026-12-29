@@ -2629,23 +2629,25 @@ const TOWN_STOP: SpriteGrid = [
 
 /**
  * Hover icon globe, 15x16: a little Earth for the places you can travel to.
- * Light sea with two green continents, a white sheen on the upper left rim
- * and a deep blue shade hugging the lower right, so it carries the same
- * three-tone language as the rest of the scenery.
+ * Light sea with two big green continents and a southern isle, each land
+ * lit on its upper left and shaded on its lower right, plus a white sheen
+ * on the sea's upper left rim and a deep blue shade hugging the lower
+ * right, so it carries the same three-tone language as the rest of the
+ * scenery.
  */
 const GLOBE: SpriteGrid = [
   '.....WqqqqJ....',
   '...WWqqqqqqqJ..',
   '..qWqqqqqqqqqJ.',
-  '..WqqqqqqqqqJJ.',
-  '.qWqqgvqqqqqqJJ',
-  '.qqqgvvqqqqqqJJ',
-  '.qqqvvvqqqqqqJJ',
-  '.qqqqqqqqggqqJJ',
-  '.qqqqqqqqvvvqJJ',
-  '.qqqqqqqqqvqqJJ',
-  '.qJJJgvJJJJJJJJ',
-  '..qJJvJJJJJJJJ.',
+  '..WqqggvvqqqJJ.',
+  '.qWggvvvqqqqqJJ',
+  '.qgggvvvvqgvqJJ',
+  '.qggvvvvvgvvvJJ',
+  '.qggvvvvqgvvvJJ',
+  '.qgvvvvvqqvvGJJ',
+  '.qgvvvvvqqvGGJJ',
+  '.qJJgvvJJJJJJJJ',
+  '..qJJgvGJJJJJJ.',
   '..qJJJJJJJJJJJ.',
   '...qJJJJJJJJJ..',
   '.....qJJJJJ....',
