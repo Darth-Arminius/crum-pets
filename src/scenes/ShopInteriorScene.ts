@@ -33,8 +33,8 @@ const FLOOR_Y = 208;
  * flips the view, so the facade's right-hand door lives on this side inside.
  */
 const DOOR_X = 54;
-/** The wide window takes most of the wall between the door and the counter. */
-const WINDOW_X = 228;
+/** The wide window spans most of the wall, equal gaps to the door and the right wall. */
+const WINDOW_X = 282;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -140,11 +140,6 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setScale(4)
       .setDepth(1);
-    // the counter waits on the right for shop stock, which the later v4
-    // passes will pile onto it
-    this.add.image(404, FLOOR_Y, 'town_counter').setOrigin(0.5, 1).setScale(2).setDepth(2);
-    // a little fern in the far corner, keeping the counter company
-    this.add.image(458, FLOOR_Y, 'fern').setOrigin(0.5, 1).setScale(2).setDepth(2);
 
     // --- the dog ---
     const usePack = dogPackEnabled();
