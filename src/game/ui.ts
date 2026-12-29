@@ -311,8 +311,8 @@ export class CoinsHud extends Phaser.GameObjects.Container {
 
   constructor(scene: Phaser.Scene, x: number, y: number, textColor: string) {
     super(scene, x, y);
-    const coin = scene.add.image(4, 4, 'icon_coin').setScale(0.5).setOrigin(0.5);
-    this.text = uiText(scene, 10, 4, '0', {
+    const coin = scene.add.image(6, 4, 'icon_coin').setScale(0.5).setOrigin(0.5);
+    this.text = uiText(scene, 12, 4, '0', {
       fontFamily: 'monospace',
       fontSize: '9px',
       color: textColor,
