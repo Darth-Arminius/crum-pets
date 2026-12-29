@@ -140,6 +140,13 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setScale(4)
       .setDepth(1);
+    // the counter divides the room: the dog's side on the left, the
+    // shopkeeper's side on the right. It stands on the window's middle
+    // mullion, running from the back wall towards the viewer with a gap at
+    // the near end to walk through. Pupcakes keeps its floor open.
+    if (this.shop.id !== 'pupcakes') {
+      this.add.image(WINDOW_X, FLOOR_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(2);
+    }
 
     // --- the dog ---
     const usePack = dogPackEnabled();

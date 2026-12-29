@@ -2702,6 +2702,60 @@ const SHOP_COUNTER: SpriteGrid = [
   '.jj..................................jj.',
   '.jj..................................jj.',
 ];
+/**
+ * The shop counter that divides the room, 16x44: a long counter running from
+ * the back wall towards the viewer, drawn in the furniture language as a lit
+ * left rim, a cream slab top with a couple of grain speckles and a shaded
+ * right rim, capped dark at both ends. An old-school brass cash register
+ * sits on the slab near the back, dome, number window, keys and drawer and
+ * all. It splits the floor into the dog's side and the shopkeeper's side.
+ */
+const SHOP_COUNTER_LONG: SpriteGrid = [
+  'ejjjjjjjjjjjjjje',
+  'ejjjjjjjjjjjjjje',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmyYYYYymmmoj',
+  'hommYyyyyyyYmmoj',
+  'hommYyMMMMyYmmoj',
+  'hommYYyyyyYYmmoj',
+  'hommYmWmWmWYmmoj',
+  'hommYmWmWmWYmmoj',
+  'hommYYyyyyYYmmoj',
+  'hommYeYYYYeYmmoj',
+  'hommYyyyyyyYmmoj',
+  'homMYYYYYYYYMmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'homzmmmmmmmmmzoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hozmmmmmmmmmmzoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'ejjjjjjjjjjjjjje',
+  'ejjjjjjjjjjjjjje',
+];
 
 /**
  * Pavement slab tile, 16x16, for the high street: warm stone slabs in running
@@ -3187,6 +3241,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   town_shop_door_big: TOWN_SHOP_DOOR_BIG,
   town_shop_door_big_open: TOWN_SHOP_DOOR_BIG_OPEN,
   town_counter: SHOP_COUNTER,
+  town_counter_long: SHOP_COUNTER_LONG,
   town_pavement: TOWN_PAVEMENT,
   town_lamp: TOWN_LAMP,
   town_planter: TOWN_PLANTER,
