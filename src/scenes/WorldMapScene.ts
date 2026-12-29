@@ -29,17 +29,21 @@ interface PlaceMeta {
  * touches the roofline, and topY is where the hover globe pops in.
  */
 const PLACES: Record<Place, PlaceMeta> = {
-  Street: { x: 90, label: 'High Street', scene: 'Street', markerY: 137, topY: 169 },
-  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 127, topY: 160 },
-  Park: { x: 402, label: 'Park', scene: 'Park', markerY: 148, topY: 180 },
+  Street: { x: 78, label: 'High Street', scene: 'Street', markerY: 149, topY: 177 },
+  Home: { x: 240, label: 'Home', scene: 'Home', markerY: 139, topY: 167 },
+  Park: { x: 402, label: 'Park', scene: 'Park', markerY: 152, topY: 180 },
 };
 
 /** The y the portrait slides along while travelling between places. */
 const ROAD_Y = 240;
 
-/** The shop row on the map is drawn at three quarters scale so the street
- * stays modest against the house. */
-const SHOP_SCALE = 0.75;
+/** The shop row and the house are both drawn small so the street stays modest
+ * and the two breathe apart, with the house holding the middle. */
+const SHOP_SCALE = 0.65;
+const HOUSE_SCALE = 2.25;
+
+/** The hovering portrait is a tad smaller than the 48px source art. */
+const PORTRAIT_SCALE = 0.85;
 
 /**
  * The world map (v4): a cosy bird's-eye strip of countryside where the player
@@ -138,7 +142,10 @@ export class WorldMapScene extends Phaser.Scene {
     // --- the hover globe and the dog's portrait ---
     this.globe = this.add.image(0, 0, 'globe').setVisible(false).setDepth(25);
     const meta = PLACES[this.current];
-    this.marker = this.add.image(meta.x, meta.markerY, portraitKey(this.breed, 'calm')).setDepth(20);
+    this.marker = this.add
+      .image(meta.x, meta.markerY, portraitKey(this.breed, 'calm'))
+      .setScale(PORTRAIT_SCALE)
+      .setDepth(20);
     this.startBob();
 
     fitCamera(this);
@@ -164,7 +171,7 @@ export class WorldMapScene extends Phaser.Scene {
     });
     // a little breathing room around the row for the hover and the click
     this.add
-      .zone(PLACES.Street.x, (top + 232) / 2, 190, 232 - top + 10)
+      .zone(PLACES.Street.x, (top + 232) / 2, 170, 232 - top + 10)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => this.showGlobe('Street'))
       .on('pointerout', () => this.hideGlobe())
@@ -175,7 +182,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.add
       .image(PLACES.Home.x, 232, 'map_home')
       .setOrigin(0.5, 1)
-      .setScale(2.5)
+      .setScale(HOUSE_SCALE)
       .setDepth(3)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => this.showGlobe('Home'))
@@ -212,7 +219,7 @@ export class WorldMapScene extends Phaser.Scene {
     const meta = PLACES[place];
     // over the icon normally, but over the portrait when that place is where
     // the player already is, so the two never overlap
-    const y = place === this.current ? meta.markerY - 44 : meta.topY - 12;
+    const y = place === this.current ? meta.markerY - 40 : meta.topY - 12;
     this.tweens.killTweensOf(this.globe);
     this.globe.setPosition(meta.x, y).setVisible(true).setScale(0);
     this.tweens.add({ targets: this.globe, scale: 1, duration: 160, ease: 'Back.easeOut' });
