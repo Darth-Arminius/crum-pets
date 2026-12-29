@@ -81,9 +81,19 @@ export function ensureTownTextures(scene: Phaser.Scene): void {
       ...shop.awning,
     } as Palette);
   }
-  // street furniture wears the base palette; the recolour language lives in
-  // the shop fronts above
-  for (const key of ['town_pavement', 'town_lamp', 'town_planter', 'town_bench', 'town_board']) {
+  // street furniture and the world-map art wear the base palette; the
+  // recolour language lives in the shop fronts above
+  for (const key of [
+    'town_pavement',
+    'town_lamp',
+    'town_planter',
+    'town_bench',
+    'town_board',
+    'town_road',
+    'town_stop',
+    'map_home',
+    'map_park',
+  ]) {
     addSprite(scene, key, SPRITES[key], PALETTE);
   }
   ready = true;

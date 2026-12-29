@@ -8,6 +8,7 @@ import { DecorateScene } from './scenes/DecorateScene';
 import { BathroomScene } from './scenes/BathroomScene';
 import { FitScene } from './scenes/FitScene';
 import { HighStreetScene } from './scenes/HighStreetScene';
+import { WorldMapScene } from './scenes/WorldMapScene';
 import { setFavicon } from './game/favicon';
 import { sfx } from './game/audio';
 import { fitCamera } from './game/ui';
@@ -28,14 +29,28 @@ const config: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   // The game boots into Adoption (or straight Home if a save exists).
-  // #fit opens the dev-only clothing fitting grid (scenes/FitScene.ts), and
-  // #street the v4 downtown high street shell (scenes/HighStreetScene.ts).
+  // #fit opens the dev-only clothing fitting grid (scenes/FitScene.ts),
+  // #street the v4 downtown high street (scenes/HighStreetScene.ts), and
+  // #map the v4 world map (scenes/WorldMapScene.ts). The travel routes carry
+  // the scenes each destination loads so travelling from a dev entrance works.
   scene:
     window.location.hash === '#fit'
       ? [FitScene]
       : window.location.hash === '#street'
-        ? [HighStreetScene]
-        : [AdoptionScene, HomeScene, ParkScene, TransitionScene, WardrobeScene, DecorateScene, BathroomScene],
+        ? [HighStreetScene, WorldMapScene, HomeScene, ParkScene, TransitionScene]
+        : window.location.hash === '#map'
+          ? [WorldMapScene, HomeScene, ParkScene, HighStreetScene, TransitionScene]
+          : [
+              AdoptionScene,
+              HomeScene,
+              ParkScene,
+              TransitionScene,
+              WardrobeScene,
+              DecorateScene,
+              BathroomScene,
+              HighStreetScene,
+              WorldMapScene,
+            ],
 };
 
 // Exposed for debugging / dev tools (harmless in production).

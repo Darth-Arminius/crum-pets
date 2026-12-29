@@ -832,7 +832,9 @@ export class ParkScene extends Phaser.Scene {
     this.save.dirt = Math.max(this.save.dirt, DIRT_AFTER_PARK);
     writeSave(this.save);
     sfx.click();
-    this.scene.start('Transition', { to: 'Home' });
+    // the signpost now opens the world map rather than walking straight home:
+    // the player picks where to go next
+    this.scene.start('World', { from: 'Park' });
   }
 
   /* --------------------- the park leg of the intro tour --------------------- */

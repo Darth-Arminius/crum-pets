@@ -5,7 +5,6 @@ import {
   ensureAllTextures,
   ensurePetTexture,
   fitCamera,
-  makeButton,
   PetController,
   uiText,
 } from '../game/ui';
@@ -24,8 +23,8 @@ import {
  * Pupcakes, the bakery cafe at the end of the row. This is the shell: the
  * street renders, the dog strolls, the shops are clickable, and the v4
  * mechanics (shop interiors, the Pupcakes tycoon minigame) land on top of
- * it. Reached in dev via the #street hash; the real door gets wired into
- * Home once the scene has somewhere to go.
+ * it. The bus stop at the seam between the shops opens the world map, and the
+ * scene is reached in dev via the #street hash.
  */
 export class HighStreetScene extends Phaser.Scene {
   /** The baseline the shop fronts stand on; the pavement runs below it. */
@@ -37,6 +36,8 @@ export class HighStreetScene extends Phaser.Scene {
   private pet!: PetController;
   private save: SaveData | null = null;
   private toastObj: Phaser.GameObjects.Text | null = null;
+  /** Guards the trot-to-the-bus-stop before the map opens. */
+  private busy = false;
 
   constructor() {
     super('Street');
@@ -106,6 +107,17 @@ export class HighStreetScene extends Phaser.Scene {
       this.add.image(fx, fy, tex).setOrigin(0.5, 1).setScale(2).setDepth(3);
     }
 
+    // --- the bus stop: the high street's way out to the wider world ---
+    // a little paw-print sign at the seam between the collar and hat shops;
+    // clicking it (after a trot over) opens the world map
+    this.add
+      .image(240, 280, 'town_stop')
+      .setOrigin(0.5, 1)
+      .setScale(2)
+      .setDepth(3)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => void this.goBusStop());
+
     // --- the dog ---
     this.pet = new PetController(
       this,
@@ -134,17 +146,20 @@ export class HighStreetScene extends Phaser.Scene {
       );
     });
 
-    // --- back home ---
-    // the #street route is a dev entrance, so "Home" clears the hash and
-    // reloads into the full game; when v4 wires a real door into Home this
-    // becomes a scene transition like the park's signpost
-    makeButton(this, 45, 296, 70, 30, { texture: 'icon_house', scale: 1 }, 'Home', () => {
-      sfx.click();
-      window.location.hash = '';
-      window.location.reload();
-    });
-
     fitCamera(this);
+  }
+
+  /**
+   * The bus stop is the high street's world-map door: Crumpet trots over to
+   * the sign, then the map opens so the player can pick where to next. The
+   * #street route is a dev entrance, so this copes with arriving from anywhere.
+   */
+  private async goBusStop(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    sfx.click();
+    await this.pet.walkTo(240, 290, 900);
+    this.scene.start('World', { from: 'Street' });
   }
 
   /**

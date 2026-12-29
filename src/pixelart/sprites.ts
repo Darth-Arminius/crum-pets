@@ -74,6 +74,7 @@ export const PALETTE: Palette = {
   Q: '#8a4150', // rose shade (fern pot, t-shirt icon)
   M: '#c1841c', // deep gold (moon and sparkle icon shading)
   e: '#6b4226', // dark brown (icon shading: tree trunk, fly body)
+  I: '#a5d873', // meadow - lighter mown green (world map park field)
 };
 
 /**
@@ -2491,6 +2492,141 @@ const TOWN_BOARD: SpriteGrid = [
   '..j........j..',
 ];
 
+/**
+ * World map home, 34x29: a cosy little house with a red roof, a capped brick
+ * chimney, a sun-lit left slope and shaded right, peach walls with a shaded
+ * right edge, two glazed windows with a white sheen, a red door with a white
+ * knob, a cream step, and a contact shadow so it sits on the grass.
+ */
+const MAP_HOME: SpriteGrid = [
+  '......................FFFFFF......',
+  '.......................FFFx.......',
+  '.......................FFFx.......',
+  '................ZZ.....FFFx.......',
+  '...............XXZZ....FFFx.......',
+  '.............XXFFFFZZ..FFFx.......',
+  '............XXFFFFFFZZ.FFFx.......',
+  '...........XXFFFFFFFFZZFFFx.......',
+  '.........XXFFFFFFFFFFFFZZFx.......',
+  '........XXFFFFFFFFFFFFFFZZx.......',
+  '.......XXFFFFFFFFFFFFFFFFZZ.......',
+  '.....XXFFFFFFFFFFFFFFFFFFFFZZ.....',
+  '....XXFFFFFFFFFFFFFFFFFFFFFFZZ....',
+  '.....dddddddddddddddddddddddd.....',
+  '.....wwwwwwwwwwwwwwwwwwwwwwdd.....',
+  '.....wwwwwwwwwwwwwwwwwwwwwwdd.....',
+  '.....wwwwwwwwoooooooowwwwwwdd.....',
+  '.....wwoooowwoFFFFFxowwoooodd.....',
+  '.....wwoWkowwoFFFFFxowwoWkodd.....',
+  '.....wwokkowwoFFFFFxowwokkodd.....',
+  '.....wwokkowwoFFFFFxowwokkodd.....',
+  '.....wwoooowwoFFFFFxowwoooodd.....',
+  '.....wwwwwwwwoFFFFWxowwwwwwdd.....',
+  '.....wwwwwwwwoFFFFFxowwwwwwdd.....',
+  '.....wwwwwwwwoFFFFFxowwwwwwdd.....',
+  '.....wwwwwwwwoFFFFFxowwwwwwdd.....',
+  '.....wwwwwwwwoFFFFFxowwwwwwdd.....',
+  '.....wwwwwwwwoFFFFFxowwwwwwdd.....',
+  '....jjjjjjjjjzzzzzzzzjjjjjjjjj....',
+];
+
+/**
+ * World map park, 40x26: a rounded meadow in lighter mown green with a deep
+ * green rim, scattered tufts, grit and two little daisies, and a round
+ * canopied tree with a sun-lit rim, a deep shade hugging the lower right
+ * and a flared trunk standing in the middle of it.
+ */
+const MAP_PARK: SpriteGrid = [
+  '................vvvvvvvv................',
+  '..............vgvvvvvvvvvv..............',
+  '.............vgvgvvvvvvvvvv.............',
+  '............vgvvvvvvvvvvvvvv............',
+  '............vvvvvvvvvvvvvvvv............',
+  '............vvvvvvvvvvvvvvVV............',
+  '.............vvvvvvvvvvvVVV.............',
+  '..............vvvvvvvvVVVV..............',
+  '................vvvVVVVV................',
+  '................VVVVVV..................',
+  '..................ttte..................',
+  '..................ttte..................',
+  '..................ttte..................',
+  '..................ttte..................',
+  '........GGGGGGGGGGttteGGGGGGGGGG........',
+  '.....GIIIIIIIIIIIttttteIIIIIIIIIIIG.....',
+  '....GIIIIIIIIIIIIttttteIIIIIIIIIIIIG....',
+  '..GIIIIIIIIIvVIIIIIIIIIIIIIIIIIIIIIIIG..',
+  '..GIIIIIIIIIIIIIIGIIIIIIIIIIIIIIIvVIGG..',
+  '..GIIIIIvvPIIIIIIIIIIIIIIIIIIIIGIIIIGG..',
+  '..GIIIIIIPYPIIIIIIIIIIIIIGIIIIPIIIIIGG..',
+  '..GIIIGIIIGIIIIIIIIIIIIIIIIIvPYPIIIIGG..',
+  '..GIIIIIIIIIIIIvVIIIIIIIIIIIIIGIIIIIGG..',
+  '....GIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGG....',
+  '......GGGGGGGGGGGGGGGGGGGGGGGGGGGG......',
+  '........................................',
+];
+
+/**
+ * Road tile 16x16 for the world map: the worn tan base with pale sheen
+ * specks and deeper shade grit, bounded top and bottom by a kerb row so a
+ * strip of it reads as a little country road.
+ */
+const TOWN_ROAD: SpriteGrid = [
+  'nnnjnnnnnnnnjnnn',
+  'pppppppppppppppp',
+  'pphppppnnpppphpn',
+  'ppppnnppppppnnpp',
+  'pppppppppphppppp',
+  'ppnppppjppppppnp',
+  'pppppppppppppppp',
+  'ppphppnnppppjppp',
+  'pppppppppppppppp',
+  'pphppppnnpppphpn',
+  'ppppnnppppppnnpp',
+  'pppppppppphppppp',
+  'ppnppppjppppppnp',
+  'ppphppnnppppjppp',
+  'pppppppppppppppp',
+  'nnnnjnnnnnnnjnnn',
+];
+
+/**
+ * Bus stop sign 16x30, the high street's way out to the wider world: a
+ * rounded white board with a shaded underside carrying a rose paw print, on
+ * a two-tone wooden post with a foot and a ground shadow.
+ */
+const TOWN_STOP: SpriteGrid = [
+  '...WWWWWWWWWW...',
+  '..WWWWWWWWWWWW..',
+  '.WWWWWWWWWWWWWd.',
+  '.WWWWrWrWrWWWWd.',
+  '.WWWWrWrWrWWWWd.',
+  '.WWWWWrrrWWWWWd.',
+  '.WWWWWrrrWWWWWd.',
+  '.WWWWWWWWWWWWWd.',
+  '..WWWWWWWWWWWW..',
+  '...dddddddddd...',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.......oj.......',
+  '.....jjjjjj.....',
+  '....eeeeeeee....',
+];
+
 export const SPRITES: Record<string, SpriteGrid> = {
   dach_idle: DACH_IDLE,
   cockapoo_idle: COCKAPOO_IDLE,
@@ -2580,4 +2716,8 @@ export const SPRITES: Record<string, SpriteGrid> = {
   town_planter: TOWN_PLANTER,
   town_bench: TOWN_BENCH,
   town_board: TOWN_BOARD,
+  map_home: MAP_HOME,
+  map_park: MAP_PARK,
+  town_road: TOWN_ROAD,
+  town_stop: TOWN_STOP,
 };

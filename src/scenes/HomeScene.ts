@@ -1505,7 +1505,8 @@ export class HomeScene extends Phaser.Scene {
 
   private goPark(): void {
     if (this.busy) return;
-    // intro step 9: the park leg begins in ParkScene
+    // intro step 9: the tour continues in ParkScene (the world map stands in
+    // for the direct walk until the tour is rebuilt for v4)
     if (this.tutStep === 8) {
       this.save.tutStep = 9;
       writeSave(this.save);
@@ -1514,7 +1515,9 @@ export class HomeScene extends Phaser.Scene {
     // the door clicks shut behind him as the walk begins; it stands as the
     // only feedback, no separate blip on top
     sfx.doorClose();
-    this.scene.start('Transition', { to: 'Park' });
+    // the door now opens the world map rather than walking straight to the
+    // park: the player picks where to go next
+    this.scene.start('World', { from: 'Home' });
   }
 
   private wait(ms: number): Promise<void> {
