@@ -31,7 +31,7 @@ const FLOOR_Y = 208;
 /** The door stands right of centre, the spot the facade gives it outside. */
 const DOOR_X = 300;
 /** The window sits left of the door, a little wall between the two. */
-const WINDOW_X = 226;
+const WINDOW_X = 150;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -98,12 +98,14 @@ export class ShopInteriorScene extends Phaser.Scene {
     // --- the facade, seen from inside ---
     // the big display window and the door are the facade's own pixels, so
     // stepping in is a continuation of the street, not a cut to another
-    // room. Both keep the facade's geometry: tops level at y=88, the door
-    // standing on the floor line.
+    // room. The room is the facade seen up close, so both are drawn a scale
+    // larger than the street: the window fills much of the wall and the
+    // door's tall transom reads as the street's, tops level at y=64, the
+    // door standing on the floor line.
     this.add
-      .image(WINDOW_X, 88, townWindowTexture(this.shop.id))
+      .image(WINDOW_X, 64, townWindowTexture(this.shop.id))
       .setOrigin(0.5, 0)
-      .setScale(2)
+      .setScale(3)
       .setDepth(2);
     // the door: the street left it open behind him, so it starts open and
     // only clicks shut once he has settled on his rug (see the arrival walk)
@@ -118,8 +120,8 @@ export class ShopInteriorScene extends Phaser.Scene {
     this.exitHint = this.add.image(DOOR_X, 52, 'icon_shops').setScale(2).setDepth(30).setVisible(false);
     this.doorImg.on('pointerover', () => this.exitHint.setVisible(true));
     this.doorImg.on('pointerout', () => this.exitHint.setVisible(false));
-    // the shop's name over the door, in its sign colour
-    uiText(this, DOOR_X, 80, this.shop.label, {
+    // the shop's name high on the wall above the door, in its sign colour
+    uiText(this, DOOR_X, 38, this.shop.label, {
       fontFamily: 'monospace',
       fontSize: '10px',
       fontStyle: 'bold',

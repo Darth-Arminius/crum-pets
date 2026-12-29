@@ -2545,9 +2545,10 @@ const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
 ];
 
 /**
- * The shop door from the inside, the big version 20x40: the street door's
+ * The shop door from the inside, the big version 20x48: the street door's
  * cream and wood language at the house door's width, so the dog fits
- * through it. A six-pixel transom strip on top, then the panelled body:
+ * through it. A tall transom of glass on top, as the street door wears,
+ * then the panelled body:
  * cream walls, wall-coloured insets that recolour with each shop, a
  * three-pixel glass band, and the brass knob on the left. The frame and
  * threshold match the street door.
@@ -2557,6 +2558,14 @@ const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
   'ookkkWkkkkkkkkkkkkoo',
   'ookkkkWkkkkkkkkkkkoo',
   'ookkkkkWkkkkkkkkkkoo',
+  'ookkkkkkkWkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'oooooooooooooooooooo',
   'oowwwwwwwwwwwwwwwwoo',
@@ -2596,7 +2605,7 @@ const TOWN_SHOP_DOOR_BIG: SpriteGrid = [
 ];
 
 /**
- * The big door from the inside, just ajar 20x40: the panel swings towards
+ * The big door from the inside, just ajar 20x48: the panel swings towards
  * its hinges on the right and the transom stays put. Through the gap, the
  * high street beyond: sky over pavement (g and G recoloured to the path in
  * town.ts). The knob rides the leaf's compressed edge, the same language
@@ -2607,6 +2616,14 @@ const TOWN_SHOP_DOOR_BIG_OPEN: SpriteGrid = [
   'ookkkWkkkkkkkkkkkkoo',
   'ookkkkWkkkkkkkkkkkoo',
   'ookkkkkWkkkkkkkkkkoo',
+  'ookkkkkkkWkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
+  'ookkkkkkkkkkkkkkkkoo',
   'ookkkkkkkkkkkkkkkkoo',
   'oooooooooooooooooooo',
   'ookkewwwwwwwwwwwwwoo',
