@@ -474,6 +474,12 @@ export async function giveTreat(
 /** How much slower the everyday stroll is compared with the brisk pace. */
 const STROLL_FACTOR = 1.5;
 
+/**
+ * How fast a spinning piece turns, in degrees per millisecond: one whole
+ * revolution every 1.8 seconds, a steady clownish pace.
+ */
+const SPIN_DEG_PER_MS = 0.2;
+
 export interface PetRigOpts {
   /** Animated Ultimate-pack rig: sprite + motions instead of one static grid. */
   animated?: boolean;
@@ -756,12 +762,21 @@ export class PetController {
         flip: this.img.flipX,
       });
       img
-        .setPosition(p.x, p.y)
         .setScale(p.scaleX, p.scaleY)
         .setVisible(p.visible)
-        .setFlipX(this.img.flipX)
-        .setAngle(this.img.angle)
-        .setDepth(this.img.depth + layer[slot]);
+        .setFlipX(this.img.flipX);
+      if (item.spins) {
+        // a clown piece (Georgie's polka bow tie): it pivots on its knot at
+        // the centre rather than hanging from its feet, and keeps turning at
+        // a steady clownish pace wherever the dog goes
+        img
+          .setOrigin(0.5, 0.5)
+          .setPosition(p.x, p.y - img.displayHeight / 2)
+          .setAngle((this.scene.time.now * SPIN_DEG_PER_MS) % 360);
+      } else {
+        img.setOrigin(0.5, 1).setPosition(p.x, p.y).setAngle(this.img.angle);
+      }
+      img.setDepth(this.img.depth + layer[slot]);
     }
   }
 

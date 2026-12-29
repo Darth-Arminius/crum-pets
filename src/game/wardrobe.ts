@@ -42,6 +42,12 @@ export interface WardrobeItem {
   packSize?: number;
   /** Grid to draw from for the pack variant (default: this item's `_pk` grid). */
   packBase?: string;
+  /**
+   * True for pieces that spin about their own centre wherever they are worn
+   * (Georgie's clown polka bow tie): the overlay hangs from its knot instead
+   * of its feet and turns at a steady clownish pace.
+   */
+  spins?: boolean;
 }
 
 export const WARDROBE_ITEMS: WardrobeItem[] = [
@@ -212,8 +218,61 @@ export const WARDROBE_ITEMS: WardrobeItem[] = [
   },
 ];
 
+/**
+ * Shopkeeper pieces: the new lines the high street's shopkeepers wear in
+ * their own shops. They stay out of the bond ladder (the wardrobe's five per
+ * slot are untouched), but they ride the same catalogue machinery: item
+ * lookups, texture registration and placement all see them, so a piece can
+ * move from a shopkeeper's neck to the player's one day without a second
+ * system.
+ */
+export const SHOP_ITEMS: WardrobeItem[] = [
+  {
+    id: 'acc_top_hat',
+    slot: 'hat',
+    label: 'Top hat',
+    // not on the ladder: a shopkeeper's piece, worn unconditionally
+    level: 0,
+    anchor: [0, -20],
+    size: 1.25,
+    packAnchor: [-8.5, -20],
+    packSize: 0.8,
+  },
+  {
+    id: 'acc_jumper_rainbow',
+    slot: 'jumper',
+    label: 'Rainbow jumper',
+    level: 0,
+    anchor: [0, -4],
+    packAnchor: [5, -3],
+    packSize: 0.75,
+    // no front grid of its own: the fitted per-breed silhouettes carry the
+    // pattern (rainbow-cycled at register time), with the red barrel behind
+    // it for the sleep loaf and any breed without a fitted shape
+    packBase: 'acc_jumper_red_pk',
+    // the hem keeps a shade of its own so the rainbow never floats: a deep
+    // lavender, the ribbon's darkest note grounding the garment
+    palette: { x: '#7a5cb8' },
+  },
+  {
+    id: 'acc_bowtie_polka',
+    slot: 'collar',
+    label: 'Polka bow tie',
+    level: 0,
+    anchor: [0, -6],
+    // worn in the collar's spot on the throat, same anchor and scale
+    packAnchor: [-8.3, -8.1],
+    packSize: 0.75,
+    // a clown piece: it spins about its knot wherever it is worn
+    spins: true,
+  },
+];
+
 export function itemById(id: string | null): WardrobeItem | undefined {
-  return id ? WARDROBE_ITEMS.find((i) => i.id === id) : undefined;
+  if (!id) return undefined;
+  return (
+    WARDROBE_ITEMS.find((i) => i.id === id) ?? SHOP_ITEMS.find((i) => i.id === id)
+  );
 }
 
 export function itemsForSlot(slot: Slot): WardrobeItem[] {
@@ -260,6 +319,33 @@ function crossGrid(grid: SpriteGrid): SpriteGrid {
       })
       .join(''),
   );
+}
+
+/**
+ * Pieces whose fitted silhouettes wear a full rainbow instead of a single
+ * body colour: every body and stripe row cycles through the six-note ribbon
+ * (red, orange, yellow, green, blue, purple), one row per note, while the
+ * hem keeps its shade so the garment stays grounded. The cycle runs over the
+ * rows it actually paints, so each breed's shape carries the whole ribbon
+ * from shoulder to hem.
+ */
+const FITTED_SHAPE_RAINBOW: readonly string[] = ['acc_jumper_rainbow'];
+
+/** The ribbon, in palette letters: red, orange, yellow, green, blue, purple. */
+const RAINBOW_CYCLE = ['c', 'Y', 'y', 'g', 'u', 'A'];
+
+function rainbowGrid(grid: SpriteGrid): SpriteGrid {
+  let note = 0;
+  return grid.map((row) => {
+    // the hem is pure shade (x) with no body or stripe letters: it stays put
+    const isHem = row.includes('x') && !row.includes('F') && !row.includes('W');
+    if (isHem) return row;
+    const ch = RAINBOW_CYCLE[note++ % RAINBOW_CYCLE.length];
+    return row
+      .split('')
+      .map((c) => (c === 'F' || c === 'W' ? ch : c))
+      .join('');
+  });
 }
 
 function remapGridChars(grid: SpriteGrid, map: Record<string, string>): SpriteGrid {
@@ -316,16 +402,22 @@ let texturesReady = false;
 /** Register every accessory + chest texture (idempotent, global). */
 export function ensureWardrobeTextures(scene: Phaser.Scene): void {
   if (texturesReady && scene.textures.exists('acc_santa')) return;
-  for (const item of WARDROBE_ITEMS) {
+  // the shopkeeper pieces ride the same registration as the bond ladder's
+  for (const item of [...WARDROBE_ITEMS, ...SHOP_ITEMS]) {
     const palette = { ...PALETTE, ...item.palette } as Palette;
     // the jumpers shed their front-facing grids with the v2 art, so a piece
     // only gets a front texture while its grid still exists
     const front = SPRITES[item.base ?? item.id];
     if (front) addSprite(scene, item.id, front, palette);
     // pack pieces get the dog's own near-black outline (see outlineGrid) so
-    // the clothes sit in the same art family as the side-on sprites
+    // the clothes sit in the same art family as the side-on sprites; the
+    // rainbow jumper's barrel wears the ribbon too, so the sleep loaf and
+    // any breed without a fitted shape match the fitted silhouettes
     const pkGrid = SPRITES[item.packBase ?? `${item.id}_pk`];
-    if (pkGrid) addSprite(scene, `${item.id}_pk`, outlineGrid(pkGrid), palette);
+    if (pkGrid) {
+      const grid = FITTED_SHAPE_RAINBOW.includes(item.id) ? rainbowGrid(pkGrid) : pkGrid;
+      addSprite(scene, `${item.id}_pk`, outlineGrid(grid), palette);
+    }
     // the fitted jumper redesign: one silhouette per breed, in the jumper's
     // own pattern language, outlined like the pack dogs. Pieces that speak a
     // different character set (the Christmas jumper) remap onto the shape.
@@ -334,6 +426,7 @@ export function ensureWardrobeTextures(scene: Phaser.Scene): void {
       for (const breed of Object.keys(JUMPER_SHAPES)) {
         let shape = remapGridChars(JUMPER_SHAPES[breed], remap);
         if (FITTED_SHAPE_CROSS.includes(item.id)) shape = crossGrid(shape);
+        if (FITTED_SHAPE_RAINBOW.includes(item.id)) shape = rainbowGrid(shape);
         addSprite(scene, `${item.id}_pk_${breed}`, outlineGrid(shape), palette);
       }
     }

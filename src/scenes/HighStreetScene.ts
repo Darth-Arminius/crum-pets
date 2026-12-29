@@ -57,6 +57,8 @@ export class HighStreetScene extends Phaser.Scene {
   private static readonly WALK_MAX_Y = 304;
 
   private pet!: PetController;
+  /** Our dog's own name tag, overhead like the shopkeepers'. */
+  private petTag!: Phaser.GameObjects.Text;
   private save: SaveData | null = null;
   /** Guards the trot-to-the-bus-stop before the map opens. */
   private busy = false;
@@ -191,6 +193,17 @@ export class HighStreetScene extends Phaser.Scene {
       { animated: usePack, breed },
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
+    // his tag rides overhead too, the same style the shops' keepers wear in
+    // the interiors, so the street and the shops read as one world
+    this.petTag = uiText(this, 0, 0, this.save?.name ?? 'Crumpet', {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#ffffff',
+      stroke: '#4a3428',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5, 1)
+      .setDepth(28);
     this.busy = true;
     if (fromShop) {
       this.doorOverlays.get(fromShop.id)?.setVisible(true);
@@ -262,5 +275,10 @@ export class HighStreetScene extends Phaser.Scene {
 
   update(time: number): void {
     this.pet.update(time);
+    // his tag follows him along the pavement, wherever the trot takes him
+    this.petTag.setPosition(
+      this.pet.img.x,
+      this.pet.img.y - this.pet.img.originY * this.pet.img.displayHeight - 3,
+    );
   }
 }

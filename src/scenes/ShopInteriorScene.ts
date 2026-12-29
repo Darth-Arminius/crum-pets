@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
+import { shopkeeperFor } from '../game/shopkeepers';
 import { growthScale, loadSave, type SaveData } from '../game/state';
 import {
   ensureAllTextures,
@@ -24,6 +25,7 @@ import {
   dogPackEnabled,
   dogScale,
   ensureDogAnims,
+  preloadDogPack,
 } from '../v3/dogpack';
 
 /** Where the wall meets the boards: the same floor line the house uses. */
@@ -49,6 +51,20 @@ const DOG_Y = 272;
 /** The threshold: where the dog stands when the door is used. */
 const THRESHOLD_X = DOOR_X;
 const THRESHOLD_Y = 232;
+/**
+ * The shopkeeper's spot: the far side of the counter, keeping watch over
+ * their half of the room. The pack art faces left already, so they stand
+ * here looking straight across at the player's side.
+ */
+const KEEPER_X = 358;
+const KEEPER_Y = 266;
+/**
+ * Shopkeepers are drawn a little smaller than full adult scale: at growth 1
+ * a collie stands ~103px tall in a 320px room and reads as a giant beside
+ * the player's dog, so the whole roster is scaled down to a friendlier,
+ * behind-the-counter size while keeping each breed's own proportions.
+ */
+const KEEPER_SCALE = 0.7;
 
 /**
  * One skeleton shop interior, shared by all four storefronts for now. Each
@@ -65,6 +81,11 @@ const THRESHOLD_Y = 232;
  */
 export class ShopInteriorScene extends Phaser.Scene {
   private pet!: PetController;
+  /** Our dog's own name tag, overhead like the shopkeeper's. */
+  private petTag!: Phaser.GameObjects.Text;
+  /** The shopkeeper (when the shop has one) and their overhead tag. */
+  private keeper: PetController | null = null;
+  private keeperTag: Phaser.GameObjects.Text | null = null;
   private shop!: TownShop;
   private save: SaveData | null = null;
   private shopId: string | null = null;
@@ -81,6 +102,16 @@ export class ShopInteriorScene extends Phaser.Scene {
     this.shopId = data?.shop ?? null;
     // the #street route is a dev entrance, so this copes with no save
     this.save = loadSave()?.save ?? null;
+  }
+
+  preload(): void {
+    // the shopkeeper is a pack breed of their own, and the #street route can
+    // land here directly, so the scene loads the rigs it needs itself
+    const loaded = loadSave();
+    const dogs = [loaded ? dogForSave(loaded.save.coat, loaded.save.dog) : 'dachshund-1'];
+    const keeper = shopkeeperFor(this.shopId ?? '');
+    if (keeper) dogs.push(keeper.dog);
+    preloadDogPack(this, [...new Set(dogs)]);
   }
 
   create(): void {
@@ -190,7 +221,79 @@ export class ShopInteriorScene extends Phaser.Scene {
         sfx.doorClose();
       });
 
+    // --- the shopkeeper ---
+    // one named dog per shop (Pupcakes runs itself), standing watch on the
+    // far side of the counter. The pack art faces left already, so Holly,
+    // Georgie and Sir Reginald Deagle look straight across at the dog's
+    // side of the room.
+    const sk = shopkeeperFor(this.shop.id);
+    if (sk && usePack) {
+      ensureDogAnims(this, [sk.dog]);
+      this.keeper = new PetController(
+        this,
+        KEEPER_X,
+        KEEPER_Y,
+        dogIdleKey(sk.dog),
+        dogScale(sk.dog, 1) * KEEPER_SCALE,
+        { animated: true, breed: sk.dog },
+      );
+      this.keeper.setOutfit({ hat: null, jumper: null, collar: null, ...sk.outfit });
+      this.keeperTag = uiText(this, KEEPER_X, KEEPER_Y, sk.name, {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#ffffff',
+        stroke: '#4a3428',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5, 1)
+        .setDepth(28);
+      if (sk.tick) this.scheduleTick(sk.tick);
+    }
+
+    // our dog's own tag, the same style the park's locals wear: it would
+    // read oddly if the shopkeeper had a name overhead and he alone didn't
+    this.petTag = uiText(this, THRESHOLD_X, THRESHOLD_Y, this.save?.name ?? 'Crumpet', {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#ffffff',
+      stroke: '#4a3428',
+      strokeThickness: 2,
+    })
+      .setOrigin(0.5, 1)
+      .setDepth(28);
+
     fitCamera(this);
+  }
+
+  /**
+   * The shopkeeper's personality tick, on a randomised loop while the scene
+   * lives: Holly shakes with joy now and then, Georgie hops at each new
+   * idea, and a keeper without a tick (Sir Reginald) simply stands regal.
+   */
+  private scheduleTick(tick: 'wag' | 'hop'): void {
+    const wait = 3400 + Math.random() * 4000;
+    this.time.delayedCall(wait, () => {
+      const keeper = this.keeper;
+      if (!keeper) return;
+      if (tick === 'wag') {
+        keeper.setMotion('wag');
+        this.time.delayedCall(1500, () => this.keeper?.setMotion('idle'));
+      } else {
+        // a little idea hop: up on tiny legs and straight back down again
+        const hop = { t: 0 };
+        this.tweens.add({
+          targets: hop,
+          t: 1,
+          duration: 130,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Sine.easeInOut',
+          onUpdate: () => keeper.setBase(KEEPER_X, KEEPER_Y - Math.sin(hop.t * Math.PI) * 7),
+          onComplete: () => keeper.setBase(KEEPER_X, KEEPER_Y),
+        });
+      }
+      this.scheduleTick(tick);
+    });
   }
 
   /**
@@ -209,5 +312,17 @@ export class ShopInteriorScene extends Phaser.Scene {
 
   update(time: number): void {
     this.pet.update(time);
+    this.keeper?.update(time);
+    // both name tags ride just above their heads, wherever they are
+    this.petTag.setPosition(
+      this.pet.img.x,
+      this.pet.img.y - this.pet.img.originY * this.pet.img.displayHeight - 3,
+    );
+    if (this.keeper && this.keeperTag) {
+      this.keeperTag.setPosition(
+        this.keeper.img.x,
+        this.keeper.img.y - this.keeper.img.originY * this.keeper.img.displayHeight - 3,
+      );
+    }
   }
 }

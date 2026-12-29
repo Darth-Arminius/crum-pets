@@ -991,6 +991,18 @@ const ACC_SUNHAT: SpriteGrid = [
   'hhhhhhhhhh',
 ];
 
+/** Black top hat: tall crown, gold band, wide flat brim. 12x8 */
+const ACC_TOP_HAT: SpriteGrid = [
+  '..OOOOOOOO..',
+  '..OOOOOOOO..',
+  '..OOOOOOOO..',
+  '..OOOOOOOO..',
+  '..OOOOOOOO..',
+  '..OOOOOOOO..',
+  '.YYYYYYYYYY.',
+  'OOOOOOOOOOOO',
+];
+
 /** Red collar with a golden tag. 12x3 */
 const ACC_COLLAR_RED: SpriteGrid = [
   'FFFFFFFFFFFF',
@@ -1012,6 +1024,15 @@ const ACC_BOWTIE: SpriteGrid = [
   'PPPPmmPPPP',
   'PPP....PPP',
   'PP......PP',
+];
+
+/** Red bow tie scattered with white polka dots and a cream knot. 10x5 */
+const ACC_BOWTIE_POLKA: SpriteGrid = [
+  'FF......FF',
+  'FWF....FWF',
+  'FFWFmmFWFF',
+  'FWF....FWF',
+  'FF......FF',
 ];
 
 /* ----------------- pack-style (side-on) wardrobe shapes ------------------ */
@@ -1461,6 +1482,20 @@ export const ACC_SUNHAT_PK: SpriteGrid = [
   '.yyyxxyyy.',
   '.FFFFFFFF.',
   'hhhhhhhhhh',
+];
+
+/** Side-on top hat: the same tall silhouette, with a faint sheen down the
+ *  lit left edge of the crown (a black hat's only highlight) and the gold
+ *  band and brim unchanged. 12x8 */
+export const ACC_TOP_HAT_PK: SpriteGrid = [
+  '..ONOOOOOO..',
+  '..ONOOOOOO..',
+  '..ONOOOOOO..',
+  '..ONOOOOOO..',
+  '..ONOOOOOO..',
+  '..ONOOOOOO..',
+  '.YYYYYYYYYY.',
+  'OOOOOOOOOOOO',
 ];
 
 /** Chest of drawers 15x18: three knobs, opens the wardrobe. */
@@ -3188,6 +3223,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   dach_sleep: DACH_SLEEP,
   acc_santa: ACC_SANTA,
   acc_sunhat: ACC_SUNHAT,
+  acc_top_hat: ACC_TOP_HAT,
   acc_beanie: ACC_BEANIE,
   acc_party: ACC_PARTY,
   acc_crown: ACC_CROWN,
@@ -3195,6 +3231,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_collar_red: ACC_COLLAR_RED,
   acc_collar_blue: ACC_COLLAR_BLUE,
   acc_bowtie: ACC_BOWTIE,
+  acc_bowtie_polka: ACC_BOWTIE_POLKA,
   acc_jumper_red_pk: ACC_JUMPER_RED_PK,
   acc_jumper_xmas_pk: ACC_JUMPER_XMAS_PK,
   acc_collar_red_pk: ACC_COLLAR_RED_PK,
@@ -3204,6 +3241,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   acc_party_pk: ACC_PARTY_PK,
   acc_crown_pk: ACC_CROWN_PK,
   acc_sunhat_pk: ACC_SUNHAT_PK,
+  acc_top_hat_pk: ACC_TOP_HAT_PK,
   chest: CHEST,
   chest_open: CHEST_OPEN,
   icon_feed: ICON_FEED,
