@@ -34,7 +34,7 @@ const DOG_Y = 272;
  * The dog reads a little too big against the shop fronts at full scale, so
  * the street draws him smaller than the other scenes do.
  */
-const DOG_SCALE_FACTOR = 0.75;
+const DOG_SCALE_FACTOR = 0.5;
 
 /**
  * The downtown high street (v4): a row of shop fronts where the player buys
