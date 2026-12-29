@@ -2357,6 +2357,225 @@ const TOWN_AWNING: SpriteGrid = [
 ];
 
 /**
+ * The shop's display window, 36x44: the facade's own big window lifted off
+ * the wall for the interior scene, so stepping inside the shop shows the
+ * same glass it shows the street. Two panes of sky-blue glass divided by a
+ * wood mullion, a diagonal shine on each, and the sill flaring out beneath.
+ * The outer columns are transparent, so the recoloured wall shows through.
+ */
+const TOWN_WINDOW: SpriteGrid = [
+  '.oooooooooooooooooooooooooooooooooo.',
+  '.oooooooooooooooooooooooooooooooooo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkWkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkWkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkWkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkWkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkWkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkWkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.ookkkkkkkkkkkkkkjjkkkkkkkkkkkkkkoo.',
+  '.oooooooooooooooooooooooooooooooooo.',
+  'oooooooooooooooooooooooooooooooooooo',
+  'jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj',
+];
+
+/**
+ * The shop's front door, 15x56: the facade's own door lifted off the wall
+ * for the interior scene. A tall top of sky glass with a diagonal shine,
+ * a crossbar, a cream inset band, the panelled body with its brass knob on
+ * the left, a second glass band, and the frame in the facade o tone. The
+ * wall-coloured insets recolour with each shop, exactly as the facade does.
+ */
+const TOWN_SHOP_DOOR: SpriteGrid = [
+  'ooooooooooooooo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkWkkkkkkkoo',
+  'ookkkkWkkkkkkoo',
+  'ookkkkkWkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ooooooooooooooo',
+  'oowwwwwwwwwwwoo',
+  'oowwwwwwwwwwwoo',
+  'oowwwwwwwwwwwoo',
+  'oommdddddddmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oomydwwwwwdmmoo',
+  'oomMdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'ookkkkkkkkkkkoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdwwwwwdmmoo',
+  'oommdddddddmmoo',
+  'oowwwwwwwwwwwoo',
+  'oowwwwwwwwwwwoo',
+  'oowwwwwwwwwwwoo',
+  'ooooooooooooooo',
+  'ooooooooooooooo',
+];
+
+/**
+ * The same door, just ajar 15x56: the panel swings towards its hinges on
+ * the right, so it compresses and a dark edge (the door's own thickness)
+ * opens up on the knob side. Through the gap, a two-pixel sliver of the
+ * outside: sky over grass, with one cloud speck. Same frame, same
+ * threshold, the same language as the home door.
+ */
+const TOWN_SHOP_DOOR_OPEN: SpriteGrid = [
+  'ooooooooooooooo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkeWkkkkkkkoo',
+  'ookkekWkkkkkkoo',
+  'ookkekkWkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookWekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkekkkkkkkkoo',
+  'ookkeoooooooooo',
+  'ookkewwwwwwwwoo',
+  'ookkewwwwwwwwoo',
+  'ookkewwwwwwwwoo',
+  'ookkeddddddmmoo',
+  'ookkewwwwwdmmoo',
+  'ookkewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggeywwwwdmmoo',
+  'ooggeMwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggekkkkkkkkoo',
+  'ooggekkkkkkkkoo',
+  'ooggekkkkkkkkoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggewwwwwdmmoo',
+  'ooggeddddddmmoo',
+  'ooggewwwwwwwwoo',
+  'ooggewwwwwwwwoo',
+  'oogGewwwwwwwwoo',
+  'ooooooooooooooo',
+  'ooooooooooooooo',
+];
+
+/**
+ * The shop's counter, 40x22: a warm wooden counter for the high-street
+ * shops, drawn in the same furniture language as the chest. A cream slab
+ * top with a sun-lit glint on the left and a shade creeping in from the
+ * right, three panelled sections in the floor oak tones (lit edge, body,
+ * deep shade), and two little feet. It waits on the right of the room for
+ * shop stock, which the later v4 passes will pile onto it.
+ */
+const SHOP_COUNTER: SpriteGrid = [
+  'oooooooooooooooooooooooooooooooooooooooo',
+  'oWmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmo',
+  'ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmzo',
+  'ozzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ohLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLjo',
+  'ojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjo',
+  '.jj..................................jj.',
+  '.jj..................................jj.',
+];
+
+/**
  * Pavement slab tile, 16x16, for the high street: warm stone slabs in running
  * bond with grout lines, worn specks and the odd pale sheen, so the street
  * reads trodden and lived-in like the park path.
@@ -2813,6 +3032,10 @@ export const SPRITES: Record<string, SpriteGrid> = {
   fern: FERN,
   town_shop: TOWN_SHOP,
   town_awning: TOWN_AWNING,
+  town_window: TOWN_WINDOW,
+  town_shop_door: TOWN_SHOP_DOOR,
+  town_shop_door_open: TOWN_SHOP_DOOR_OPEN,
+  town_counter: SHOP_COUNTER,
   town_pavement: TOWN_PAVEMENT,
   town_lamp: TOWN_LAMP,
   town_planter: TOWN_PLANTER,

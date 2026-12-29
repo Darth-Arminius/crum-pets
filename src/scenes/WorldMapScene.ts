@@ -287,6 +287,9 @@ export class WorldMapScene extends Phaser.Scene {
   private arrive(dest: Place): void {
     if (dest === 'Home') this.scene.start('Home', { fromDoor: true });
     else if (dest === 'Park') this.scene.start('Park');
-    else this.scene.start('Street');
+    // an explicit empty object: Phaser keeps the last start data when a
+    // start passes none, so this clears any stale arrival flag Street would
+    // otherwise replay (e.g. a fromShop from a shop exit)
+    else this.scene.start('Street', {});
   }
 }

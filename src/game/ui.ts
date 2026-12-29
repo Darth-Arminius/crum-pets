@@ -175,6 +175,7 @@ const OUTLINED_FURNITURE = new Set([
   'chest',
   'chest_open',
   'fern',
+  'town_counter',
 ]);
 
 /** Register every base sprite texture (idempotent, global texture manager). */

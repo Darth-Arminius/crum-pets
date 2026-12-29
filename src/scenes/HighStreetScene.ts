@@ -8,7 +8,14 @@ import {
   PetController,
   uiText,
 } from '../game/ui';
-import { ensureTownTextures, TOWN_SHOPS, townAwningTexture, townShopTexture } from '../game/town';
+import {
+  ensureTownTextures,
+  TOWN_SHOPS,
+  townAwningTexture,
+  townDoorOpenTexture,
+  townShopTexture,
+  type TownShop,
+} from '../game/town';
 import {
   dogForSave,
   dogIdleKey,
@@ -27,12 +34,15 @@ const DOG_Y = 272;
 /**
  * The downtown high street (v4): a row of shop fronts where the player buys
  * clothes and accessories for the dog instead of using the wardrobe, plus
- * Pupcakes, the bakery cafe at the end of the row. This is the shell: the
- * street renders, the dog strolls, the shops are clickable, and the v4
- * mechanics (shop interiors, the Pupcakes tycoon minigame) land on top of
- * it. The bus stop at the far left opens the world map: the dog appears by
- * it on loading, trots to the middle of the street, and heads back to the
- * sign when leaving. The scene is reached in dev via the #street hash.
+ * Pupcakes, the bakery cafe at the end of the row. Every shop is enterable:
+ * a click creaks its door open, the dog trots to the threshold, and the
+ * shop interior (scenes/ShopInteriorScene.ts) takes over. The Pupcakes
+ * tycoon minigame lands on top of this shell in a later v4 pass. The bus
+ * stop at the far left opens the world map: the dog appears by it on
+ * loading, trots to the middle of the street, and heads back to the sign
+ * when leaving. Arriving from a shop, he steps out of that shop's door,
+ * which still stands open behind him, and clicks it shut once settled. The
+ * scene is reached in dev via the #street hash.
  */
 export class HighStreetScene extends Phaser.Scene {
   /** The baseline the shop fronts stand on; the pavement runs below it. */
@@ -43,7 +53,6 @@ export class HighStreetScene extends Phaser.Scene {
 
   private pet!: PetController;
   private save: SaveData | null = null;
-  private toastObj: Phaser.GameObjects.Text | null = null;
   /** Guards the trot-to-the-bus-stop before the map opens. */
   private busy = false;
   /**
@@ -52,20 +61,30 @@ export class HighStreetScene extends Phaser.Scene {
    * guarded, ready to switch back on in a later pass.
    */
   private tapWalk = false;
+  /** The shop the dog steps out of on arrival (set by scene start data). */
+  private fromShop: string | null = null;
+  /** The open-door overlay over each facade door, hidden until used. */
+  private doorOverlays = new Map<string, Phaser.GameObjects.Image>();
 
   constructor() {
     super('Street');
+  }
+
+  init(data?: { fromShop?: string }): void {
+    // Phaser keeps the last start data when a start passes none, so this
+    // defaults cleanly: no fromShop means the usual bus-stop arrival
+    this.fromShop = data?.fromShop ?? null;
   }
 
   create(): void {
     // the #street route is a dev entrance, so it copes with no save: the
     // street renders with a default dachshund and an empty outfit
     this.save = loadSave()?.save ?? null;
-    this.toastObj = null;
     // Phaser reuses the scene instance across scene.start, so the field
     // initialisers only run once: the trot guard has to be cleared on every
     // entry, or the bus stop stays dead on a second visit
     this.busy = false;
+    this.doorOverlays.clear();
 
     sfx.startMusic('park');
 
@@ -97,7 +116,16 @@ export class HighStreetScene extends Phaser.Scene {
         .setScale(2)
         .setDepth(2)
         .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => void this.visitShop(shop.x));
+        .on('pointerdown', () => void this.visitShop(shop));
+      // the open-door overlay, laid over the facade's baked door whenever
+      // the dog steps into (or out of) the shop; hidden the rest of the time
+      this.doorOverlays.set(
+        shop.id,
+        this.add.image(shop.x + 39, 144, townDoorOpenTexture(shop.id))
+          .setScale(2)
+          .setDepth(2.5)
+          .setVisible(false),
+      );
       // the awning hangs from the facade's sign band (rows 16-30 at scale 2)
       this.add.image(shop.x, 76, townAwningTexture(shop.id)).setOrigin(0.5, 0).setScale(2).setDepth(3);
       uiText(this, shop.x, 61, shop.label, {
@@ -141,11 +169,16 @@ export class HighStreetScene extends Phaser.Scene {
 
     // --- the dog ---
     // he appears by the bus stop, the same place he waits on when leaving,
-    // then trots to the middle of the street where he defaults to
+    // then trots to the middle of the street where he defaults to. Arriving
+    // from a shop instead, he steps out of that shop's door, which still
+    // stands open behind him, and the door clicks shut once he has settled.
+    const fromShop = this.fromShop
+      ? TOWN_SHOPS.find((s) => s.id === this.fromShop)
+      : undefined;
     this.pet = new PetController(
       this,
-      STOP_X + 34,
-      292,
+      fromShop ? fromShop.x + 39 : STOP_X + 34,
+      fromShop ? 240 : 292,
       petTex,
       usePack
         ? dogScale(breed, this.save ? growthScale(this.save) : 1)
@@ -154,11 +187,23 @@ export class HighStreetScene extends Phaser.Scene {
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
     this.busy = true;
-    void this.pet
-      .walkTo(DOG_X, DOG_Y, 1600)
-      .then(() => {
-        this.busy = false;
-      });
+    if (fromShop) {
+      this.doorOverlays.get(fromShop.id)?.setVisible(true);
+      void this.pet
+        .walkTo(DOG_X, DOG_Y, 1200)
+        .then(() => {
+          this.busy = false;
+          // settled on the pavement: ease the shop door shut behind him
+          this.doorOverlays.get(fromShop.id)?.setVisible(false);
+          sfx.doorClose();
+        });
+    } else {
+      void this.pet
+        .walkTo(DOG_X, DOG_Y, 1600)
+        .then(() => {
+          this.busy = false;
+        });
+    }
 
     // --- tapping the pavement sends him strolling ---
     // switched off for now (see tapWalk): shop fronts and the bus stop are
@@ -195,47 +240,19 @@ export class HighStreetScene extends Phaser.Scene {
   }
 
   /**
-   * A shop visit, for now: a click and a trot to the door. The interiors
-   * (the jumper, collar and hat shops, and the Pupcakes cafe) land on top
-   * of this in the next v4 pass. The toast waits for his arrival so the
-   * trot reads as him going into the shop.
+   * A shop visit: the door creaks open over the facade, the dog trots to
+   * the threshold, and the interior takes over with the door still open
+   * behind him. The interiors land in scenes/ShopInteriorScene.ts; each
+   * shop launches its own instance so they can be styled apart later.
    */
-  private async visitShop(shopX: number): Promise<void> {
+  private async visitShop(shop: TownShop): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    sfx.click();
+    sfx.doorOpen();
+    this.doorOverlays.get(shop.id)?.setVisible(true);
     // the doors sit right of centre on the facade (the window takes the left)
-    await this.pet.walkTo(Phaser.Math.Clamp(shopX + 39, 24, 456), 240, 900);
-    this.busy = false;
-    this.showToast('Opening soon!');
-  }
-
-  /** A one-line toast over the pavement, replaced and faded on each visit. */
-  private showToast(msg: string): void {
-    this.toastObj?.destroy();
-    const t = uiText(this, 240, 188, msg, {
-      fontFamily: 'monospace',
-      fontSize: '10px',
-      fontStyle: 'bold',
-      color: '#5a4032',
-      backgroundColor: '#fff7ef',
-      padding: { x: 8, y: 4 },
-    })
-      .setOrigin(0.5)
-      .setDepth(50)
-      .setAlpha(0);
-    this.toastObj = t;
-    this.tweens.add({ targets: t, alpha: 1, duration: 150 });
-    this.tweens.add({
-      targets: t,
-      alpha: 0,
-      delay: 1200,
-      duration: 300,
-      onComplete: () => {
-        t.destroy();
-        if (this.toastObj === t) this.toastObj = null;
-      },
-    });
+    await this.pet.walkTo(Phaser.Math.Clamp(shop.x + 39, 24, 456), 240, 900);
+    this.scene.start('ShopInterior', { shop: shop.id });
   }
 
   update(time: number): void {

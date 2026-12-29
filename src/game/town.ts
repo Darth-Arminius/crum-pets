@@ -66,6 +66,26 @@ export function townAwningTexture(id: string): string {
   return `town_awning_${id}`;
 }
 
+export function townDoorTexture(id: string): string {
+  return `town_door_${id}`;
+}
+
+export function townDoorOpenTexture(id: string): string {
+  return `town_door_open_${id}`;
+}
+
+export function townWindowTexture(id: string): string {
+  return `town_window_${id}`;
+}
+
+export function townWallTexture(id: string): string {
+  return `town_wall_${id}`;
+}
+
+export function townRugTexture(id: string): string {
+  return `town_rug_${id}`;
+}
+
 let ready = false;
 
 /** Register every high-street texture (idempotent, global). */
@@ -79,6 +99,32 @@ export function ensureTownTextures(scene: Phaser.Scene): void {
     addSprite(scene, townAwningTexture(shop.id), SPRITES.town_awning, {
       ...PALETTE,
       ...shop.awning,
+    } as Palette);
+    // the door and window wear the same recolour as the facade, so stepping
+    // inside shows the shop's own colours on its own joinery
+    addSprite(scene, townDoorTexture(shop.id), SPRITES.town_shop_door, {
+      ...PALETTE,
+      ...shop.palette,
+    } as Palette);
+    addSprite(scene, townDoorOpenTexture(shop.id), SPRITES.town_shop_door_open, {
+      ...PALETTE,
+      ...shop.palette,
+    } as Palette);
+    addSprite(scene, townWindowTexture(shop.id), SPRITES.town_window, {
+      ...PALETTE,
+      ...shop.palette,
+    } as Palette);
+    // the interior wall is the house's panelling tile in the shop's own wall
+    // colours, and the rug wears the awning's stripe colours, so the room
+    // reads as the same shop seen from inside
+    addSprite(scene, townWallTexture(shop.id), SPRITES.wall, {
+      ...PALETTE,
+      ...shop.palette,
+    } as Palette);
+    addSprite(scene, townRugTexture(shop.id), SPRITES.rug, {
+      ...PALETTE,
+      R: shop.awning.x,
+      P: shop.awning.F,
     } as Palette);
   }
   // street furniture and the world-map art wear the base palette; the
