@@ -2703,12 +2703,15 @@ const SHOP_COUNTER: SpriteGrid = [
   '.jj..................................jj.',
 ];
 /**
- * The shop counter that divides the room, 16x44: a long counter running from
+ * The shop counter that divides the room, 16x54: a long counter running from
  * the back wall towards the viewer, drawn in the furniture language as a lit
- * left rim, a cream slab top with a couple of grain speckles and a shaded
- * right rim, capped dark at both ends. An old-school brass cash register
- * sits on the slab near the back, dome, number window, keys and drawer and
- * all. It splits the floor into the dog's side and the shopkeeper's side.
+ * left rim, a cream slab top with a few grain speckles and a shaded right
+ * rim. The near end turns side-on: a slab edge with a shade line under it,
+ * then wood panels with a divider, rails and a foot panel, so the counter
+ * reads in the same perspective as the rest of the room. An old-school brass
+ * cash register sits on the slab near the back, dome, number window, keys
+ * and drawer and all. It splits the floor into the dog's side and the
+ * shopkeeper's side.
  */
 const SHOP_COUNTER_LONG: SpriteGrid = [
   'ejjjjjjjjjjjjjje',
@@ -2749,12 +2752,22 @@ const SHOP_COUNTER_LONG: SpriteGrid = [
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
+  'homzmmmmmmmmmzoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
-  'ejjjjjjjjjjjjjje',
-  'ejjjjjjjjjjjjjje',
+  'hommmmmmmmmmmmoj',
+  'hmmmmmmmmmmmmmmj',
+  'hmmmmmmmmmmmmmzj',
+  'hzzzzzzzzzzzzzzj',
+  'hjjjjjjjjjjjjjjj',
+  'hLLLLLLLjLLLLLLj',
+  'hLLLLLLLjLLLLLLj',
+  'hLLLLLLLjLLLLLLj',
+  'hLLLLLLLjLLLLLLj',
+  'hjjjjjjjjjjjjjjj',
+  'hLLLLLLLjLLLLLLj',
 ];
 
 /**

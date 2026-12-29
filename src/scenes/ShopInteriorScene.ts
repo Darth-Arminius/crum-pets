@@ -35,6 +35,12 @@ const FLOOR_Y = 208;
 const DOOR_X = 54;
 /** The wide window spans most of the wall, equal gaps to the door and the right wall. */
 const WINDOW_X = 282;
+/**
+ * The counter's far end tucks up just under the window sill, so the wall
+ * reads as one clean run above it. The near end stops short of the front of
+ * the room, leaving a gap the shopkeeper can pass through.
+ */
+const COUNTER_Y = 188;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -142,10 +148,10 @@ export class ShopInteriorScene extends Phaser.Scene {
       .setDepth(1);
     // the counter divides the room: the dog's side on the left, the
     // shopkeeper's side on the right. It stands on the window's middle
-    // mullion, running from the back wall towards the viewer with a gap at
-    // the near end to walk through. Pupcakes keeps its floor open.
+    // mullion, tucked up just under the sill with a gap at the near end
+    // to walk through. Pupcakes keeps its floor open.
     if (this.shop.id !== 'pupcakes') {
-      this.add.image(WINDOW_X, FLOOR_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(2);
+      this.add.image(WINDOW_X, COUNTER_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(2);
     }
 
     // --- the dog ---
