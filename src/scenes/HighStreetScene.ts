@@ -127,11 +127,11 @@ export class HighStreetScene extends Phaser.Scene {
         .on('pointerdown', () => void this.visitShop(shop));
       // the Crumpcoin pops over the door on hover: every storefront is a
       // place money moves, Pupcakes included (earnings land there for now).
-      // It rides a half step smaller than the facades around it, so it
-      // reads as a little token rather than a second door
+      // It rides at a single pixel scale, a little token rather than a
+      // second door, the same size family as the bus stop's globe
       const coin = this.add
         .image(shop.x + 39, 108, 'icon_coin')
-        .setScale(1.5)
+        .setScale(1)
         .setDepth(30)
         .setVisible(false);
       front.on('pointerover', () => coin.setVisible(true));
