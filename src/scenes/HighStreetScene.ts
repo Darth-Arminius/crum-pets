@@ -48,6 +48,10 @@ export class HighStreetScene extends Phaser.Scene {
     // street renders with a default dachshund and an empty outfit
     this.save = loadSave()?.save ?? null;
     this.toastObj = null;
+    // Phaser reuses the scene instance across scene.start, so the field
+    // initialisers only run once: the trot guard has to be cleared on every
+    // entry, or the bus stop stays dead on a second visit
+    this.busy = false;
 
     sfx.startMusic('park');
 
