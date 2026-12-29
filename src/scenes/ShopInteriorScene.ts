@@ -102,6 +102,12 @@ export class ShopInteriorScene extends Phaser.Scene {
     this.shopId = data?.shop ?? null;
     // the #street route is a dev entrance, so this copes with no save
     this.save = loadSave()?.save ?? null;
+    // Phaser reuses the scene instance across scene.start, and the
+    // shopkeeper fields are only assigned when a shop has one: clear them
+    // on every entry, or Pupcakes (the shop with no keeper) inherits the
+    // previous shop's destroyed controller and its update loop throws
+    this.keeper = null;
+    this.keeperTag = null;
   }
 
   preload(): void {
