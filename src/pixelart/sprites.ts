@@ -2703,19 +2703,20 @@ const SHOP_COUNTER: SpriteGrid = [
   '.jj..................................jj.',
 ];
 /**
- * The shop counter that divides the room, 16x54: a long counter running from
+ * The shop counter that divides the room, 16x57: a long counter running from
  * the back wall towards the viewer, drawn in the furniture language as a lit
  * left rim, a cream slab top with a few grain speckles and a shaded right
- * rim. The near end turns side-on: a slab edge with a shade line under it,
- * then wood panels with a divider, rails and a foot panel, so the counter
- * reads in the same perspective as the rest of the room. An old-school brass
- * cash register sits on the slab near the back, dome, number window, keys
- * and drawer and all. It splits the floor into the dog's side and the
- * shopkeeper's side.
+ * rim. The far end is left plain so the window sill hides the join and the
+ * counter tucks up under the window. The near end turns side-on: a slab edge
+ * with a shade line, then a wood frame with cream cupboard panels and brass
+ * knobs, so it reads in the same perspective as the room and stands out
+ * from the floor. An old-school brass cash register sits on the slab near the
+ * back, dome, number window, keys and drawer and all. It splits the floor
+ * into the dog's side and the shopkeeper's side.
  */
 const SHOP_COUNTER_LONG: SpriteGrid = [
-  'ejjjjjjjjjjjjjje',
-  'ejjjjjjjjjjjjjje',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmyYYYYymmmoj',
@@ -2758,16 +2759,19 @@ const SHOP_COUNTER_LONG: SpriteGrid = [
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
   'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
+  'hommmmmmmmmmmmoj',
   'hmmmmmmmmmmmmmmj',
   'hmmmmmmmmmmmmmzj',
   'hzzzzzzzzzzzzzzj',
   'hjjjjjjjjjjjjjjj',
-  'hLLLLLLLjLLLLLLj',
-  'hLLLLLLLjLLLLLLj',
-  'hLLLLLLLjLLLLLLj',
-  'hLLLLLLLjLLLLLLj',
+  'hjmmmmmmjmmmmmmj',
+  'hjmmmmmyjymmmmmj',
+  'hjmmmmmmjmmmmmmj',
   'hjjjjjjjjjjjjjjj',
-  'hLLLLLLLjLLLLLLj',
+  'hooooooooooooooj',
+  'hjjjjjjjjjjjjjjj',
 ];
 
 /**

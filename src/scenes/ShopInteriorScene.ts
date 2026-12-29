@@ -36,11 +36,13 @@ const DOOR_X = 54;
 /** The wide window spans most of the wall, equal gaps to the door and the right wall. */
 const WINDOW_X = 282;
 /**
- * The counter's far end tucks up just under the window sill, so the wall
- * reads as one clean run above it. The near end stops short of the front of
- * the room, leaving a gap the shopkeeper can pass through.
+ * The counter's far end tucks up under the window sill: it starts a couple
+ * of pixels above the sill's bottom edge and sits a depth below the window,
+ * so the sill hides the join and the counter reads as running straight up
+ * into the window. The near end stops short of the front of the room,
+ * leaving a gap the shopkeeper can pass through.
  */
-const COUNTER_Y = 188;
+const COUNTER_Y = 182;
 /** The dog's default spot: on the rug, a little in from the left wall. */
 const DOG_X = 150;
 const DOG_Y = 272;
@@ -151,7 +153,9 @@ export class ShopInteriorScene extends Phaser.Scene {
     // mullion, tucked up just under the sill with a gap at the near end
     // to walk through. Pupcakes keeps its floor open.
     if (this.shop.id !== 'pupcakes') {
-      this.add.image(WINDOW_X, COUNTER_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(2);
+      // a depth below the window (2) so the sill draws over the counter's top
+      // edge and the tuck reads as one clean join
+      this.add.image(WINDOW_X, COUNTER_Y, 'town_counter_long').setOrigin(0.5, 0).setScale(2).setDepth(1);
     }
 
     // --- the dog ---
