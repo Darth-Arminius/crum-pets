@@ -118,12 +118,24 @@ export class HighStreetScene extends Phaser.Scene {
 
     // --- the shop row: facade, awning, sign ---
     for (const shop of TOWN_SHOPS) {
-      this.add.image(shop.x, HighStreetScene.GROUND_Y, townShopTexture(shop.id))
+      const front = this.add
+        .image(shop.x, HighStreetScene.GROUND_Y, townShopTexture(shop.id))
         .setOrigin(0.5, 1)
         .setScale(2)
         .setDepth(2)
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => void this.visitShop(shop));
+      // the Crumpcoin pops over the door on hover: every storefront is a
+      // place money moves, Pupcakes included (earnings land there for now).
+      // It rides a half step smaller than the facades around it, so it
+      // reads as a little token rather than a second door
+      const coin = this.add
+        .image(shop.x + 39, 108, 'icon_coin')
+        .setScale(1.5)
+        .setDepth(30)
+        .setVisible(false);
+      front.on('pointerover', () => coin.setVisible(true));
+      front.on('pointerout', () => coin.setVisible(false));
       // the open-door overlay, laid over the facade's baked door whenever
       // the dog steps into (or out of) the shop; hidden the rest of the time
       this.doorOverlays.set(

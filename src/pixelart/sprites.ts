@@ -3128,6 +3128,32 @@ const ICON_SHOPS: SpriteGrid = [
 ];
 
 /**
+ * The Crumpcoin, 16x16: the game's gold, seen top down like a coin lying
+ * flat on a table. A ridged edge runs all the way round, the light ticks
+ * catching the sun on the top left and the deep gold taking the shade on
+ * the right and bottom. The face carries a paw print in relief, a glint on
+ * each toe, and a pale sheen with one white sparkle keeps it shiny.
+ */
+const ICON_COIN: SpriteGrid = [
+  '.....yMyMyM.....',
+  '...yYYYYYYYYM...',
+  '..MyWYYYYYYYYM..',
+  '.yyyyYYYYYYYYYM.',
+  '.MYYyMyMyMyMYYM.',
+  'yYYYMMYMMYMMYYYM',
+  'MYYYYYYYYYYYYYYM',
+  'yYYYYMMMMMMYYYYM',
+  'MYYYMMMMMMMMYYYM',
+  'yYYYMMMMMMMMYYYM',
+  'MYYYYMMMMMMYYYYM',
+  '.MYYYYYYYYYYYYM.',
+  '.MMMMMMMMMMMMMM.',
+  '..MMMMMMMMMMMM..',
+  '...MMMMMMMMMM...',
+  '.....MMMMMM.....',
+];
+
+/**
  * Shore band 16x40 for the north of the world map: light sea with two bands
  * of deeper wave dashes and a sparkle, a broken foam line, then pale sand
  * with scattered grit. Tiles across the top of the map as the beach.
@@ -3251,6 +3277,7 @@ export const SPRITES: Record<string, SpriteGrid> = {
   icon_tree: ICON_TREE,
   icon_house: ICON_HOUSE,
   icon_shops: ICON_SHOPS,
+  icon_coin: ICON_COIN,
   icon_save: ICON_SAVE,
   icon_paper: ICON_PAPER,
   icon_palette: ICON_PALETTE,
