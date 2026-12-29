@@ -3,6 +3,8 @@ import { sfx } from '../game/audio';
 import { loadSave } from '../game/state';
 import { ensureAllTextures, fitCamera, uiText } from '../game/ui';
 import { ensureTownTextures, TOWN_SHOPS, townAwningTexture, townShopTexture } from '../game/town';
+import { addSprite } from '../pixelart/renderer';
+import { mapPlaqueGrid, PALETTE } from '../pixelart/sprites';
 import { dogForSave } from '../v3/dogpack';
 import { preloadPortraits, portraitKey } from '../v3/portraits';
 
@@ -129,18 +131,24 @@ export class WorldMapScene extends Phaser.Scene {
     this.buildHome();
     this.buildPark();
     for (const place of Object.keys(PLACES) as Place[]) {
-      // a little cream plaque under each label: the grass texture fights the
-      // type, and the same paper the tabs and toasts wear keeps it readable
-      uiText(this, PLACES[place].x, 260, PLACES[place].label, {
+      // each label sits on its own little plaque: a cream card in a rounded
+      // wooden frame, the poem window's card dressed as map signage. The
+      // grass texture fights the type, and the frame gives the name a place
+      // of its own
+      const label = uiText(this, PLACES[place].x, 260, PLACES[place].label, {
         fontFamily: 'monospace',
         fontSize: '10px',
         fontStyle: 'bold',
         color: '#5a4032',
-        backgroundColor: '#fff7ef',
-        padding: { x: 8, y: 4 },
       })
         .setOrigin(0.5)
-        .setDepth(5);
+        .setDepth(6);
+      // the frame is baked to the label's own width at the map's 2x pixel
+      // scale, so every plaque keeps the same chunky stroke
+      const w = Math.max(12, Math.ceil((label.width + 18) / 2));
+      const key = `map_plaque_${w}`;
+      addSprite(this, key, mapPlaqueGrid(w), PALETTE);
+      this.add.image(PLACES[place].x, 260, key).setScale(2).setDepth(5);
     }
 
     // --- the hover globe and the dog's portrait ---
