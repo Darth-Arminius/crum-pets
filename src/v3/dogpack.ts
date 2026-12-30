@@ -266,27 +266,30 @@ export const DOG_NAMES: readonly string[] = [
 ];
 
 const PARK_DOGS_KEY = 'crum-pets:last-park-dogs';
+const STREET_DOGS_KEY = 'crum-pets:last-street-dogs';
 
 /** Reads the last trio out of localStorage, defensively. */
-function readLastParkDogs(): string {
+function readLastDogs(storageKey: string): string {
   try {
-    return localStorage.getItem(PARK_DOGS_KEY) ?? '';
+    return localStorage.getItem(storageKey) ?? '';
   } catch {
     return '';
   }
 }
 
 /**
- * Picks the park's three visitors from the full 48-dog pack (16 breeds x
- * 3 coats): the trio is always three distinct dogs, and the last trio is
- * remembered so the same combination never turns up twice in a row.
+ * Picks three distinct dogs out of the full 48-dog pack (16 breeds x 3
+ * coats) for a scene's locals, remembering the trio under its own storage
+ * key so the same combination never turns up twice in a row. An exclude id,
+ * the player's own dog, never joins the trio: on a street where our dog
+ * stands, a local answering to the same breed and coat reads as a twin.
  */
-export function pickParkDogs(): string[] {
-  const last = readLastParkDogs();
+function pickDistinctDogs(storageKey: string, exclude = ''): string[] {
+  const last = readLastDogs(storageKey);
   let combo: string[] = [];
   for (let tries = 0; tries < 24; tries++) {
     // a partial Fisher-Yates: swap three picks out of the full pack
-    const pool = [...ALL_DOG_IDS];
+    const pool = ALL_DOG_IDS.filter((id) => id !== exclude);
     combo = [];
     for (let i = 0; i < 3; i++) {
       const j = i + Math.floor(Math.random() * (pool.length - i));
@@ -296,7 +299,7 @@ export function pickParkDogs(): string[] {
     if (combo.join(',') !== last) break;
   }
   try {
-    localStorage.setItem(PARK_DOGS_KEY, combo.join(','));
+    localStorage.setItem(storageKey, combo.join(','));
   } catch {
     // storage is a nicety here; the trio still works without it
   }
@@ -304,10 +307,28 @@ export function pickParkDogs(): string[] {
 }
 
 /**
- * Names for the park trio: three distinct names drawn from the shared
- * list, so no two visitors answer to the same name.
+ * Picks the park's three visitors from the full 48-dog pack: the trio is
+ * always three distinct dogs, and the last trio is remembered so the same
+ * combination never turns up twice in a row.
  */
-export function pickParkNames(): string[] {
+export function pickParkDogs(): string[] {
+  return pickDistinctDogs(PARK_DOGS_KEY);
+}
+
+/**
+ * Picks the high street's three locals: the same distinct-dog rules as the
+ * park, under their own memory key, and never the player's own dog.
+ */
+export function pickStreetDogs(exclude = ''): string[] {
+  return pickDistinctDogs(STREET_DOGS_KEY, exclude);
+}
+
+/**
+ * Names for a scene's locals: three distinct names drawn from the shared
+ * list, so no two neighbours answer to the same name. The park trio and
+ * the high street's locals both wear them.
+ */
+export function pickLocalNames(): string[] {
   const pool = [...DOG_NAMES];
   const picked: string[] = [];
   for (let i = 0; i < 3 && pool.length > 0; i++) {

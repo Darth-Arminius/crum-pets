@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../game/audio';
-import { growthScale, loadSave, type SaveData } from '../game/state';
+import { COATS } from '../pixelart/sprites';
+import { care, growthScale, loadSave, NEED_FULL, type SaveData } from '../game/state';
 import {
   CoinsHud,
   ensureAllTextures,
@@ -19,12 +20,25 @@ import {
   type TownShop,
 } from '../game/town';
 import {
+  DOG_ORIGIN_Y,
   dogForSave,
   dogIdleKey,
   dogPackEnabled,
   dogScale,
   ensureDogAnims,
+  pickLocalNames,
+  pickStreetDogs,
+  preloadDogPack,
 } from '../v3/dogpack';
+import { ensurePackFxAnims, preloadPackFx } from '../v3/packfx';
+
+/** One of the street's idling locals: a sprite, its tag, and its spot. */
+interface StreetLocal {
+  img: Phaser.GameObjects.Image;
+  tag: Phaser.GameObjects.Text;
+  x: number;
+  y: number;
+}
 
 /** The bus stop stands at the far left, a little in from the edge. */
 const STOP_X = 26;
@@ -37,6 +51,13 @@ const DOG_Y = 272;
  * the street draws him smaller than the other scenes do.
  */
 const DOG_SCALE_FACTOR = 0.5;
+/**
+ * The depth the pavement locals draw at. Their row is the nearest to the
+ * camera on the street, so they sit in front of the player dog's whole
+ * stack (shadow 4, body 5, jumper 6, collar 7, hat 8): Crumpet trots behind
+ * them when a walk carries him past one.
+ */
+const LOCAL_DEPTH = 9;
 
 /**
  * The downtown high street (v4): a row of shop fronts where the player buys
@@ -63,6 +84,12 @@ export class HighStreetScene extends Phaser.Scene {
   private coinsHud!: CoinsHud;
   /** Our dog's own name tag, overhead like the shopkeepers'. */
   private petTag!: Phaser.GameObjects.Text;
+  /** This visit's three locals idling on the pavement. */
+  private locals: StreetLocal[] = [];
+  /** The heart that pops over a local on hover: a hello is on offer. */
+  private hintGreet!: Phaser.GameObjects.Image;
+  /** This visit's three locals, rolled in preload from the 48-dog pack. */
+  private streetDogs: string[] = [];
   private save: SaveData | null = null;
   /** Guards the trot-to-the-bus-stop before the map opens. */
   private busy = false;
@@ -87,6 +114,19 @@ export class HighStreetScene extends Phaser.Scene {
     this.fromShop = data?.fromShop ?? null;
   }
 
+  preload(): void {
+    if (!dogPackEnabled()) return;
+    // scope the load to just this save's dog plus this visit's locals, and
+    // never roll the player's own dog as a local: a twin standing on the
+    // same pavement would read wrong
+    const loaded = loadSave();
+    this.streetDogs = pickStreetDogs(loaded ? dogForSave(loaded.save.coat, loaded.save.dog) : '');
+    const dogs = loaded ? [dogForSave(loaded.save.coat, loaded.save.dog), ...this.streetDogs] : [];
+    preloadDogPack(this, [...new Set(dogs)]);
+    // the greeting hearts ride the pack's effect strips, same as the park
+    preloadPackFx(this);
+  }
+
   create(): void {
     // the #street route is a dev entrance, so it copes with no save: the
     // street renders with a default dachshund and an empty outfit
@@ -96,6 +136,8 @@ export class HighStreetScene extends Phaser.Scene {
     // entry, or the bus stop stays dead on a second visit
     this.busy = false;
     this.doorOverlays.clear();
+    // the locals are per-visit too: a fresh trio every entry, like the park
+    this.locals = [];
 
     sfx.startMusic('park');
 
@@ -103,7 +145,10 @@ export class HighStreetScene extends Phaser.Scene {
     ensureTownTextures(this);
     const usePack = dogPackEnabled();
     const breed = this.save ? dogForSave(this.save.coat, this.save.dog) : 'dachshund-1';
-    if (usePack) ensureDogAnims(this, [breed]);
+    if (usePack) {
+      ensureDogAnims(this, [breed, ...this.streetDogs]);
+      ensurePackFxAnims(this);
+    }
     const petTex = usePack
       ? dogIdleKey(breed)
       : ensurePetTexture(this, this.save?.coat ?? 'golden');
@@ -184,6 +229,71 @@ export class HighStreetScene extends Phaser.Scene {
     for (const [tex, fx, fy] of furniture) {
       this.add.image(fx, fy, tex).setOrigin(0.5, 1).setScale(2).setDepth(3);
     }
+
+    // --- the locals: three neighbours idling on the pavement, dotted about
+    // clear of the shops and the furniture, each at the street's dog scale
+    // and at your dog's own growth stage, so the whole pavement reads at one
+    // size instead of neighbours towering over a pup. The pack art faces
+    // left by default, so the one left of centre flips to face the middle of
+    // the street where Crumpet stands; the others face left, towards the
+    // middle. A click on any of them is the same hello the park's friends get.
+    const otherCoats = Object.keys(COATS).filter((c) => c !== this.save?.coat);
+    const localNames = pickLocalNames();
+    // the same growth the player dog carries: a pup street keeps its
+    // neighbours pup-sized, and they grow with him into adulthood
+    const localGrowth = this.save ? growthScale(this.save) : 1;
+    // feet on the lower pavement: below the furniture line, out of every
+    // walk Crumpet makes, and clear of the bus stop, the lamps, the bench,
+    // the planters and the Pupcakes board above
+    const localSpots: [number, number, number][] = [
+      [92, 308, 1], // left of centre, faces right
+      [330, 308, -1], // right of centre, faces left
+      [420, 308, -1], // far right, faces left
+    ];
+    // the hover promise: a little heart over a local while the pointer
+    // rests on it, a hello on offer
+    this.hintGreet = this.add.image(0, 0, 'heart_yellow').setScale(1).setDepth(30).setVisible(false);
+    localSpots.forEach(([lx, ly, face], i) => {
+      let img: Phaser.GameObjects.Image;
+      if (usePack) {
+        // the neighbours are real pack breeds now, idling in place; the
+        // animation carries the bob, so no sine offset needed
+        const lb = this.streetDogs[i];
+        const sprite = this.add
+          .sprite(lx, ly, dogIdleKey(lb))
+          .setOrigin(0.5, DOG_ORIGIN_Y)
+          .setScale(dogScale(lb, localGrowth) * DOG_SCALE_FACTOR)
+          .setDepth(LOCAL_DEPTH);
+        sprite.play(dogIdleKey(lb), true);
+        if (face > 0) sprite.setFlipX(true);
+        img = sprite;
+      } else {
+        img = this.add
+          .image(lx, ly, ensurePetTexture(this, otherCoats[i % otherCoats.length]))
+          .setOrigin(0.5, 1)
+          .setScale(4 * localGrowth * DOG_SCALE_FACTOR)
+          .setDepth(LOCAL_DEPTH)
+          .setTint(0xe4e4e4);
+      }
+      // the local's name tag: plain text, no box, riding just above the
+      // head, the same style the park's visitors and Crumpet's own tag wear
+      const tagY = ly - img.originY * img.displayHeight - 3;
+      const tag = uiText(this, lx, tagY, localNames[i] ?? 'Friend', {
+        fontFamily: 'monospace',
+        fontSize: '9px',
+        color: '#ffffff',
+        stroke: '#4a3428',
+        strokeThickness: 2,
+      })
+        .setOrigin(0.5, 1)
+        .setDepth(28);
+      const local: StreetLocal = { img, tag, x: lx, y: ly };
+      img.setInteractive({ useHandCursor: true });
+      img.on('pointerdown', () => void this.greetLocal(local));
+      img.on('pointerover', () => this.hintGreet.setPosition(lx, tagY - 18).setVisible(true));
+      img.on('pointerout', () => this.hintGreet.setVisible(false));
+      this.locals.push(local);
+    });
 
     // --- the bus stop: the high street's way out to the wider world ---
     // a little paw-print sign at the far left; clicking it (after a trot
@@ -299,6 +409,61 @@ export class HighStreetScene extends Phaser.Scene {
     // the doors sit right of centre on the facade (the window takes the left)
     await this.pet.walkTo(Phaser.Math.Clamp(shop.x + 39, 24, 456), 240, 900);
     this.scene.start('ShopInterior', { shop: shop.id });
+  }
+
+  /**
+   * Greet a local: trot over from the middle of the street, nose boops and
+   * yellow hearts all round, the same hello the park's friends get. Both
+   * sides stand at the street's own dog scale already, so there is no
+   * shrink and grow: he trots over, says hello, and trots home.
+   */
+  private async greetLocal(local: StreetLocal): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    if (this.save) this.save.dirt = Math.min(100, this.save.dirt + 5);
+    sfx.sniff();
+    // approach from the middle of the street, so the pair meet face to
+    // face; the face hint keeps him looking at the local even when the
+    // walk is mostly vertical. The walk is awaited before the wags start:
+    // the wiggle branch of PetController.update holds the sprite still, so
+    // a wiggle started mid-walk would freeze his facing wherever it stood
+    const side = Math.sign(local.x - DOG_X) || 1;
+    await this.pet.walkTo(local.x - side * 44, local.y, 1200, Math.sign(local.x - this.pet.x) || 1);
+    sfx.bark();
+
+    // excited wags all round
+    this.pet.setWiggle(true);
+    this.tweens.add({
+      targets: local.img,
+      angle: { from: -6, to: 6 },
+      duration: 160,
+      yoyo: true,
+      repeat: 9,
+      onComplete: () => local.img.setAngle(0),
+    });
+    // social fulfilment gets the yellow hearts, not the pink love hearts
+    this.pet.hearts(2, 'heart_yellow');
+    await this.wait(800);
+    sfx.bark();
+    this.pet.sparkles(4, 'heart_yellow');
+    sfx.play();
+    await this.wait(800);
+
+    this.pet.setWiggle(false);
+    // a full social bar still gets the welcome, just no xp from it
+    if (this.save) {
+      care(this.save, { social: 25, love: 5 }, this.save.needs.social < NEED_FULL ? 5 : 0);
+      this.bars.update(this.save.needs);
+    }
+    // and home he trots, to his usual spot in the middle of the street
+    await this.pet.walkTo(DOG_X, DOG_Y, 1200);
+    // back at his spot: face the street again, not the way he came
+    this.pet.setFacing(1);
+    this.busy = false;
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
   }
 
   update(time: number): void {

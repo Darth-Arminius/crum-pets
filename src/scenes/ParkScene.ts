@@ -45,8 +45,8 @@ import {
   dogScale,
   ensureDogAnims,
   packScaleFor,
+  pickLocalNames,
   pickParkDogs,
-  pickParkNames,
   preloadDogPack,
 } from '../v3/dogpack';
 import { ensurePackFxAnims, fxBurst, preloadPackFx } from '../v3/packfx';
@@ -205,7 +205,7 @@ export class ParkScene extends Phaser.Scene {
     // Each visit rolls a fresh trio out of the 48-dog pack, and each gets
     // a name from the shared list, hovering overhead like a player tag.
     const otherCoats = Object.keys(COATS).filter((c) => c !== this.save.coat);
-    const visitorNames = pickParkNames();
+    const visitorNames = pickLocalNames();
     const spots: [number, number, number][] = [
       [188, 158, 1.5],
       [262, 170, 1.7],
