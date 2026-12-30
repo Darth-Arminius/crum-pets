@@ -71,6 +71,13 @@ export interface OutfitPose {
   angleDeg: number;
   /** True when the sprite is flipped (pack art faces left by default). */
   flip: boolean;
+  /**
+   * Multiplier on the baked bob correction. Defaults to 1, the honest
+   * follow-the-body value; a scene that draws the dog small against big
+   * scenery halves the on-screen bob until it reads as frozen, so it can
+   * pass a larger multiplier to keep the clothes reading as a bob.
+   */
+  bobK?: number;
 }
 
 /**
@@ -99,8 +106,9 @@ export function outfitPlacement(o: OutfitPose): OutfitPlacement {
   // back), so the clothes slide down with him instead of floating
   const shift = animated ? (MOTION_SHIFT[motion]?.[slot] ?? 0) : 0;
   // the baked-in bob lifts the body a pixel every other frame; the clothes
-  // ride along (bob is in frame px; the old-dog path converts it back)
-  const bob = animated ? BOB[motion]?.[o.frameIndex] ?? 0 : 0;
+  // ride along (bob is in frame px; the old-dog path converts it back), and
+  // a scene can ask for extra lift via bobK when its dog is drawn small
+  const bob = (animated ? (BOB[motion]?.[o.frameIndex] ?? 0) : 0) * (o.bobK ?? 1);
   // the pack art faces left and flips to walk right, so horizontal
   // offsets (and the piece itself) mirror with him
   const flip = o.flip ? -1 : 1;

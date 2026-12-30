@@ -215,7 +215,10 @@ export class HighStreetScene extends Phaser.Scene {
       usePack
         ? dogScale(breed, this.save ? growthScale(this.save) : 1) * DOG_SCALE_FACTOR
         : 4 * (this.save ? growthScale(this.save) : 1) * DOG_SCALE_FACTOR,
-      { animated: usePack, breed },
+      // the half-scale sprite halves the rig's baked bob too, until the
+      // clothes read as frozen next to the facades; the dog keeps his own
+      // bob, the overlays just get his full-size lift
+      { animated: usePack, breed, outfitBobK: 1 / DOG_SCALE_FACTOR },
     );
     this.pet.setOutfit(this.save?.outfit ?? { hat: null, jumper: null, collar: null });
     // his tag rides overhead too, the same style the shops' keepers wear in

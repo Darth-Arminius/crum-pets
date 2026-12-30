@@ -521,6 +521,13 @@ export interface PetRigOpts {
   animated?: boolean;
   /** Breed dir for the animated rig (drives anim keys and body maths). */
   breed?: string;
+  /**
+   * Extra lift on the clothes' baked-bob correction, as a multiplier. The
+   * dog himself keeps his own bob whatever the scene; this only keeps the
+   * overlays reading as a bob where the dog is drawn small (the high street
+   * halves him against the facades, which halves the bob too).
+   */
+  outfitBobK?: number;
 }
 
 export class PetController {
@@ -533,6 +540,8 @@ export class PetController {
   private baseY: number;
   private readonly animated: boolean;
   private readonly breed: string;
+  /** Multiplier on the clothes' baked-bob lift, see PetRigOpts. */
+  private readonly outfitBobK: number;
   private lastX: number;
   private hopping = false;
   private walking = false;
@@ -563,6 +572,7 @@ export class PetController {
     this.lastX = x;
     this.animated = !!opts.animated;
     this.breed = opts.breed ?? '';
+    this.outfitBobK = opts.outfitBobK ?? 1;
     if (this.animated) {
       // The pack art faces left with its feet on row 50 of a 56px frame, so
       // the origin moves up off the bottom edge; the shadow is sized from
@@ -796,6 +806,7 @@ export class PetController {
         sy,
         angleDeg: this.img.angle,
         flip: this.img.flipX,
+        bobK: this.outfitBobK,
       });
       img
         .setScale(p.scaleX, p.scaleY)
